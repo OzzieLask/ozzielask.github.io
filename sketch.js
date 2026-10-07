@@ -74,12 +74,12 @@ const ICONS = {
   ],
   reset: [
     '...XXXXX...',
-    '..XX...XX.X',
-    '.XX.....XXX',
-    '.X.....XXXX',
-    'XX.........',
-    'XX.........',
-    'XX.........',
+    'X.XX...XX..',
+    'XXX.....XXX',
+    'XXXX.....XX',
+    '.........XX',
+    '.........XX',
+    '.........XX',
     '.X.......X.',
     '.XX.....XX.',
     '..XX...XX..',
@@ -180,9 +180,7 @@ const RINGS = {
   2: [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]],
 };
 
-// Old-computer cursors: X = darkest, o = lightest, space = transparent.
-// Drawn right-handed here; LEFT_HANDED mirrors them (and their hotspots) when built.
-const LEFT_HANDED = true;
+// Old-computer cursors: X = darkest, o = lightest, space = transparent
 const ARROW = [
   'X           ',
   'XX          ',
@@ -357,10 +355,6 @@ function setIcon(el, name, label = el.getAttribute('aria-label')) {
 }
 
 function cursorCss(rows, hotX, hotY) {
-  if (LEFT_HANDED) {
-    rows = rows.map((row) => [...row].reverse().join(''));
-    hotX = rows[0].length - 1 - hotX;
-  }
   const s = CURSOR_SCALE;
   const c = document.createElement('canvas');
   c.width = rows[0].length * s;
