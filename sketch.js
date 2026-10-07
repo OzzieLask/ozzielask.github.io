@@ -1,27 +1,117 @@
 // Placeholder content — swap these out
 const NAME = 'Ozzie Lask';
-const TAGLINE = 'Designer & developer. Short placeholder tagline.';
+const HANDLE = 'OZ';
+const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
 const LINKS = ['Work', 'About', 'Contact'];
 
-// Fonts (served by Adobe Fonts, see index.html)
-const TITLE_FONT = 'Slackey, sans-serif';
-const TITLE_WEIGHT = 400;
-const BODY_FONT = 'Hachi Maru Pop, sans-serif';
-const BODY_WEIGHT = 400;
+// One brown, six shades, darkest to lightest. Every pixel is one of these;
+// anything in between is dither. Mirrored as --c0..--c5 in index.html.
+const PALETTE = [
+  [42, 30, 21],    // #2A1E15 outlines, shadows
+  [79, 53, 35],    // #4F3523 dots
+  [94, 73, 58],    // #5E493A background
+  [138, 111, 88],  // #8A6F58
+  [194, 168, 143], // #C2A88F
+  [241, 230, 218], // #F1E6DA text, glints
+];
+const DARKEST = 0;
+const DOT = 1;
+const BACKGROUND = 2;
+const LIGHTEST = PALETTE.length - 1;
 
-const INK = 241;
-const MUTED = 205;
-const BUBBLE = [79, 53, 35];
-const BACKGROUND = [94, 73, 58];
-const DOT_PUSH_RADIUS = 320;
+// The firework photos keep their own color, dithered onto the old 216-color
+// web-safe palette (6 levels per channel). Those colors sit after the browns.
+const PHOTO_LEVELS = 6;
+const PHOTO_BASE = PALETTE.length;
+const PHOTO_PALETTE = [];
+for (let r = 0; r < PHOTO_LEVELS; r++) {
+  for (let g = 0; g < PHOTO_LEVELS; g++) {
+    for (let b = 0; b < PHOTO_LEVELS; b++) {
+      PHOTO_PALETTE.push([r, g, b].map((v) => Math.round(v * 255 / (PHOTO_LEVELS - 1))));
+    }
+  }
+}
 
-let linkBoxes = [];
-let bubbles = [];
-let linkHover = LINKS.map(() => 0);
+// Fonts (Google Fonts, see index.html). Silkscreen is crisp at multiples of 8px.
+const TITLE_FONT = 'Silkscreen';
+const BODY_FONT = 'VT323';
+
+const DOT_PUSH_RADIUS = 320; // screen px
+const SPRITE_SIZE = 36;      // art px the photos are dithered and drawn at
+const CURSOR_SCALE = 2;      // screen px per cursor pixel
+
+// 4x4 dither thresholds: Bayer for shading, clustered-dot for halftone shadows
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+const HALFTONE = [12, 5, 6, 13, 4, 0, 1, 7, 11, 3, 2, 8, 15, 10, 9, 14].map((v) => (v + 0.5) / 16);
+
+// One key light from the top left, fixed in the world
+const LIGHT = normalize3(-0.55, -0.65, 0.52);
+const GLINT = normalize3(LIGHT[0], LIGHT[1], LIGHT[2] + 1);
+
+// Hollow bubble outlines by radius
+const RINGS = {
+  1: [[1, 0], [-1, 0], [0, 1], [0, -1]],
+  2: [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]],
+};
+
+// Old-computer cursors: X = darkest, o = lightest, space = transparent
+const ARROW = [
+  'X           ',
+  'XX          ',
+  'XoX         ',
+  'XooX        ',
+  'XoooX       ',
+  'XooooX      ',
+  'XoooooX     ',
+  'XooooooX    ',
+  'XoooooooX   ',
+  'XooooooooX  ',
+  'XoooooXXXXX ',
+  'XooXooX     ',
+  'XoX XooX    ',
+  'XX  XooX    ',
+  'X    XooX   ',
+  '     XooX   ',
+  '      XX    ',
+];
+const HAND = [
+  '      XX         ',
+  '     XooX        ',
+  '     XooX        ',
+  '     XooX        ',
+  '     XooXXX      ',
+  '     XooXooXXX   ',
+  '     XooXooXooXX ',
+  '  XX XooXooXooXoX',
+  ' XooXXooooooooXoX',
+  ' XoooXooooooooooX',
+  '  XooXooooooooooX',
+  '   XoooooooooooX ',
+  '    XooooooooooX ',
+  '     XooooooooX  ',
+  '     XooooooooX  ',
+  '     XXXXXXXXXX  ',
+];
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let cnv;
+let pix;            // screen px per art px
+let artW, artH;
+let margin;
+let buf;            // one palette index per art px
+let frameImage, frame32, palette32;
+let heroInk = [];   // art px indices of the name's letters
+let heroHalo = [];  // hard drop shadow under the letters
+let heroRect = { x: 0, y: 0, w: 0, h: 0 };
+let HAND_CURSOR = '';
+let pointer = null; // mouse position in art px, null when outside the window
 let dots = [];
+let bubbles = [];
 let mesImages = [];
+let sprites = [];
 let imageFireworks = [];
-let nameBounds = null;
+let jitter = 0;
 
 function preload() {
   for (let i = 1; i <= 10; i++) {
@@ -30,96 +120,168 @@ function preload() {
 }
 
 function setup() {
-  createCanvas(windowWidth, windowHeight);
-  noCursor();
-  createDots();
-  // Redraw once the Adobe fonts have loaded
+  pixelDensity(1);
+  cnv = createCanvas(16, 16);
+  sprites = mesImages.map(ditherSprite);
+  buildPage();
+  setCursors();
+  setupFaceUi();
+  layout();
+  loadFaceImages();
+  document.addEventListener('mouseout', (event) => {
+    if (!event.relatedTarget) pointer = null;
+  });
+  // Redraw the name once the pixel font has loaded
   Promise.all([
-    document.fonts.load(`${TITLE_WEIGHT} 16px Slackey`),
-    document.fonts.load(`${BODY_WEIGHT} 16px Hachi Maru Pop`),
-  ]).then(() => redraw());
+    document.fonts.load(`16px ${TITLE_FONT}`),
+    document.fonts.load(`16px ${BODY_FONT}`),
+  ]).then(buildHero);
 }
 
-// p5's textStyle can't set numeric weights, so set the canvas font directly
-function setFont(family, weight, size) {
-  drawingContext.font = `normal ${weight} ${size}px ${family}`;
+function buildPage() {
+  document.getElementById('handle').textContent = HANDLE;
+  document.getElementById('name').textContent = NAME;
+  document.getElementById('tagline-text').textContent = TAGLINE;
+  const nav = document.getElementById('nav');
+  for (const label of LINKS) {
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = `#${label.toLowerCase()}`;
+    link.textContent = label;
+    nav.append(link);
+  }
+}
+
+function setCursors() {
+  const style = document.createElement('style');
+  HAND_CURSOR = `${cursorCss(HAND, 6, 0)}, pointer`;
+  style.textContent = `
+    html, body, canvas { cursor: ${cursorCss(ARROW, 0, 0)}, default; }
+    a, button { cursor: ${HAND_CURSOR}; }
+  `;
+  document.head.append(style);
+}
+
+function cursorCss(rows, hotX, hotY) {
+  const s = CURSOR_SCALE;
+  const c = document.createElement('canvas');
+  c.width = rows[0].length * s;
+  c.height = rows.length * s;
+  const ctx = c.getContext('2d');
+  rows.forEach((row, y) => {
+    [...row].forEach((ch, x) => {
+      if (ch === ' ') return;
+      ctx.fillStyle = `rgb(${PALETTE[ch === 'X' ? DARKEST : LIGHTEST]})`;
+      ctx.fillRect(x * s, y * s, s, s);
+    });
+  });
+  return `url(${c.toDataURL()}) ${hotX * s} ${hotY * s}`;
+}
+
+// Size everything off the art pixel, so all positions land on the pixel grid
+function layout() {
+  pix = constrain(round(min(windowWidth, windowHeight) / 260), 2, 4);
+  artW = ceil(windowWidth / pix);
+  artH = ceil(windowHeight / pix);
+  resizeCanvas(artW, artH);
+  cnv.elt.style.width = `${artW * pix}px`;
+  cnv.elt.style.height = `${artH * pix}px`;
+
+  buf = new Uint8Array(artW * artH);
+  frameImage = drawingContext.createImageData(artW, artH);
+  frame32 = new Uint32Array(frameImage.data.buffer);
+  palette32 = [...PALETTE, ...PHOTO_PALETTE].map(toPixel);
+
+  margin = round(min(windowWidth * 0.08, 96) / pix) * pix;
+  document.documentElement.style.setProperty('--margin', `${margin}px`);
+  document.documentElement.style.setProperty('--px', `${pix}px`);
+
+  buildHero();
+  createDots();
+  buildFace();
+}
+
+// Render the name once into a 1-bit mask at art resolution
+function buildHero() {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  ctx.canvas.width = artW;
+  ctx.canvas.height = artH;
+  const left = margin / pix;
+
+  // Largest multiple of 8 that fits the target size and the screen width
+  let size = max(8, floor(constrain(windowWidth * 0.1, 48, 200) / pix / 8) * 8);
+  ctx.font = `${size}px ${TITLE_FONT}`;
+  while (size > 8 && ctx.measureText(NAME).width > artW - left * 2) {
+    size -= 8;
+    ctx.font = `${size}px ${TITLE_FONT}`;
+  }
+  const top = round(artH * 0.5) - size;
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(NAME, left, top);
+  heroRect = { x: left, y: top, w: ctx.measureText(NAME).width, h: size };
+
+  const alpha = ctx.getImageData(0, 0, artW, artH).data;
+  const letters = new Uint8Array(artW * artH);
+  for (let i = 0; i < letters.length; i++) letters[i] = alpha[i * 4 + 3] > 127 ? 1 : 0;
+
+  heroInk = [];
+  heroHalo = [];
+  for (let y = 0; y < artH; y++) {
+    for (let x = 0; x < artW; x++) {
+      const i = y * artW + x;
+      if (letters[i]) heroInk.push(i);
+      else if (x > 0 && y > 0 && letters[i - artW - 1]) heroHalo.push(i);
+    }
+  }
+
+  document.getElementById('tagline').style.top = `${(top + size + round(size * 0.4)) * pix}px`;
 }
 
 function draw() {
-  background(BACKGROUND[0], BACKGROUND[1], BACKGROUND[2]);
+  buf.fill(BACKGROUND);
   updateDots();
-  if (frameCount % 8 === 0 && mouseX >= 0 && mouseY >= 0) addBubble();
+  drawShadows();
+  drawDots();
+  if (frameCount % 8 === 0) addBubble();
   updateBubbles();
-  const margin = min(width * 0.08, 96);
-  noStroke();
-
-  // Top bar: name (title font)
-  setFont(TITLE_FONT, TITLE_WEIGHT, 16);
-  textAlign(LEFT, TOP);
-  fill(INK);
-  drawingContext.fillText('NAME', margin, margin * 0.6);
-
-  // Nav (body font)
-  setFont(BODY_FONT, BODY_WEIGHT, 15);
-  linkBoxes = [];
-  let x = width - margin;
-  for (let i = LINKS.length - 1; i >= 0; i--) {
-    const w = drawingContext.measureText(LINKS[i]).width;
-    const box = { x: x - w, y: margin * 0.6, w, h: 18 };
-    const hover = mouseX > box.x && mouseX < box.x + w && mouseY > box.y && mouseY < box.y + box.h;
-    linkHover[i] += ((hover ? 1 : 0) - linkHover[i]) * 0.16;
-    const jump = linkHover[i];
-    const renderSize = 15 * (1 + jump * 0.12);
-    const renderY = box.y - jump * 6;
-    setFont(BODY_FONT, BODY_WEIGHT, renderSize);
-    drawingContext.fillStyle = hover ? `rgb(${INK},${INK},${INK})` : `rgb(${MUTED},${MUTED},${MUTED})`;
-    drawingContext.fillText(LINKS[i], box.x, renderY);
-    linkBoxes.push(box);
-    x -= w + 32;
-  }
-  // Hero title (title font)
-  const heroSize = constrain(width * 0.07, 36, 112);
-  drawingContext.textBaseline = 'alphabetic';
-  setFont(TITLE_FONT, TITLE_WEIGHT, heroSize);
-  drawingContext.fillStyle = `rgb(${INK},${INK},${INK})`;
-  drawingContext.fillText(NAME, margin, height * 0.55);
-  nameBounds = {
-    x: margin,
-    y: height * 0.55 - heroSize,
-    w: drawingContext.measureText(NAME).width,
-    h: heroSize * 1.15,
-  };
-
-  // Tagline (body font)
-  const tagSize = constrain(width * 0.016, 15, 22);
-  setFont(BODY_FONT, BODY_WEIGHT, tagSize);
-  drawingContext.fillStyle = `rgb(${MUTED},${MUTED},${MUTED})`;
-  drawingContext.fillText(TAGLINE, margin, height * 0.55 + heroSize * 0.5);
-
+  drawFace();
+  drawHero();
   updateImageFireworks();
-
+  blit();
 }
 
 function mouseMoved() {
+  pointer = { x: winMouseX / pix, y: winMouseY / pix };
   addBubble();
-  redraw();
 }
 
-function mousePressed() {
-  if (mouseButton !== LEFT) return;
+function mouseDragged() {
+  mouseMoved();
+  faceDragged(pointer.x, pointer.y);
+}
 
-  if (nameBounds && mouseX >= nameBounds.x && mouseX <= nameBounds.x + nameBounds.w
-    && mouseY >= nameBounds.y && mouseY <= nameBounds.y + nameBounds.h) {
-    launchImageFirework(mouseX, mouseY);
-  }
+function mouseReleased() {
+  faceReleased();
+}
+
+function mousePressed(event) {
+  if (mouseButton !== LEFT) return;
+  if (event && event.target && event.target.closest && event.target.closest('a, button')) return;
+
+  const x = winMouseX / pix;
+  const y = winMouseY / pix;
+  if (facePressed(x, y)) return;
+  launchImageFirework(x, y);
+  jitter = 8;
 
   for (const dot of dots) {
-    const distanceX = dot.x - mouseX;
-    const distanceY = dot.y - mouseY;
+    const distanceX = (dot.x - x) * pix;
+    const distanceY = (dot.y - y) * pix;
     const distance = sqrt(distanceX * distanceX + distanceY * distanceY);
     if (distance >= DOT_PUSH_RADIUS) continue;
 
-    const strength = (1 - distance / DOT_PUSH_RADIUS) * 1.8;
+    const strength = (1 - distance / DOT_PUSH_RADIUS) * 1.8 / pix;
     const directionX = distance === 0 ? 1 : distanceX / distance;
     const directionY = distance === 0 ? 0 : distanceY / distance;
     dot.pushX += directionX * strength;
@@ -127,82 +289,45 @@ function mousePressed() {
   }
 }
 
-function launchImageFirework(originX, originY) {
-  for (const image of mesImages) {
-    const angle = random(TWO_PI);
-    const speed = random(2.2, 5.2);
-    imageFireworks.push({
-      image,
-      x: originX,
-      y: originY,
-      velocityX: cos(angle) * speed,
-      velocityY: sin(angle) * speed - 1.2,
-      rotation: random(TWO_PI),
-      rotationSpeed: random(-0.08, 0.08),
-      size: random(18, 38),
-      alpha: 255,
-      life: random(70, 100),
-    });
+function blit() {
+  for (let i = 0; i < buf.length; i++) frame32[i] = palette32[buf[i]];
+  drawingContext.putImageData(frameImage, 0, 0);
+
+  // A click knocks the whole screen around by one art pixel
+  if (jitter > 0 && !reducedMotion) {
+    cnv.elt.style.transform = `translate(${random([-1, 0, 1]) * pix}px, ${random([-1, 0, 1]) * pix}px)`;
+  } else {
+    cnv.elt.style.transform = '';
   }
+  if (jitter > 0) jitter--;
 }
 
-function updateImageFireworks() {
-  imageMode(CENTER);
-  for (const particle of imageFireworks) {
-    particle.x += particle.velocityX;
-    particle.y += particle.velocityY;
-    particle.velocityY += 0.055;
-    particle.velocityX *= 0.985;
-    particle.rotation += particle.rotationSpeed;
-    particle.life -= 1;
-    particle.alpha = map(particle.life, 0, 100, 0, 255, true);
-
-    push();
-    translate(particle.x, particle.y);
-    rotate(particle.rotation);
-    tint(255, particle.alpha);
-    image(particle.image, 0, 0, particle.size, particle.size);
-    pop();
+// Calls fn for every art pixel inside a disc, with its normalized offset
+function forDisc(cx, cy, r, fn) {
+  const y0 = max(0, floor(cy - r));
+  const y1 = min(artH - 1, ceil(cy + r));
+  const x0 = max(0, floor(cx - r));
+  const x1 = min(artW - 1, ceil(cx + r));
+  for (let y = y0; y <= y1; y++) {
+    const dy = (y + 0.5 - cy) / r;
+    for (let x = x0; x <= x1; x++) {
+      const dx = (x + 0.5 - cx) / r;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= 1) fn(x, y, d2, dx, dy);
+    }
   }
-  noTint();
-  imageFireworks = imageFireworks.filter((particle) => particle.life > 0);
-}
-
-function addBubble() {
-  bubbles.push({
-    x: mouseX + random(-4, 4),
-    y: mouseY + random(-4, 4),
-    size: random(3, 8),
-    drift: random(-0.35, 0.35),
-    rise: random(0.4, 1.1),
-    alpha: 210,
-  });
-}
-
-function updateBubbles() {
-  noStroke();
-  for (const bubble of bubbles) {
-    bubble.x += bubble.drift;
-    bubble.y -= bubble.rise;
-    bubble.alpha -= 4;
-    const overDot = dots.some((dot) => dist(bubble.x, bubble.y, dot.x, dot.y) < dot.size / 2 + bubble.size / 2);
-    const color = overDot ? BACKGROUND : BUBBLE;
-    fill(color[0], color[1], color[2], bubble.alpha);
-    ellipse(bubble.x, bubble.y, bubble.size);
-  }
-  bubbles = bubbles.filter((bubble) => bubble.alpha > 0);
 }
 
 function createDots() {
   dots = [];
-  const dotCount = max(8, floor(width * height / 65000));
+  const dotCount = max(6, floor(windowWidth * windowHeight / 110000));
   for (let i = 0; i < dotCount; i++) {
     dots.push({
-      x: random(width),
-      y: random(height),
-      size: random(90, 220),
-      driftX: random(-0.18, 0.18),
-      driftY: random(-0.12, 0.12),
+      x: random(artW),
+      y: random(artH),
+      r: random(45, 110) / pix,
+      driftX: random(-0.18, 0.18) / pix,
+      driftY: random(-0.12, 0.12) / pix,
       pushX: 0,
       pushY: 0,
     });
@@ -210,23 +335,188 @@ function createDots() {
 }
 
 function updateDots() {
-  noStroke();
-  fill(BUBBLE[0], BUBBLE[1], BUBBLE[2]);
   for (const dot of dots) {
     dot.x += dot.driftX + dot.pushX;
     dot.y += dot.driftY + dot.pushY;
     dot.pushX *= 0.97;
     dot.pushY *= 0.97;
-    if (dot.x < -dot.size) dot.x = width + dot.size;
-    if (dot.x > width + dot.size) dot.x = -dot.size;
-    if (dot.y < -dot.size) dot.y = height + dot.size;
-    if (dot.y > height + dot.size) dot.y = -dot.size;
-    ellipse(dot.x, dot.y, dot.size);
+    const pad = dot.r * 2;
+    if (dot.x < -pad) dot.x = artW + pad;
+    if (dot.x > artW + pad) dot.x = -pad;
+    if (dot.y < -pad) dot.y = artH + pad;
+    if (dot.y > artH + pad) dot.y = -pad;
   }
 }
 
+// Halftone shadows, offset down and right, away from the light
+function drawShadows() {
+  for (const dot of dots) {
+    const cx = round(dot.x + dot.r * 0.3);
+    const cy = round(dot.y + dot.r * 0.4);
+    forDisc(cx, cy, dot.r, (x, y, d2) => {
+      if (HALFTONE[(y & 3) * 4 + (x & 3)] < 0.6 * (1 - d2)) buf[y * artW + x] = DOT;
+    });
+  }
+}
+
+// Picks a palette index for a continuous shade, dithered between the two nearest
+function dither(shade, x, y) {
+  return constrain(floor(shade + BAYER[(y & 3) * 4 + (x & 3)]), 0, LIGHTEST);
+}
+
+// Each dot is a real sphere shaded per pixel, darker than the background
+function drawDots() {
+  for (const dot of dots) {
+    const r = dot.r;
+    const outline = (1 - 1.5 / r) ** 2;
+    forDisc(round(dot.x), round(dot.y), r, (x, y, d2, dx, dy) => {
+      let tone = DARKEST;
+      if (d2 <= outline) {
+        const dz = sqrt(1 - d2);
+        if (dx * GLINT[0] + dy * GLINT[1] + dz * GLINT[2] > 0.98) {
+          tone = LIGHTEST - 1;
+        } else {
+          let shade = 0.4 + 2.2 * max(0, dx * LIGHT[0] + dy * LIGHT[1] + dz * LIGHT[2]);
+          // Faint rim light on the lower right, bounced off the background
+          if (d2 > 0.7 && dx * 0.6 + dy * 0.8 > 0.55) shade += 0.8;
+          tone = dither(shade, x, y);
+        }
+      }
+      buf[y * artW + x] = tone;
+    });
+  }
+}
+
+function addBubble() {
+  if (!pointer) return;
+  bubbles.push({
+    x: pointer.x + random(-1, 1),
+    y: pointer.y + random(-1, 1),
+    r: random() < 0.7 ? 1 : 2,
+    drift: random(-0.1, 0.1),
+    rise: random(0.15, 0.4),
+    life: 50,
+  });
+}
+
+// Bubbles are dark on the background and light over dark dots
+function updateBubbles() {
+  for (const bubble of bubbles) {
+    bubble.x += bubble.drift;
+    bubble.y -= bubble.rise;
+    bubble.life -= 1;
+    const fade = bubble.life / 50;
+    const bx = round(bubble.x);
+    const by = round(bubble.y);
+    for (const [ox, oy] of RINGS[bubble.r]) {
+      const x = bx + ox;
+      const y = by + oy;
+      if (x < 0 || x >= artW || y < 0 || y >= artH) continue;
+      if (BAYER[(y & 3) * 4 + (x & 3)] > fade) continue;
+      const i = y * artW + x;
+      buf[i] = buf[i] >= BACKGROUND ? DOT : BACKGROUND + 1;
+    }
+  }
+  bubbles = bubbles.filter((bubble) => bubble.life > 0);
+}
+
+function drawHero() {
+  for (const i of heroHalo) buf[i] = DARKEST;
+  for (const i of heroInk) buf[i] = LIGHTEST;
+}
+
+function launchImageFirework(originX, originY) {
+  for (const sprite of sprites) {
+    const angle = random(TWO_PI);
+    const speed = random(2.2, 5.2) / pix;
+    imageFireworks.push({
+      sprite,
+      x: originX,
+      y: originY,
+      velocityX: cos(angle) * speed,
+      velocityY: sin(angle) * speed - 1.2 / pix,
+      // Drawn 1:1 with a 1px frame and only a slight tilt, so the dither stays readable
+      rotation: random(-0.3, 0.3),
+      rotationSpeed: random(-0.012, 0.012),
+      size: SPRITE_SIZE + 2,
+      life: random(70, 100),
+    });
+  }
+}
+
+// Photos fly out as full-color dithered snapshots in a dark frame and dissolve away
+function updateImageFireworks() {
+  for (const particle of imageFireworks) {
+    particle.x += particle.velocityX;
+    particle.y += particle.velocityY;
+    particle.velocityY += 0.055 / pix;
+    particle.velocityX *= 0.985;
+    particle.rotation += particle.rotationSpeed;
+    particle.life -= 1;
+
+    const half = particle.size / 2;
+    const reach = ceil(half * 1.42);
+    const c = cos(-particle.rotation);
+    const s = sin(-particle.rotation);
+    const fade = min(1, particle.life / 30);
+    const cx = round(particle.x);
+    const cy = round(particle.y);
+    for (let y = max(0, cy - reach); y <= min(artH - 1, cy + reach); y++) {
+      for (let x = max(0, cx - reach); x <= min(artW - 1, cx + reach); x++) {
+        if (BAYER[(y & 3) * 4 + (x & 3)] > fade) continue;
+        const rx = x + 0.5 - cx;
+        const ry = y + 0.5 - cy;
+        const u = rx * c - ry * s;
+        const v = rx * s + ry * c;
+        if (abs(u) >= half || abs(v) >= half) continue;
+        let tone = DARKEST;
+        if (abs(u) < half - 1 && abs(v) < half - 1) {
+          const inner = half - 1;
+          const sx = min(SPRITE_SIZE - 1, floor((u / inner + 1) / 2 * SPRITE_SIZE));
+          const sy = min(SPRITE_SIZE - 1, floor((v / inner + 1) / 2 * SPRITE_SIZE));
+          tone = particle.sprite[sy * SPRITE_SIZE + sx];
+        }
+        buf[y * artW + x] = tone;
+      }
+    }
+  }
+  imageFireworks = imageFireworks.filter((particle) => particle.life > 0);
+}
+
+// Center-crop an image, shrink it to SPRITE_SIZE and dither each channel onto the photo palette
+function ditherSprite(img) {
+  const n = SPRITE_SIZE;
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  ctx.canvas.width = n;
+  ctx.canvas.height = n;
+  ctx.imageSmoothingQuality = 'high';
+  const side = min(img.width, img.height);
+  ctx.drawImage(img.canvas, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, n, n);
+  const data = ctx.getImageData(0, 0, n, n).data;
+
+  const sprite = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) sprite[i] = photoIndex(data, i, i % n, floor(i / n));
+  return sprite;
+}
+
+// Dithers pixel i of RGBA data onto the photo palette; transparent reads as white
+function photoIndex(data, i, x, y) {
+  const top = PHOTO_LEVELS - 1;
+  const threshold = BAYER[(y & 3) * 4 + (x & 3)];
+  const a = data[i * 4 + 3] / 255;
+  const level = (c) => min(top, floor((255 * (1 - a) + data[i * 4 + c] * a) / 255 * top + threshold));
+  return PHOTO_BASE + (level(0) * PHOTO_LEVELS + level(1)) * PHOTO_LEVELS + level(2);
+}
+
+function toPixel([r, g, b]) {
+  return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+}
+
+function normalize3(x, y, z) {
+  const length = Math.hypot(x, y, z);
+  return [x / length, y / length, z / length];
+}
+
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
-  createDots();
-  redraw();
+  layout();
 }

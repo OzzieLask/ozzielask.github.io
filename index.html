@@ -3,18 +3,169 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ozzie Portfolio</title>
+  <title>Oz'Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Slackey&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; padding: 0; background: #5E493A; overflow: hidden; }
-    html, body, canvas { cursor: none; }
-    canvas { display: block; }
+    /* One brown, six shades. Mirrors PALETTE in sketch.js */
+    :root {
+      --c0: #2A1E15;
+      --c1: #4F3523;
+      --c2: #5E493A;
+      --c3: #8A6F58;
+      --c4: #C2A88F;
+      --c5: #F1E6DA;
+      --margin: 48px;
+      --px: 4px;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--c2);
+      color: var(--c5);
+      overflow: hidden;
+      font-family: 'VT323', monospace;
+    }
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
+      z-index: 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .bar {
+      position: fixed;
+      top: calc(var(--margin) * 0.6);
+      left: var(--margin);
+      right: var(--margin);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      z-index: 1;
+    }
+    .handle {
+      font-size: 24px;
+      line-height: 1;
+      padding: 4px 10px 6px;
+      background: var(--c0);
+      color: var(--c5);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    /* Square buttons, 3px dark border, hard 4px drop shadow. Movement steps, never glides */
+    .btn {
+      font: inherit;
+      font-size: 24px;
+      line-height: 1;
+      text-decoration: none;
+      color: var(--c0);
+      background: var(--c4);
+      border: 3px solid var(--c0);
+      border-radius: 0;
+      box-shadow: 4px 4px 0 var(--c0);
+      padding: 4px 12px 6px;
+      transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+    }
+    .btn:hover {
+      background: var(--c5);
+      transform: translate(-4px, -4px);
+      box-shadow: 8px 8px 0 var(--c0);
+    }
+    .btn:active {
+      transform: translate(4px, 4px);
+      box-shadow: 0 0 0 var(--c0);
+    }
+    .btn:focus-visible {
+      outline: 3px dashed var(--c5);
+      outline-offset: 6px;
+    }
+
+    .tagline {
+      position: fixed;
+      z-index: 1;
+      left: var(--margin);
+      max-width: calc(100vw - var(--margin) * 2 - 30px);
+      margin: 0;
+      padding: 6px 12px 8px;
+      font-size: clamp(20px, 1.8vw, 28px);
+      line-height: 1.1;
+      color: var(--c4);
+      background: var(--c1);
+      border: 3px solid var(--c0);
+      box-shadow: 4px 4px 0 var(--c0);
+    }
+    .face-ui {
+      position: fixed;
+      z-index: 1;
+      right: calc(var(--margin) / 2);
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hint {
+      font-size: 20px;
+      line-height: 1;
+      padding: 2px 8px 4px;
+      background: var(--c0);
+      color: var(--c4);
+    }
+    .hint[hidden] { display: none; }
+    .tagline::before { content: '> '; }
+    .caret {
+      display: inline-block;
+      width: 0.5em;
+      height: 0.9em;
+      margin-left: 4px;
+      vertical-align: -0.1em;
+      background: var(--c5);
+      animation: blink 1.06s steps(1) infinite;
+    }
+    @keyframes blink { 50% { visibility: hidden; } }
+    @media (max-width: 480px) {
+      nav { gap: 10px; }
+      .btn, .handle { font-size: 20px; padding: 2px 8px 4px; }
+      .tagline { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .caret { animation: none; }
+      .btn { transition: none; }
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
+  <header class="bar">
+    <span class="handle" id="handle"></span>
+    <nav id="nav"></nav>
+  </header>
+  <h1 class="sr-only" id="name"></h1>
+  <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span></p>
+  <div class="face-ui" id="face-ui">
+    <span class="hint" id="face-hint">drag the parts onto the face</span>
+    <button class="btn" id="face-submit" type="button">Submit</button>
+  </div>
   <script src="sketch.js"></script>
+  <script src="face.js"></script>
 </body>
 </html>
