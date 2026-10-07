@@ -278,7 +278,6 @@ function setup() {
   document.body.prepend(cnv.elt);
   sprites = mesImages.map(ditherSprite);
   buildPage();
-  setCursors();
   applyIcons();
   game?.setup();
   layout();
@@ -769,3 +768,7 @@ function normalize3(x, y, z) {
 function windowResized() {
   layout();
 }
+
+// Install the cursors as soon as this script loads, without waiting for p5 or the
+// photos to finish loading, so the custom cursors show from the very first moment
+setCursors();
