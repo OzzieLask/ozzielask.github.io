@@ -63,14 +63,15 @@ const ICONS = {
     'XX.....XX',
   ],
   check: [
-    '.........XX',
-    '........XXX',
-    '.......XXX.',
-    'XX....XXX..',
-    'XXX..XXX...',
-    '.XXXXXX....',
-    '..XXXX.....',
-    '...XX......',
+    '...........',
+    '.X.......X.',
+    '.X.......X.',
+    '...........',
+    '...........',
+    '.X.......X.',
+    '.XX.....XX.',
+    '..XX...XX..',
+    '...XXXXX...',
   ],
   reset: [
     '...XXXXX...',
@@ -163,6 +164,14 @@ const TITLE_FONT = 'Silkscreen';
 const BODY_FONT = 'VT323';
 
 const DOT_PUSH_RADIUS = 320; // screen px
+
+// The floating dots: 'metaballs' melt into each other as they pass,
+// 'spheres' are separate shaded balls
+const DOT_STYLE = 'metaballs';
+const META_THRESHOLD = 0.25; // field strength where a blob's surface sits
+// Each blob's field reaches this many times its visible radius, so a lone blob
+// still shows at its own size: (1 - d²/R²)² hits the threshold at d = r
+const META_REACH = 1 / Math.sqrt(1 - Math.sqrt(META_THRESHOLD));
 const SPRITE_SIZE = 36;      // art px the photos are dithered and drawn at
 const CURSOR_SCALE = 2;      // screen px per cursor pixel
 
@@ -246,6 +255,7 @@ let pix;            // screen px per art px
 let artW, artH;
 let margin;
 let buf;            // one palette index per art px
+let field;          // metaball field strength per art px
 let frameImage, frame32, palette32;
 let heroInk = [];   // art px indices of the name's letters
 let heroHalo = [];  // hard drop shadow under the letters
@@ -379,6 +389,7 @@ function layout() {
   cnv.elt.style.height = `${artH * pix}px`;
 
   buf = new Uint8Array(artW * artH);
+  field = new Float32Array(artW * artH);
   frameImage = drawingContext.createImageData(artW, artH);
   frame32 = new Uint32Array(frameImage.data.buffer);
   palette32 = [...PALETTE, ...PHOTO_PALETTE].map(toPixel);
@@ -433,8 +444,12 @@ function buildHero() {
 function draw() {
   buf.fill(BACKGROUND);
   updateDots();
-  drawShadows();
-  drawDots();
+  if (DOT_STYLE === 'metaballs') {
+    drawMetaballs();
+  } else {
+    drawShadows();
+    drawDots();
+  }
   if (frameCount % 8 === 0) addBubble();
   updateBubbles();
   game?.draw();
@@ -577,6 +592,84 @@ function drawDots() {
       }
       buf[y * artW + x] = tone;
     });
+  }
+}
+
+// Metaballs: every dot adds a smooth bump to one shared field, and the blobs are
+// wherever the field is strong enough. Near each other the bumps add up, so the
+// blobs reach out, bridge and merge. Shading treats the field as a height map,
+// lit from the same top-left light as the spheres.
+function drawMetaballs() {
+  field.fill(0);
+  let radiusSum = 0;
+  for (const dot of dots) {
+    addBlob(dot.x, dot.y, dot.r);
+    radiusSum += dot.r;
+  }
+  const r0 = radiusSum / dots.length; // typical radius, scales the slopes
+  const shadowX = round(r0 * 0.3);
+  const shadowY = round(r0 * 0.4);
+  const T = META_THRESHOLD;
+  const height = (i) => sqrt(max(0, (field[i] - T) / (1 - T)));
+
+  for (let y = 0; y < artH; y++) {
+    for (let x = 0; x < artW; x++) {
+      const i = y * artW + x;
+      const f = field[i];
+
+      if (f < T) {
+        // Halftone shadow: the same blobs, offset down and right
+        const sx = x - shadowX;
+        const sy = y - shadowY;
+        if (sx < 0 || sy < 0 || sx >= artW || sy >= artH) continue;
+        const shade = field[sy * artW + sx];
+        if (shade > T * 0.4 && HALFTONE[(y & 3) * 4 + (x & 3)] < min(0.6, (shade - T * 0.4) * 1.5)) {
+          buf[i] = DOT;
+        }
+        continue;
+      }
+
+      // Dark outline wherever a neighbour is outside the blob
+      if (x === 0 || y === 0 || x === artW - 1 || y === artH - 1
+        || field[i - 1] < T || field[i + 1] < T || field[i - artW] < T || field[i + artW] < T) {
+        buf[i] = DARKEST;
+        continue;
+      }
+
+      // Normal from the slope of the height map
+      const nx = -(height(i + 1) - height(i - 1)) / 2 * r0;
+      const ny = -(height(i + artW) - height(i - artW)) / 2 * r0;
+      const length = Math.hypot(nx, ny, 1);
+      const dx = nx / length;
+      const dy = ny / length;
+      const dz = 1 / length;
+      if (dx * GLINT[0] + dy * GLINT[1] + dz * GLINT[2] > 0.98) {
+        buf[i] = LIGHTEST - 1;
+        continue;
+      }
+      let shade = 0.4 + 2.2 * max(0, dx * LIGHT[0] + dy * LIGHT[1] + dz * LIGHT[2]);
+      // Faint rim light where the surface turns away on the lower right
+      if (dz < 0.55 && dx * 0.6 + dy * 0.8 > 0.55) shade += 0.8;
+      buf[i] = dither(shade, x, y);
+    }
+  }
+}
+
+// One dot's bump: (1 - d²/R²)², smooth and zero past its reach R
+function addBlob(cx, cy, r) {
+  const reach = r * META_REACH;
+  const y0 = max(0, floor(cy - reach));
+  const y1 = min(artH - 1, ceil(cy + reach));
+  const x0 = max(0, floor(cx - reach));
+  const x1 = min(artW - 1, ceil(cx + reach));
+  const inv = 1 / (reach * reach);
+  for (let y = y0; y <= y1; y++) {
+    const dy = y + 0.5 - cy;
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - cx;
+      const d2 = (dx * dx + dy * dy) * inv;
+      if (d2 < 1) field[y * artW + x] += (1 - d2) * (1 - d2);
+    }
   }
 }
 
