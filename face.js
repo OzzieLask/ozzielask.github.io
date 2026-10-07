@@ -42,9 +42,17 @@ function loadFaceImages() {
   }).catch((error) => console.error(error));
 }
 
-function setupFaceUi() {
-  document.getElementById('face-submit').addEventListener('click', toggleFace);
-}
+game = {
+  setup() {
+    document.getElementById('face-submit').addEventListener('click', toggleFace);
+    loadFaceImages();
+  },
+  build: buildFace,
+  draw: drawFace,
+  pressed: facePressed,
+  dragged: faceDragged,
+  released: faceReleased,
+};
 
 function toggleFace() {
   faceRevealed = !faceRevealed;
@@ -342,11 +350,6 @@ function maskBounds(mask, w, h) {
     }
   }
   return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
-}
-
-function domRect(id) {
-  const r = document.getElementById(id).getBoundingClientRect();
-  return { x: r.left / pix, y: r.top / pix, w: r.width / pix, h: r.height / pix };
 }
 
 function union(a, b) {

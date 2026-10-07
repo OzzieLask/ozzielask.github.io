@@ -1,0 +1,286 @@
+/* Shared by every page. One brown, six shades: mirrors PALETTE in sketch.js */
+:root {
+  --c0: #2A1E15;
+  --c1: #4F3523;
+  --c2: #5E493A;
+  --c3: #8A6F58;
+  --c4: #C2A88F;
+  --c5: #F1E6DA;
+  --margin: 48px;
+  --px: 4px;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--c2);
+  color: var(--c5);
+  overflow: hidden;
+  font-family: 'VT323', monospace;
+}
+canvas {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  z-index: 0;
+  user-select: none;
+  touch-action: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.bar {
+  position: fixed;
+  top: calc(var(--margin) * 0.6);
+  left: var(--margin);
+  right: var(--margin);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  z-index: 2; /* above page content, whose top padding sits under the header */
+}
+/* OZ home button: a dark .btn, so it lifts and presses like the nav */
+.btn.handle {
+  color: var(--c5);
+  background: var(--c0);
+  border-color: var(--c0);
+  box-shadow: 4px 4px 0 var(--c5);
+}
+.btn.handle:hover {
+  color: var(--c0);
+  background: var(--c5);
+  box-shadow: 8px 8px 0 var(--c0);
+}
+.btn.handle:active { box-shadow: 0 0 0 var(--c0); }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+/* Square buttons, 3px dark border, hard 4px drop shadow. Movement steps, never glides */
+.btn {
+  font: inherit;
+  font-size: 24px;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--c0);
+  background: var(--c4);
+  border: 3px solid var(--c0);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--c0);
+  padding: 4px 12px 6px;
+  transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+}
+.btn:hover {
+  background: var(--c5);
+  transform: translate(-4px, -4px);
+  box-shadow: 8px 8px 0 var(--c0);
+}
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--c0);
+}
+/* The page you're on stays pressed in */
+.btn[aria-current="page"] {
+  background: var(--c5);
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--c0);
+}
+.btn:focus-visible {
+  outline: 3px dashed var(--c5);
+  outline-offset: 6px;
+}
+
+.tagline {
+  position: fixed;
+  z-index: 1;
+  left: var(--margin);
+  max-width: calc(100vw - var(--margin) * 2 - 30px);
+  margin: 0;
+  padding: 6px 12px 8px;
+  font-size: clamp(20px, 1.8vw, 28px);
+  line-height: 1.1;
+  color: var(--c4);
+  background: var(--c1);
+  border: 3px solid var(--c0);
+  box-shadow: 4px 4px 0 var(--c0);
+}
+.face-ui {
+  position: fixed;
+  z-index: 1;
+  right: calc(var(--margin) / 2);
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hint {
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 8px 4px;
+  background: var(--c0);
+  color: var(--c4);
+}
+.hint[hidden] { display: none; }
+.tagline::before { content: '> '; }
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.1em;
+  background: var(--c5);
+  animation: blink 1.06s steps(1) infinite;
+}
+@keyframes blink { 50% { visibility: hidden; } }
+/* ---------- About page ---------- */
+
+/* The About page scrolls; the canvas stays fixed behind it */
+html[data-page="about"],
+html[data-page="about"] body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+html[data-page="about"] .bar { position: absolute; }
+html[data-page="about"] canvas { touch-action: pan-y; }
+
+.about {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+  max-width: 1240px;
+  padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
+}
+
+/* Old-computer window: dark title bar with stripes, hard shadow */
+.window {
+  border: 3px solid var(--c0);
+  box-shadow: 6px 6px 0 var(--c0);
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 6px;
+  background: var(--c0);
+  color: var(--c4);
+  font-size: 20px;
+  line-height: 1;
+}
+.window-bar::after {
+  content: '';
+  flex: 1;
+  height: 10px;
+  background: repeating-linear-gradient(to bottom, var(--c3) 0 2px, transparent 2px 4px);
+}
+.window-close {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--c4);
+}
+.window-body {
+  background: var(--c1);
+  padding: 20px 24px 24px;
+}
+
+.bio {
+  color: var(--c5);
+  font-size: clamp(22px, 1.7vw, 26px);
+  line-height: 1.15;
+}
+.bio p { margin: 0 0 14px; }
+.bio-title {
+  margin: 0 0 18px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  text-shadow: 3px 3px 0 var(--c0);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 22px 0 0;
+}
+.facts div {
+  padding: 6px 10px 8px;
+  background: var(--c2);
+  border: 3px solid var(--c0);
+}
+.facts dt {
+  font-size: 18px;
+  color: var(--c4);
+  text-transform: uppercase;
+}
+.facts dd { margin: 0; }
+
+/* UT in burnt orange, the one color outside the browns. Every few seconds a wide
+   glint sweeps across in pixel steps while the letters glow */
+.ut {
+  --ut-orange: #BF5700;
+  color: var(--ut-orange);
+  background: linear-gradient(100deg,
+    var(--ut-orange) 0 30%, #FF8A2A 38%, #FFF1E0 50%, #FF8A2A 62%, var(--ut-orange) 70% 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(2px 2px 0 var(--c0));
+  animation: ut-glint 2.6s steps(12) infinite;
+}
+@keyframes ut-glint {
+  0% { background-position: 100% 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+  25% { filter: drop-shadow(2px 2px 0 var(--c0)) drop-shadow(0 0 6px #FF8A2A); }
+  50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+}
+
+/* The playground's screen is see-through: the canvas draws the interaction behind it */
+.play-slot {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+.play-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 24px;
+  color: var(--c3);
+  pointer-events: none;
+}
+.play-empty::before { content: '>'; margin-right: 0.5em; }
+.play-empty .caret { background: var(--c3); }
+
+@media (max-width: 860px) {
+  .about { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .bio-title { font-size: 24px; }
+  .window-body { padding: 16px; }
+  nav { gap: 10px; }
+  .btn, .handle { font-size: 20px; padding: 2px 8px 4px; }
+  .tagline { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+  .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
+  .btn { transition: none; }
+}

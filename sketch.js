@@ -2,10 +2,18 @@
 const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
 const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
-const LINKS = ['Work', 'About', 'Contact'];
+const LINKS = [
+  { label: 'Work', href: 'index.html#work' },
+  { label: 'About', href: 'about.html' },
+  { label: 'Contact', href: 'index.html#contact' },
+];
+
+// Which page this is, from <html data-page="...">. Only the home page draws the big name.
+const PAGE = document.documentElement.dataset.page || 'home';
+const PAGE_FILES = { home: 'index.html', about: 'about.html' };
 
 // One brown, six shades, darkest to lightest. Every pixel is one of these;
-// anything in between is dither. Mirrored as --c0..--c5 in index.html.
+// anything in between is dither. Mirrored as --c0..--c5 in style.css.
 const PALETTE = [
   [42, 30, 21],    // #2A1E15 outlines, shadows
   [79, 53, 35],    // #4F3523 dots
@@ -105,6 +113,12 @@ let heroInk = [];   // art px indices of the name's letters
 let heroHalo = [];  // hard drop shadow under the letters
 let heroRect = { x: 0, y: 0, w: 0, h: 0 };
 let HAND_CURSOR = '';
+
+// The page's own interactive piece (the face game, the About playground...).
+// Its script sets this to { setup, build, draw, pressed, dragged, released }:
+// build() runs on every resize, draw() every frame into buf, and
+// pressed(x, y) returns true when it took the click (art px coordinates).
+let game = null;
 let pointer = null; // mouse position in art px, null when outside the window
 let dots = [];
 let bubbles = [];
@@ -122,12 +136,13 @@ function preload() {
 function setup() {
   pixelDensity(1);
   cnv = createCanvas(16, 16);
+  // p5 puts the canvas inside the page's <main>; keep it a direct child of body, behind everything
+  document.body.prepend(cnv.elt);
   sprites = mesImages.map(ditherSprite);
   buildPage();
   setCursors();
-  setupFaceUi();
+  game?.setup();
   layout();
-  loadFaceImages();
   document.addEventListener('mouseout', (event) => {
     if (!event.relatedTarget) pointer = null;
   });
@@ -140,14 +155,17 @@ function setup() {
 
 function buildPage() {
   document.getElementById('handle').textContent = HANDLE;
-  document.getElementById('name').textContent = NAME;
-  document.getElementById('tagline-text').textContent = TAGLINE;
+  if (PAGE === 'home') {
+    document.getElementById('name').textContent = NAME;
+    document.getElementById('tagline-text').textContent = TAGLINE;
+  }
   const nav = document.getElementById('nav');
-  for (const label of LINKS) {
+  for (const { label, href } of LINKS) {
     const link = document.createElement('a');
     link.className = 'btn';
-    link.href = `#${label.toLowerCase()}`;
+    link.href = href;
     link.textContent = label;
+    if (href === PAGE_FILES[PAGE]) link.setAttribute('aria-current', 'page');
     nav.append(link);
   }
 }
@@ -198,11 +216,12 @@ function layout() {
 
   buildHero();
   createDots();
-  buildFace();
+  game?.build();
 }
 
-// Render the name once into a 1-bit mask at art resolution
+// Render the name once into a 1-bit mask at art resolution (home page only)
 function buildHero() {
+  if (PAGE !== 'home') return;
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   ctx.canvas.width = artW;
   ctx.canvas.height = artH;
@@ -245,7 +264,7 @@ function draw() {
   drawDots();
   if (frameCount % 8 === 0) addBubble();
   updateBubbles();
-  drawFace();
+  game?.draw();
   drawHero();
   updateImageFireworks();
   blit();
@@ -258,20 +277,21 @@ function mouseMoved() {
 
 function mouseDragged() {
   mouseMoved();
-  faceDragged(pointer.x, pointer.y);
+  game?.dragged(pointer.x, pointer.y);
 }
 
 function mouseReleased() {
-  faceReleased();
+  game?.released();
 }
 
 function mousePressed(event) {
   if (mouseButton !== LEFT) return;
-  if (event && event.target && event.target.closest && event.target.closest('a, button')) return;
+  // Links, buttons and reading areas (anything marked data-no-fx) keep their clicks
+  if (event?.target?.closest?.('a, button, [data-no-fx]')) return;
 
   const x = winMouseX / pix;
   const y = winMouseY / pix;
-  if (facePressed(x, y)) return;
+  if (game?.pressed(x, y)) return;
   launchImageFirework(x, y);
   jitter = 8;
 
@@ -506,6 +526,12 @@ function photoIndex(data, i, x, y) {
   const a = data[i * 4 + 3] / 255;
   const level = (c) => min(top, floor((255 * (1 - a) + data[i * 4 + c] * a) / 255 * top + threshold));
   return PHOTO_BASE + (level(0) * PHOTO_LEVELS + level(1)) * PHOTO_LEVELS + level(2);
+}
+
+// A DOM element's box in art px
+function domRect(id) {
+  const r = document.getElementById(id).getBoundingClientRect();
+  return { x: r.left / pix, y: r.top / pix, w: r.width / pix, h: r.height / pix };
 }
 
 function toPixel([r, g, b]) {

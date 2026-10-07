@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" data-page="about">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Oz'Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="btn handle" id="handle" href="index.html" aria-label="Home"></a>
+    <nav id="nav"></nav>
+  </header>
+
+  <main class="about">
+    <section class="window" data-no-fx aria-labelledby="bio-title">
+      <div class="window-bar"><span class="window-close"></span><span class="window-title">about_me.txt</span></div>
+      <div class="window-body bio">
+        <!-- ===== EDIT YOUR BIO HERE =====
+             Plain HTML: add, remove or reorder <p> tags freely.
+             Each fact is a <div> with a <dt> label and a <dd> value. -->
+        <h1 class="bio-title" id="bio-title">Hi, I'm Ozzie!</h1>
+        <p>I'm an Arts and Entertainment Technology student at <span class="ut">UT</span> Austin, passionate about making boring things fun.</p>
+        <p>I love to build interactive projects! Especially ones that target learning through play and physical experiences that encourage real world connection.</p>
+        <p>Outside of thinking outside the box, I enjoy crew & general fitness, chess, gaming, and learning. // Just getting better</p>
+        <dl class="facts">
+          <div><dt>Studying</dt><dd>AET @ <span class="ut">UT</span></dd>minor: Philos of Law</div> <!-- <span class="ut">UT</span> glisten-->
+          <div><dt>Focus</dt><dd>Creative interaction design</dd></div>
+          <div><dt>Tools</dt><dd>Figma, .js, AI, & Adobe Suite</dd></div>
+          <div><dt>Currently Reading</dt><dd>Dungeon Crawler Carl *5</dd></div>
+        </dl>
+        <!-- ===== END OF BIO ===== -->
+      </div>
+    </section>
+
+    <!-- Room for the next interaction. playground.js draws into #play-slot on the art canvas. -->
+    <section class="window window-screen" aria-label="Playground">
+      <div class="window-bar"><span class="window-close"></span><span class="window-title">playground.exe</span></div>
+      <div class="play-slot" id="play-slot">
+        <p class="play-empty" id="play-empty">no program loaded<span class="caret"></span></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="sketch.js"></script>
+  <script src="playground.js"></script>
+</body>
+</html>
