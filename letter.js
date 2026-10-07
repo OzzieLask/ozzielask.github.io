@@ -24,7 +24,8 @@ let shownInk = -1;
 game = {
   setup() {
     document.getElementById('email-button').href = `mailto:${EMAIL}`;
-    document.getElementById('email-text').textContent = EMAIL;
+    // A zero-width space lets narrow screens wrap the address after the @, not mid-word
+    document.getElementById('email-text').textContent = EMAIL.replace('@', '@​');
     document.getElementById('copy-email').addEventListener('click', copyEmail);
     document.getElementById('ink-dip').addEventListener('click', dipQuill);
     document.getElementById('letter-undo').addEventListener('click', undoStroke);

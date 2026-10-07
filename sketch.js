@@ -265,7 +265,8 @@ let HAND_CURSOR = '';
 // The page's own interactive piece (the face game, the About playground...).
 // Its script sets this to { setup, build, draw, pressed, dragged, released }:
 // build() runs on every resize, draw() every frame into buf, and
-// pressed(x, y) returns true when it took the click (art px coordinates).
+// pressed(x, y, pointerType) returns true when it took the press (art px
+// coordinates; pointerType is 'mouse', 'touch' or 'pen').
 let game = null;
 let pointer = null; // mouse position in art px, null when outside the window
 let dots = [];
@@ -291,6 +292,7 @@ function setup() {
   applyIcons();
   game?.setup();
   layout();
+  setupPointer();
   document.addEventListener('mouseout', (event) => {
     if (!event.relatedTarget) pointer = null;
   });
@@ -298,7 +300,10 @@ function setup() {
   Promise.all([
     document.fonts.load(`16px ${TITLE_FONT}`),
     document.fonts.load(`16px ${BODY_FONT}`),
-  ]).then(buildHero);
+  ]).then(() => {
+    buildHero();
+    game?.build(); // the face game lays out around the tagline, which can move
+  });
 }
 
 function buildPage() {
@@ -418,7 +423,8 @@ function buildHero() {
     size -= 8;
     ctx.font = `${size}px ${TITLE_FONT}`;
   }
-  const top = round(artH * 0.5) - size;
+  // On tall phone screens the name sits higher, leaving the bottom for the face game
+  const top = round(artH * (artW < artH ? 0.24 : 0.5)) - size;
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#fff';
   ctx.fillText(NAME, left, top);
@@ -458,28 +464,32 @@ function draw() {
   blit();
 }
 
-function mouseMoved() {
-  pointer = { x: winMouseX / pix, y: winMouseY / pix };
+// Input goes through pointer events, so mouse, touch and pen all work the same way
+let pressing = false; // a press that started on the canvas or a game area
+
+function setupPointer() {
+  addEventListener('pointermove', onPointerMove);
+  addEventListener('pointerdown', onPointerDown);
+  addEventListener('pointerup', onPointerUp);
+  addEventListener('pointercancel', onPointerUp);
+}
+
+function onPointerMove(event) {
+  pointer = { x: event.clientX / pix, y: event.clientY / pix };
   addBubble();
+  if (pressing) game?.dragged(pointer.x, pointer.y);
 }
 
-function mouseDragged() {
-  mouseMoved();
-  game?.dragged(pointer.x, pointer.y);
-}
+function onPointerDown(event) {
+  if (!pix || (event.pointerType === 'mouse' && event.button !== 0)) return;
+  // Links, buttons, fields and reading areas (anything marked data-no-fx) keep their clicks
+  if (event.target.closest?.('a, button, input, [data-no-fx]')) return;
 
-function mouseReleased() {
-  game?.released();
-}
-
-function mousePressed(event) {
-  if (mouseButton !== LEFT) return;
-  // Links, buttons and reading areas (anything marked data-no-fx) keep their clicks
-  if (event?.target?.closest?.('a, button, [data-no-fx]')) return;
-
-  const x = winMouseX / pix;
-  const y = winMouseY / pix;
-  if (game?.pressed(x, y)) return;
+  const x = event.clientX / pix;
+  const y = event.clientY / pix;
+  pointer = { x, y };
+  pressing = true;
+  if (game?.pressed(x, y, event.pointerType)) return;
   launchImageFirework(x, y);
   jitter = 8;
 
@@ -495,6 +505,13 @@ function mousePressed(event) {
     dot.pushX += directionX * strength;
     dot.pushY += directionY * strength;
   }
+}
+
+function onPointerUp(event) {
+  if (pressing) game?.released();
+  pressing = false;
+  // A finger leaves no hover behind
+  if (event.pointerType !== 'mouse') pointer = null;
 }
 
 function blit() {

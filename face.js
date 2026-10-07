@@ -15,6 +15,8 @@ const FACE_PARTS = [
   'nose', 'lips', 'hair',
 ];
 const SNAP_DISTANCE = 4; // art px from the target that counts as placed
+const TOUCH_SLOP = 22;   // screen px: a fingertip grabs the nearest part this close
+const TOUCH_LIFT = 44;   // screen px: a part held by a finger rides above it, in view
 const REVEAL_MS = 900;
 
 let faceImages = null; // name -> HTMLImageElement, full-size originals
@@ -140,10 +142,20 @@ function findFaceCrop() {
 function buildFace() {
   if (!faceCrop) return;
   const aspect = faceCrop.w / faceCrop.h;
-  let panelH = round(artH * 0.58);
-  if (panelH * aspect > artW * 0.6) panelH = floor(artW * 0.6 / aspect);
-  const panelW = round(panelH * aspect);
-  const panelX = artW - panelW - round(margin / pix / 2);
+  const portrait = artW < artH;
+  let panelW, panelX, panelH;
+  if (portrait) {
+    // Phones: a big bust centered at the bottom, under a band for the scattered parts
+    const below = domRect('tagline');
+    panelH = round(min(artH - (below.y + below.h) - 70, artW * 0.92 / aspect));
+    panelW = round(panelH * aspect);
+    panelX = round((artW - panelW) / 2);
+  } else {
+    panelH = round(artH * 0.58);
+    if (panelH * aspect > artW * 0.6) panelH = floor(artW * 0.6 / aspect);
+    panelW = round(panelH * aspect);
+    panelX = artW - panelW - round(margin / pix / 2);
+  }
   const panelY = artH - panelH;
 
   const ctx = canvas2d(panelW, panelH);
@@ -286,11 +298,32 @@ function pickPart(x, y) {
   return null;
 }
 
-// Returns true when the press grabbed a part
-function facePressed(x, y) {
-  const part = pickPart(x, y);
+// The part nearest a fingertip, if its box is within reach
+function nearestPart(x, y, reach) {
+  let best = null;
+  let bestDistance = reach;
+  for (let k = parts.length - 1; k >= 0; k--) {
+    const part = parts[k];
+    const dx = max(part.x - x, 0, x - (part.x + part.w));
+    const dy = max(part.y - y, 0, y - (part.y + part.h));
+    const distance = Math.hypot(dx, dy);
+    if (distance < bestDistance) {
+      best = part;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+// Returns true when the press grabbed a part. Fingers are blunt and cover what
+// they hold, so a touch grabs the nearest part within reach and lifts it above
+// the fingertip while dragging.
+function facePressed(x, y, pointerType) {
+  const touch = pointerType !== 'mouse';
+  const part = pickPart(x, y) || (touch ? nearestPart(x, y, TOUCH_SLOP / pix) : null);
   if (!part) return false;
-  dragging = { part, dx: x - part.x, dy: y - part.y };
+  const lift = touch ? TOUCH_LIFT / pix : 0;
+  dragging = { part, dx: x - part.x, dy: y - part.y + lift };
   parts.splice(parts.indexOf(part), 1);
   parts.push(part);
   return true;
@@ -319,7 +352,10 @@ function scatterParts() {
   if (!parts.length) return;
   const head = parts.map((p) => ({ x: p.targetX, y: p.targetY, w: p.w, h: p.h })).reduce(union);
   const avoid = [grow(head, 3), heroRect, ...['tagline', 'face-ui', 'nav'].map(domRect)];
-  const zone = { x: floor(artW * 0.42), y: max(floor(artH * 0.4), ceil(heroRect.y + heroRect.h + 2)) };
+  const below = domRect('tagline');
+  const zone = artW < artH
+    ? { x: 2, y: ceil(below.y + below.h + 4) } // phones: the full width under the tagline
+    : { x: floor(artW * 0.42), y: max(floor(artH * 0.4), ceil(heroRect.y + heroRect.h + 2)) };
   zone.w = artW - 2 - zone.x;
   zone.h = artH - 2 - zone.y;
 
