@@ -133,6 +133,7 @@ nav {
   color: var(--c4);
 }
 .hint[hidden] { display: none; }
+.hint { max-width: 38ch; }
 .tagline::before { content: '> '; }
 .caret {
   display: inline-block;
@@ -146,14 +147,14 @@ nav {
 @keyframes blink { 50% { visibility: hidden; } }
 /* ---------- About page ---------- */
 
-/* The About page scrolls; the canvas stays fixed behind it */
-html[data-page="about"],
-html[data-page="about"] body {
+/* Inner pages scroll; the canvas stays fixed behind them */
+html:not([data-page="home"]),
+html:not([data-page="home"]) body {
   overflow-x: hidden;
   overflow-y: auto;
 }
-html[data-page="about"] .bar { position: absolute; }
-html[data-page="about"] canvas { touch-action: pan-y; }
+html:not([data-page="home"]) .bar { position: absolute; }
+html:not([data-page="home"]) canvas { touch-action: pan-y; }
 
 .about {
   position: relative;
@@ -269,8 +270,110 @@ html[data-page="about"] canvas { touch-action: pan-y; }
 .play-empty::before { content: '>'; margin-right: 0.5em; }
 .play-empty .caret { background: var(--c3); }
 
+/* ---------- Contact page ---------- */
+
+[hidden] { display: none !important; }
+
+/* Icon buttons: a pixel icon drawn in the text color through a mask */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.btn-icon:disabled { opacity: 0.6; }
+.icon {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--icon) no-repeat center / 100% 100%;
+  mask: var(--icon) no-repeat center / 100% 100%;
+}
+.reply-email {
+  min-width: 0;
+  width: 190px;
+  padding: 4px 8px 6px;
+  font: inherit;
+  font-size: 20px;
+  color: var(--c0);
+  background: var(--c5);
+  border: 3px solid var(--c0);
+  border-radius: 0;
+}
+.reply-email::placeholder { color: var(--c3); }
+.reply-email:focus-visible { outline: 3px dashed var(--c5); outline-offset: 3px; }
+
+.contact { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+
+.btn-small {
+  font-size: 20px;
+  padding: 2px 8px 4px;
+}
+
+.contact-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.contact-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 10px 10px;
+  background: var(--c2);
+  border: 3px solid var(--c0);
+}
+.contact-value {
+  flex: 1;
+  color: var(--c5);
+  overflow-wrap: anywhere;
+}
+
+/* The paper is see-through: letter.js draws it on the canvas behind */
+.letter-slot {
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+}
+.letter-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--c1);
+  border-top: 3px solid var(--c0);
+}
+.tools-spacer { flex: 1; }
+.ink-meter {
+  width: 80px;
+  height: 10px;
+  padding: 2px;
+  border: 3px solid var(--c4);
+  background: var(--c2);
+}
+#ink-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--c0);
+}
+/* Out of ink: the dip button blinks for attention */
+#ink-dip.is-low { animation: low-ink 0.8s steps(1) infinite; }
+@keyframes low-ink { 50% { background: var(--c5); } }
+.letter-status {
+  margin: 0;
+  padding: 0 12px 10px;
+  background: var(--c1);
+  color: var(--c4);
+  font-size: 20px;
+}
+
 @media (max-width: 860px) {
-  .about { grid-template-columns: 1fr; }
+  .about, .contact { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .bio-title { font-size: 24px; }
@@ -281,6 +384,7 @@ html[data-page="about"] canvas { touch-action: pan-y; }
 }
 @media (prefers-reduced-motion: reduce) {
   .caret { animation: none; }
+  #ink-dip.is-low { animation: none; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
   .btn { transition: none; }
 }

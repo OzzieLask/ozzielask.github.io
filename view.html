@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-page="view">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mail · Oz'Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Opened from the links in my Formspree emails: shows the letter or face carried after the # */
+    .view {
+      display: grid;
+      justify-items: start;
+      padding: var(--margin);
+    }
+    .view .window-body { padding: 16px; }
+    .view img {
+      display: block;
+      max-width: min(100%, 1200px);
+      image-rendering: pixelated;
+    }
+    .view-tools {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="view">
+    <section class="window">
+      <div class="window-bar"><span class="window-close"></span><span class="window-title" id="view-title">mail.png</span></div>
+      <div class="window-body bio">
+        <img id="view-image" alt="">
+        <p id="view-missing" hidden>Nothing to show: this link is missing its picture.</p>
+        <div class="view-tools">
+          <a class="btn" id="view-download" download>Download</a>
+          <a class="btn" href="index.html">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // The link looks like view.html#letter/<base64url PNG>. Only a PNG is accepted.
+    const [kind, data] = location.hash.slice(1).split('/');
+    const valid = /^(letter|face)$/.test(kind) && /^[A-Za-z0-9_-]+$/.test(data || '');
+    const image = document.getElementById('view-image');
+    if (valid) {
+      const base64 = data.replace(/-/g, '+').replace(/_/g, '/');
+      const src = `data:image/png;base64,${base64}${'='.repeat((4 - base64.length % 4) % 4)}`;
+      image.onload = () => {
+        // Scale up by a whole number so the pixels stay square
+        const scale = Math.max(1, Math.floor(Math.min(1200, innerWidth - 120) / image.naturalWidth));
+        image.style.width = `${image.naturalWidth * scale}px`;
+
+        // The download is a crisp 6x copy, like the site's own exports
+        const big = document.createElement('canvas');
+        big.width = image.naturalWidth * 6;
+        big.height = image.naturalHeight * 6;
+        const ctx = big.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(image, 0, 0, big.width, big.height);
+        document.getElementById('view-download').href = big.toDataURL('image/png');
+      };
+      image.src = src;
+      image.alt = kind === 'letter' ? 'A hand-written letter' : 'A face put back together';
+      document.getElementById('view-title').textContent = `${kind}.png`;
+      document.getElementById('view-download').download = `${kind}.png`;
+    } else {
+      image.hidden = true;
+      document.getElementById('view-download').hidden = true;
+      document.getElementById('view-missing').hidden = false;
+    }
+  </script>
+</body>
+</html>

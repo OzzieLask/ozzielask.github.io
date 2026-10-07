@@ -5,12 +5,130 @@ const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
 const LINKS = [
   { label: 'Work', href: 'index.html#work' },
   { label: 'About', href: 'about.html' },
-  { label: 'Contact', href: 'index.html#contact' },
+  { label: 'Contact', href: 'contact.html' },
 ];
+
+// Where letters and faces get sent, and the Contact page links
+const EMAIL = 'ozzielask@utexas.edu';
+const LINKEDIN = 'https://www.linkedin.com/in/ozzielask';
+const FORMSPREE = 'https://formspree.io/f/xppqqrbg'; // letters and faces post here
+const EXPORT_SCALE = 6; // screen px per art px in saved and mailed images
+
+// Pixel-art button icons. Any element with data-icon="name" gets one, drawn in its
+// text color so it inverts on hover like the text did. X = pixel, anything else = clear.
+const ICONS = {
+  mail: [
+    'XXXXXXXXXXX',
+    'XX.......XX',
+    'X.X.....X.X',
+    'X..X...X..X',
+    'X...X.X...X',
+    'X....X....X',
+    'X.........X',
+    'XXXXXXXXXXX',
+  ],
+  linkedin: [
+    '.XXXXXXXXX.',
+    'XXXXXXXXXXX',
+    'XX.XXXXXXXX',
+    'XXXXXXXXXXX',
+    'XX.X...XXXX',
+    'XX.X.XX.XXX',
+    'XX.X.XX.XXX',
+    'XX.X.XX.XXX',
+    'XX.X.XX.XXX',
+    'XXXXXXXXXXX',
+    '.XXXXXXXXX.',
+  ],
+  back: [
+    '....X......',
+    '...XX......',
+    '..XXX......',
+    '.XXXXXXXXXX',
+    'XXXXXXXXXXX',
+    '.XXXXXXXXXX',
+    '..XXX......',
+    '...XX......',
+    '....X......',
+  ],
+  clear: [
+    'XX.....XX',
+    'XXX...XXX',
+    '.XXX.XXX.',
+    '..XXXXX..',
+    '...XXX...',
+    '..XXXXX..',
+    '.XXX.XXX.',
+    'XXX...XXX',
+    'XX.....XX',
+  ],
+  check: [
+    '.........XX',
+    '........XXX',
+    '.......XXX.',
+    'XX....XXX..',
+    'XXX..XXX...',
+    '.XXXXXX....',
+    '..XXXX.....',
+    '...XX......',
+  ],
+  reset: [
+    '...XXXXX...',
+    '..XX...XX.X',
+    '.XX.....XXX',
+    '.X.....XXXX',
+    'XX.........',
+    'XX.........',
+    'XX.........',
+    '.X.......X.',
+    '.XX.....XX.',
+    '..XX...XX..',
+    '...XXXXX...',
+  ],
+  download: [
+    '....XXX....',
+    '....XXX....',
+    '....XXX....',
+    '....XXX....',
+    '.XXXXXXXXX.',
+    '..XXXXXXX..',
+    '...XXXXX...',
+    '....XXX....',
+    'X....X....X',
+    'X.........X',
+    'XXXXXXXXXXX',
+  ],
+  copy: [
+    'XXXXXXX....',
+    'X.....X....',
+    'X..XXXXXXXX',
+    'X..X......X',
+    'X..X......X',
+    'X..X......X',
+    'XXXX......X',
+    '...X......X',
+    '...X......X',
+    '...XXXXXXXX',
+  ],
+  ink: [
+    '........X..',
+    '.......XX..',
+    '......XX...',
+    '.....XX....',
+    '...XXXXX...',
+    '...X.X.X...',
+    '..XXXXXXX..',
+    '.X.......X.',
+    '.XXXXXXXXX.',
+    '.XXXXXXXXX.',
+    '..XXXXXXX..',
+  ],
+};
+const ICON_SCALE = 3; // screen px per icon pixel
 
 // Which page this is, from <html data-page="...">. Only the home page draws the big name.
 const PAGE = document.documentElement.dataset.page || 'home';
-const PAGE_FILES = { home: 'index.html', about: 'about.html' };
+const PAGE_FILES = { home: 'index.html', about: 'about.html', contact: 'contact.html' };
 
 // One brown, six shades, darkest to lightest. Every pixel is one of these;
 // anything in between is dither. Mirrored as --c0..--c5 in style.css.
@@ -62,7 +180,9 @@ const RINGS = {
   2: [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]],
 };
 
-// Old-computer cursors: X = darkest, o = lightest, space = transparent
+// Old-computer cursors: X = darkest, o = lightest, space = transparent.
+// Drawn right-handed here; LEFT_HANDED mirrors them (and their hotspots) when built.
+const LEFT_HANDED = true;
 const ARROW = [
   'X           ',
   'XX          ',
@@ -99,6 +219,26 @@ const HAND = [
   '     XooooooooX  ',
   '     XooooooooX  ',
   '     XXXXXXXXXX  ',
+];
+
+// Quill for the letter paper; the nib (hotspot) is the bottom-left pixel
+const QUILL = [
+  '            XXXX',
+  '          XXoooX',
+  '         XooooX ',
+  '        XoooooX ',
+  '       XooooXX  ',
+  '      XoooXoX   ',
+  '     XoooXoX    ',
+  '    XoooXoX     ',
+  '    XooXoX      ',
+  '   XooXoX       ',
+  '   XoXXX        ',
+  '  XoXX          ',
+  '  XXX           ',
+  ' XX             ',
+  'XX              ',
+  'X               ',
 ];
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,6 +281,7 @@ function setup() {
   sprites = mesImages.map(ditherSprite);
   buildPage();
   setCursors();
+  applyIcons();
   game?.setup();
   layout();
   document.addEventListener('mouseout', (event) => {
@@ -176,11 +317,50 @@ function setCursors() {
   style.textContent = `
     html, body, canvas { cursor: ${cursorCss(ARROW, 0, 0)}, default; }
     a, button { cursor: ${HAND_CURSOR}; }
+    .letter-slot { cursor: ${cursorCss(QUILL, 0, 15)}, crosshair; }
   `;
   document.head.append(style);
 }
 
+function applyIcons() {
+  for (const el of document.querySelectorAll('[data-icon]')) setIcon(el, el.dataset.icon);
+}
+
+// Put a pixel icon at the start of an element (replacing any it had); the label
+// becomes its tooltip and what screen readers announce
+function setIcon(el, name, label = el.getAttribute('aria-label')) {
+  const rows = ICONS[name];
+  const s = ICON_SCALE;
+  const c = document.createElement('canvas');
+  c.width = rows[0].length * s;
+  c.height = rows.length * s;
+  const ctx = c.getContext('2d');
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === 'X') ctx.fillRect(x * s, y * s, s, s);
+  }));
+
+  let icon = el.querySelector(':scope > .icon');
+  if (!icon) {
+    icon = document.createElement('span');
+    icon.className = 'icon';
+    icon.setAttribute('aria-hidden', 'true');
+    el.prepend(icon);
+  }
+  icon.style.width = `${c.width}px`;
+  icon.style.height = `${c.height}px`;
+  icon.style.setProperty('--icon', `url(${c.toDataURL()})`);
+  el.dataset.icon = name;
+  if (label) {
+    el.setAttribute('aria-label', label);
+    el.title = label;
+  }
+}
+
 function cursorCss(rows, hotX, hotY) {
+  if (LEFT_HANDED) {
+    rows = rows.map((row) => [...row].reverse().join(''));
+    hotX = rows[0].length - 1 - hotX;
+  }
   const s = CURSOR_SCALE;
   const c = document.createElement('canvas');
   c.width = rows[0].length * s;
@@ -526,6 +706,55 @@ function photoIndex(data, i, x, y) {
   const a = data[i * 4 + 3] / 255;
   const level = (c) => min(top, floor((255 * (1 - a) + data[i * 4 + c] * a) / 255 * top + threshold));
   return PHOTO_BASE + (level(0) * PHOTO_LEVELS + level(1)) * PHOTO_LEVELS + level(2);
+}
+
+// Palette indices (w x h art px) to a canvas, each art px scaled up crisply
+function renderPixels(pixels, w, h, scale = EXPORT_SCALE) {
+  const small = document.createElement('canvas');
+  small.width = w;
+  small.height = h;
+  const ctx = small.getContext('2d');
+  const image = ctx.createImageData(w, h);
+  const out = new Uint32Array(image.data.buffer);
+  for (let i = 0; i < pixels.length; i++) out[i] = palette32[pixels[i]];
+  ctx.putImageData(image, 0, 0);
+
+  const big = document.createElement('canvas');
+  big.width = w * scale;
+  big.height = h * scale;
+  const bigCtx = big.getContext('2d');
+  bigCtx.imageSmoothingEnabled = false;
+  bigCtx.drawImage(small, 0, 0, big.width, big.height);
+  return big;
+}
+
+// Save a drawing as a PNG on the visitor's computer
+function downloadArt(pixels, w, h, filename) {
+  renderPixels(pixels, w, h).toBlob((blob) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }, 'image/png');
+}
+
+// Send a drawing to my inbox through Formspree. Returns true when it went through.
+// Free Formspree plans drop attachments, so the picture travels inside a link to
+// view.html on this site: the PNG rides in the link itself (after the #), and
+// that page shows it. One click from the email.
+async function mailArt(pixels, w, h, { kind, subject, message, replyTo }) {
+  const png = renderPixels(pixels, w, h, 1).toDataURL('image/png').split(',')[1];
+  const base64url = png.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const link = new URL(`view.html#${kind}/${base64url}`, location.href).href;
+
+  const form = new FormData();
+  form.append('_subject', subject);
+  form.append('message', `${message}\n\nSee it here: ${link}`);
+  if (replyTo) form.append('email', replyTo);
+  return fetch(FORMSPREE, { method: 'POST', body: form, headers: { Accept: 'application/json' } })
+    .then((response) => response.ok)
+    .catch(() => false);
 }
 
 // A DOM element's box in art px

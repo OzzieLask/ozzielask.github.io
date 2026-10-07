@@ -45,6 +45,11 @@ function loadFaceImages() {
 game = {
   setup() {
     document.getElementById('face-submit').addEventListener('click', toggleFace);
+    document.getElementById('face-download').addEventListener('click', () => {
+      const { pixels, w, h } = faceSnapshot();
+      downloadArt(pixels, w, h, 'face-by-me.png');
+    });
+    document.getElementById('face-mail').addEventListener('click', mailFace);
     loadFaceImages();
   },
   build: buildFace,
@@ -62,8 +67,49 @@ function toggleFace() {
   } else {
     scatterParts();
   }
-  document.getElementById('face-submit').textContent = faceRevealed ? 'Reset' : 'Submit';
-  document.getElementById('face-hint').hidden = faceRevealed;
+  const submit = document.getElementById('face-submit');
+  setIcon(submit, faceRevealed ? 'reset' : 'check', faceRevealed ? 'Start over' : 'Done');
+  document.getElementById('face-download').hidden = !faceRevealed;
+  document.getElementById('face-mail').hidden = !faceRevealed;
+  setFaceHint(faceRevealed ? '' : 'drag the parts onto the face');
+}
+
+// A clean render of the face and every part as placed, without the background
+function faceSnapshot() {
+  const pieces = [face, ...parts];
+  const box = grow(pieces.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h })).reduce(union), 4);
+  const x0 = max(0, floor(box.x));
+  const y0 = max(0, floor(box.y));
+  const w = min(artW, ceil(box.x + box.w)) - x0;
+  const h = min(artH, ceil(box.y + box.h)) - y0;
+
+  const screen = buf;
+  buf = new Uint8Array(artW * artH).fill(BACKGROUND);
+  for (const piece of pieces) drawPiece(piece, 1, DARKEST, DOT);
+  const pixels = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) pixels.set(buf.subarray((y0 + y) * artW + x0, (y0 + y) * artW + x0 + w), y * w);
+  buf = screen;
+  return { pixels, w, h };
+}
+
+async function mailFace() {
+  const button = document.getElementById('face-mail');
+  button.disabled = true;
+  setFaceHint('sending...');
+  const { pixels, w, h } = faceSnapshot();
+  const sent = await mailArt(pixels, w, h, {
+    kind: 'face',
+    subject: 'Someone put your face back together',
+    message: 'A visitor assembled your face on the home page.',
+  });
+  setFaceHint(sent ? 'sent to Oz!' : "couldn't send, try the download");
+  button.disabled = false;
+}
+
+function setFaceHint(text) {
+  const hint = document.getElementById('face-hint');
+  hint.textContent = text;
+  hint.hidden = !text;
 }
 
 // Crop the originals to the head plus some shoulder, found from the parts' alpha

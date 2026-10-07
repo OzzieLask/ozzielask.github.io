@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-page="contact">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Oz'Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="btn handle" id="handle" href="index.html" aria-label="Home"></a>
+    <nav id="nav"></nav>
+  </header>
+
+  <main class="about contact">
+    <section class="window" data-no-fx aria-labelledby="contact-title">
+      <div class="window-bar"><span class="window-close"></span><span class="window-title">contact.card</span></div>
+      <div class="window-body bio">
+        <!-- ===== EDIT YOUR CONTACT TEXT HERE =====
+             The email address itself is set once in sketch.js (EMAIL). -->
+        <h1 class="bio-title" id="contact-title">Say hi!</h1>
+        <p>Drop me a line, or write me a real letter with the quill.</p>
+        <ul class="contact-list">
+          <li>
+            <a class="btn btn-icon" id="email-button" data-icon="mail" aria-label="Email me"></a>
+            <span class="contact-value" id="email-text"></span>
+            <button class="btn btn-icon" id="copy-email" type="button" data-icon="copy" aria-label="Copy my email"></button>
+          </li>
+          <li>
+            <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin" aria-label="LinkedIn"></a>
+            <span class="contact-value">ozzielask</span>
+          </li>
+        </ul>
+        <!-- ===== END OF CONTACT TEXT ===== -->
+      </div>
+    </section>
+
+    <!-- letter.js draws the paper and ink into #letter-slot on the art canvas -->
+    <section class="window window-screen" aria-label="Write me a letter">
+      <div class="window-bar"><span class="window-close"></span><span class="window-title">letter.exe</span></div>
+      <div class="letter-slot" id="letter-slot" role="img" aria-label="Writing paper. Write on it with your mouse or finger."></div>
+      <div class="letter-tools" data-no-fx>
+        <button class="btn btn-icon" id="ink-dip" type="button" data-icon="ink" aria-label="Dip the quill"></button>
+        <span class="ink-meter" aria-hidden="true"><span id="ink-fill"></span></span>
+        <button class="btn btn-icon" id="letter-undo" type="button" data-icon="back" aria-label="Undo"></button>
+        <button class="btn btn-icon" id="letter-clear" type="button" data-icon="clear" aria-label="Clear the page"></button>
+        <span class="tools-spacer"></span>
+        <input class="reply-email" id="letter-reply" type="email" placeholder="your email (optional)" aria-label="Your email, if you'd like a reply" autocomplete="email">
+        <button class="btn btn-icon" id="letter-send" type="button" data-icon="mail" aria-label="Send the letter"></button>
+      </div>
+      <p class="letter-status" id="letter-status" data-no-fx aria-live="polite">Write with the quill. When the ink runs dry, dip it.</p>
+    </section>
+  </main>
+
+  <script src="sketch.js"></script>
+  <script src="letter.js"></script>
+</body>
+</html>
