@@ -180,63 +180,63 @@ const RINGS = {
   2: [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]],
 };
 
-// Old-computer cursors: X = darkest, o = lightest, space = transparent
+// Old-computer cursors, drawn left-handed: X = darkest, o = lightest, space = transparent
 const ARROW = [
-  'X           ',
-  'XX          ',
-  'XoX         ',
-  'XooX        ',
-  'XoooX       ',
-  'XooooX      ',
-  'XoooooX     ',
-  'XooooooX    ',
-  'XoooooooX   ',
-  'XooooooooX  ',
-  'XoooooXXXXX ',
-  'XooXooX     ',
-  'XoX XooX    ',
-  'XX  XooX    ',
-  'X    XooX   ',
-  '     XooX   ',
-  '      XX    ',
+  '           X',
+  '          XX',
+  '         XoX',
+  '        XooX',
+  '       XoooX',
+  '      XooooX',
+  '     XoooooX',
+  '    XooooooX',
+  '   XoooooooX',
+  '  XooooooooX',
+  ' XXXXXoooooX',
+  '     XooXooX',
+  '    XooX XoX',
+  '    XooX  XX',
+  '   XooX    X',
+  '   XooX     ',
+  '    XX      ',
 ];
 const HAND = [
-  '      XX         ',
-  '     XooX        ',
-  '     XooX        ',
-  '     XooX        ',
-  '     XooXXX      ',
-  '     XooXooXXX   ',
-  '     XooXooXooXX ',
-  '  XX XooXooXooXoX',
-  ' XooXXooooooooXoX',
-  ' XoooXooooooooooX',
-  '  XooXooooooooooX',
-  '   XoooooooooooX ',
-  '    XooooooooooX ',
-  '     XooooooooX  ',
-  '     XooooooooX  ',
-  '     XXXXXXXXXX  ',
+  '         XX      ',
+  '        XooX     ',
+  '        XooX     ',
+  '        XooX     ',
+  '      XXXooX     ',
+  '   XXXooXooX     ',
+  ' XXooXooXooX     ',
+  'XoXooXooXooX XX  ',
+  'XoXooooooooXXooX ',
+  'XooooooooooXoooX ',
+  'XooooooooooXooX  ',
+  ' XoooooooooooX   ',
+  ' XooooooooooX    ',
+  '  XooooooooX     ',
+  '  XooooooooX     ',
+  '  XXXXXXXXXX     ',
 ];
 
-// Quill for the letter paper; the nib (hotspot) is the bottom-left pixel
+// Quill for the letter paper; the nib (hotspot) is the bottom-right pixel
 const QUILL = [
-  '            XXXX',
-  '          XXoooX',
-  '         XooooX ',
-  '        XoooooX ',
-  '       XooooXX  ',
-  '      XoooXoX   ',
-  '     XoooXoX    ',
-  '    XoooXoX     ',
-  '    XooXoX      ',
-  '   XooXoX       ',
-  '   XoXXX        ',
-  '  XoXX          ',
-  '  XXX           ',
-  ' XX             ',
-  'XX              ',
-  'X               ',
+  'XXXX            ',
+  'XoooXX          ',
+  ' XooooX         ',
+  ' XoooooX        ',
+  '  XXooooX       ',
+  '   XoXoooX      ',
+  '    XoXoooX     ',
+  '     XoXoooX    ',
+  '      XoXooX    ',
+  '       XoXooX   ',
+  '        XXXoX   ',
+  '          XXoX  ',
+  '           XXX  ',
+  '             XX ',
+  '              XX',
+  '               X',
 ];
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -311,11 +311,11 @@ function buildPage() {
 
 function setCursors() {
   const style = document.createElement('style');
-  HAND_CURSOR = `${cursorCss(HAND, 6, 0)}, pointer`;
+  HAND_CURSOR = `${cursorCss(HAND, 10, 0)}, pointer`;
   style.textContent = `
-    html, body, canvas { cursor: ${cursorCss(ARROW, 0, 0)}, default; }
+    html, body, canvas { cursor: ${cursorCss(ARROW, 11, 0)}, default; }
     a, button { cursor: ${HAND_CURSOR}; }
-    .letter-slot { cursor: ${cursorCss(QUILL, 0, 15)}, crosshair; }
+    .letter-slot { cursor: ${cursorCss(QUILL, 15, 15)}, crosshair; }
   `;
   document.head.append(style);
 }
