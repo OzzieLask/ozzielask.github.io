@@ -17,7 +17,8 @@ html, body {
   overflow: hidden;
   font-family: 'VT323', monospace;
 }
-canvas {
+/* The p5 art canvas behind every page (other canvases, like project previews, are left alone) */
+body > canvas {
   display: block;
   position: fixed;
   top: 0;
@@ -91,8 +92,9 @@ nav {
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 var(--c0);
 }
-/* The page you're on stays pressed in */
-.btn[aria-current="page"] {
+/* The page you're on, or the filter that's on, stays pressed in */
+.btn[aria-current="page"],
+.btn[aria-pressed="true"] {
   background: var(--c5);
   transform: translate(4px, 4px);
   box-shadow: 0 0 0 var(--c0);
@@ -148,13 +150,13 @@ nav {
 /* ---------- About page ---------- */
 
 /* Inner pages scroll; the canvas stays fixed behind them */
-html:not([data-page="home"]),
-html:not([data-page="home"]) body {
+html:not([data-page="home"]):not([data-page="work"]),
+html:not([data-page="home"]):not([data-page="work"]) body {
   overflow-x: hidden;
   overflow-y: auto;
 }
-html:not([data-page="home"]) .bar { position: absolute; }
-html:not([data-page="home"]) canvas { touch-action: pan-y; }
+html:not([data-page="home"]):not([data-page="work"]) .bar { position: absolute; }
+html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-action: pan-y; }
 
 .about {
   position: relative;
@@ -243,6 +245,17 @@ html:not([data-page="home"]) canvas { touch-action: pan-y; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(2px 2px 0 var(--c0));
+  animation: ut-glint 2.6s steps(12) infinite;
+}
+/* The same burnt-orange shine on a button: the glint sweeps across its face */
+.btn-glisten,
+.btn-glisten:hover { /* keeps its shine on hover, where other buttons turn cream */
+  color: var(--c5);
+  text-shadow: 2px 2px 0 var(--c0);
+  background: linear-gradient(100deg,
+    #BF5700 0 30%, #FF8A2A 40%, #FFE2C2 50%, #FF8A2A 60%, #BF5700 70% 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
   animation: ut-glint 2.6s steps(12) infinite;
 }
 @keyframes ut-glint {
@@ -375,8 +388,185 @@ html:not([data-page="home"]) canvas { touch-action: pan-y; }
   font-size: 20px;
 }
 
+/* ---------- Work page ---------- */
+
+/* The caption and filter bar float over the gallery at the bottom */
+.work-tools {
+  position: fixed;
+  z-index: 1;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.work-caption {
+  margin: 0;
+  padding: 2px 10px 4px;
+  font-size: 22px;
+  background: var(--c0);
+  color: var(--c5);
+}
+.work-caption:empty { display: none; }
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+  background: var(--c1);
+  border: 3px solid var(--c0);
+  box-shadow: 4px 4px 0 var(--c0);
+}
+
+/* Three featured banners down the left; the canvas paints their art behind
+   the see-through slot, brown until hovered */
+.work-featured {
+  position: fixed;
+  z-index: 1;
+  left: var(--margin);
+  top: calc(var(--margin) * 0.6 + 72px);
+  bottom: 24px;
+  width: min(36vw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.feature {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--c5);
+  text-decoration: none;
+  border: 3px solid var(--c0);
+  box-shadow: 4px 4px 0 var(--c0);
+  transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+}
+.feature:hover,
+.feature:focus-visible {
+  transform: translate(-4px, -4px);
+  box-shadow: 8px 8px 0 var(--c0);
+  outline: none;
+}
+.feature:focus-visible { border-color: var(--c5); }
+.feature-art {
+  flex: 1;
+  min-height: 0;
+}
+.feature-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 4px 10px 6px;
+  background: var(--c0);
+}
+.feature-title {
+  font-family: 'Silkscreen', monospace;
+  font-size: 16px;
+}
+.feature-tags {
+  color: var(--c4);
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+/* ---------- Project page ---------- */
+
+.project-meta {
+  color: var(--c4);
+  text-transform: uppercase;
+  font-size: 20px;
+}
+.project-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  image-rendering: pixelated;
+}
+.project-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.project-next .icon { transform: scaleX(-1); } /* the back arrow, pointing forward */
+#project-body h2 {
+  margin: 24px 0 8px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--c4);
+}
+.project-summary {
+  font-size: 1.15em;
+  color: var(--c5);
+}
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.project-links:empty,
+#project-facts:empty { display: none; }
+#project-facts { margin-bottom: 8px; }
+#project-body ol {
+  margin: 0 0 14px;
+  padding-left: 1.4em;
+}
+#project-body li { margin-bottom: 4px; }
+.project-side {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+  position: sticky; /* the pictures stay in view beside a long write-up */
+  top: 24px;
+}
+#project-gallery-window:has(.project-gallery[hidden]) { display: none; }
+/* Project pictures keep their real colors and smoothness */
+.project-gallery {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  background: var(--c1);
+}
+.project-gallery figure { margin: 0; }
+.project-gallery img,
+.project-gallery video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--c0);
+}
+.project-gallery figcaption {
+  margin-top: 6px;
+  color: var(--c4);
+  font-size: 20px;
+}
+
 @media (max-width: 860px) {
   .about, .contact { grid-template-columns: 1fr; }
+
+  /* Phones: the featured banners become a swipeable strip under the header */
+  .work-featured {
+    left: 16px;
+    right: 0;
+    bottom: auto;
+    width: auto;
+    height: 160px;
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 16px 8px 0;
+  }
+  .work-featured::-webkit-scrollbar { display: none; }
+  .feature { flex: 0 0 72%; }
+  .feature-tags { display: none; } /* the caption under the honeycomb names them */
 }
 @media (max-width: 480px) {
   /* Phones: a taller sheet to write on, and a toolbar that wraps into two tidy rows */
@@ -394,6 +584,8 @@ html:not([data-page="home"]) canvas { touch-action: pan-y; }
 @media (prefers-reduced-motion: reduce) {
   .caret { animation: none; }
   #ink-dip.is-low { animation: none; }
+  .feature { transition: none; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
+  .btn-glisten { animation: none; background: #BF5700; }
   .btn { transition: none; }
 }

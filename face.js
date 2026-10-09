@@ -449,10 +449,3 @@ function overlap(a, b) {
   const h = min(a.y + a.h, b.y + b.h) - max(a.y, b.y);
   return w > 0 && h > 0 ? w * h : 0;
 }
-
-function canvas2d(w, h) {
-  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  ctx.canvas.width = w;
-  ctx.canvas.height = h;
-  return ctx;
-}

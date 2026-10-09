@@ -3,7 +3,7 @@ const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
 const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
 const LINKS = [
-  { label: 'Work', href: 'index.html#work' },
+  { label: 'Work', href: 'work.html' },
   { label: 'About', href: 'about.html' },
   { label: 'Contact', href: 'contact.html' },
 ];
@@ -129,7 +129,8 @@ const ICON_SCALE = 3; // screen px per icon pixel
 
 // Which page this is, from <html data-page="...">. Only the home page draws the big name.
 const PAGE = document.documentElement.dataset.page || 'home';
-const PAGE_FILES = { home: 'index.html', about: 'about.html', contact: 'contact.html' };
+// The page each nav button lights up for (a project page counts as Work)
+const PAGE_FILES = { home: 'index.html', work: 'work.html', project: 'work.html', about: 'about.html', contact: 'contact.html' };
 
 // One brown, six shades, darkest to lightest. Every pixel is one of these;
 // anything in between is dither. Mirrored as --c0..--c5 in style.css.
@@ -804,11 +805,24 @@ function ditherSprite(img) {
 
 // Dithers pixel i of RGBA data onto the photo palette; transparent reads as white
 function photoIndex(data, i, x, y) {
+  const a = data[i * 4 + 3] / 255;
+  const over = (c) => 255 * (1 - a) + data[i * 4 + c] * a;
+  return rgbIndex(over(0), over(1), over(2), x, y);
+}
+
+// Dithers one color (0-255 channels) at art px x, y onto the photo palette
+function rgbIndex(r, g, b, x, y) {
   const top = PHOTO_LEVELS - 1;
   const threshold = BAYER[(y & 3) * 4 + (x & 3)];
-  const a = data[i * 4 + 3] / 255;
-  const level = (c) => min(top, floor((255 * (1 - a) + data[i * 4 + c] * a) / 255 * top + threshold));
-  return PHOTO_BASE + (level(0) * PHOTO_LEVELS + level(1)) * PHOTO_LEVELS + level(2);
+  const level = (v) => min(top, floor(v / 255 * top + threshold));
+  return PHOTO_BASE + (level(r) * PHOTO_LEVELS + level(g)) * PHOTO_LEVELS + level(b);
+}
+
+function canvas2d(w, h) {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  ctx.canvas.width = w;
+  ctx.canvas.height = h;
+  return ctx;
 }
 
 // Palette indices (w x h art px) to a canvas, each art px scaled up crisply
@@ -860,9 +874,10 @@ async function mailArt(pixels, w, h, { kind, subject, message, replyTo }) {
     .catch(() => false);
 }
 
-// A DOM element's box in art px
-function domRect(id) {
-  const r = document.getElementById(id).getBoundingClientRect();
+// A DOM element's box in art px (pass the element or its id)
+function domRect(target) {
+  const el = typeof target === 'string' ? document.getElementById(target) : target;
+  const r = el.getBoundingClientRect();
   return { x: r.left / pix, y: r.top / pix, w: r.width / pix, h: r.height / pix };
 }
 
