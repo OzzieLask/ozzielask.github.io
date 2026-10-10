@@ -536,6 +536,13 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   background: var(--c1);
 }
 .project-gallery figure { margin: 0; }
+.project-gallery iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--c0);
+  background: var(--c5);
+}
 .project-gallery img,
 .project-gallery video {
   display: block;

@@ -10,7 +10,7 @@ const TAGS = ['web', 'school', 'game', 'art', 'physical'];
 // The three main projects, shown as big banners down the left of the Work page.
 // Give any project `banner: 'work/my-banner.png'` (a wide picture, about 16:9)
 // to replace its generated banner; without one it uses a template.
-const FEATURED = ['maigic-8ball', 'project-01', 'project-02'];
+const FEATURED = ['maigic-8ball', 'chess-moron', 'project-01'];
 
 // Fields a project can have:
 //   image    square picture for its honeycomb bubble (pixelated there)
@@ -19,7 +19,9 @@ const FEATURED = ['maigic-8ball', 'project-01', 'project-02'];
 //   summary  one or two sentences, shown at the top of its page
 //   facts    quick facts under the summary: [label, value] pairs
 //   body     paragraphs; '## ' starts a heading, lines starting '1.' make a numbered list
-//   gallery  pictures and videos on its page, shown as-is (not pixelated): { src, caption }
+//   gallery  pictures and videos on its page, shown as-is (not pixelated): { src, caption },
+//            videos can play just part: { src, start, end } in seconds,
+//            and { embed: url, caption } shows a live embed (Miro, Figma, YouTube...)
 //   links    buttons on its page: { label, href, glisten } (glisten = burnt-orange shine)
 const PROJECTS = [
   {
@@ -68,6 +70,50 @@ const PROJECTS = [
       { src: 'assets/2026-10-04 18-42-24.mp4#t=67', caption: 'Asking out loud on the big screen: "Outlook not so good."' },
       { src: 'work/maigic-8ball/app-qr.png', caption: 'Waiting for a player: the ball\'s window opens wide to show the QR code.' },
       { src: 'work/maigic-8ball/slide-project.jpg', caption: 'The original pitch planned a real LLM. The final version keeps a plain 8-Ball behind the AI disguise.' },
+    ],
+  },
+  {
+    slug: 'chess-moron',
+    title: 'Chess Moron',
+    year: 2026,
+    tags: ['web', 'game'],
+    keywords: ['chess for beginners', 'AI-assisted coding', 'Claude Code', 'Figma + Miro', 'in development'],
+    hue: 30,
+    image: 'work/chess-moron/icon.png',
+    banner: 'work/chess-moron/banner.png',
+    summary: 'Bad at chess? Good news, you\'re in the right place. Chess Moron is a hands-on starter guide for total beginners: every lesson pairs a short, jargon-free explanation with a real board you can play with. It is still in development, and it is where I started experimenting with AI in programming, specifically Claude.',
+    facts: [
+      ['Role', 'Design, UX/UI, art direction, prompting'],
+      ['Built with', 'Figma, Miro, Claude Code, HTML/CSS/JS'],
+      ['Status', 'In development (beta since Sept 2026)'],
+      ['Type', 'Passion project'],
+    ],
+    links: [
+      { label: 'play it', href: 'https://ozzielask.github.io/ChessMoron', glisten: true },
+      { label: 'source', href: 'https://github.com/OzzieLask/ChessMoron' },
+    ],
+    body: [
+      '## Why chess',
+      'Chess has always been tied to intelligence. If you want to look smart, you need to know how to play, and how to talk chess the way people talk football or golf. But despite being one of the most iconic games in history, chess is still wrapped in gatekeeping, misogyny and unnecessary elitism. That drives me insane. I love this game, and I want other people to love it too, so I made a starter guide that is simple, fun and actually understandable. A place where even a moron can learn the basics and the culture of real chess.',
+      '## What is in it',
+      'Six interactive piece lessons, pawn to king, each with a board you click to move (the knight neighs on every jump). Five opening principles, played out move by move. A history timeline you dig up stop by stop, flip cards for the legends of the game, and a Game Boy "toy box" on the About page where you can grab the low-poly pieces and throw them around.',
+      '## Experimenting with AI in programming',
+      'Chess Moron is the start of my experimentation with AI-assisted programming, specifically Claude Code. Very little of the code is written by me. It is a deliberately "vibe coded" project: I designed it, set the direction and the rules, and practiced guiding an AI through prompting rather than writing the code myself. That meant learning to give clear, specific direction, reviewing what came back with a critical eye, and pushing back when a choice did not fit (for example, keeping a small hand-built board instead of pulling in a heavy chess library).',
+      'It also taught me to spot "AI tells", the patterns that make a site feel generated: rounded cards everywhere, color-banded sidebars, overly polished copy. A big part of the next round is de-AI-ing the writing and design so it sounds and looks like me. The project discloses its AI use in its README, and I plan to add a small note on the site itself.',
+      '## Process',
+      'It started in Figma, where I designed the pages and the low-poly piece style, and in Miro, where I mapped the structure and planned features. The board below is that working space. From there, the designs went to Claude to build, and each round of feedback went back the same way.',
+      '## Version 1 to now',
+      'The two recordings show how far it has come. Version 1 (September 2026) was a working beta; since then the toy box became a Game Boy with real buttons, and the home page was rebuilt from the original cover art.',
+      '## Next up',
+      '1. De-AI the text and the AI tells in the design.\n2. Make the home page text easier to read.\n3. Test the sounds, including some autoplay.\n4. Make castling and the opening animations more interactive and appealing.\n5. Run an accessibility test.\n6. User tests: how people flow, whether it actually helps them learn, where they get bored, and what reads as AI.\n7. Add the history and mythos of chess: a game of skill and owning your destiny, versus fate. Add Emanuel Lasker.\n8. A mystery piece quiz, and maybe a nod to the hoop gambit (basketball chess could be its own project).',
+    ],
+    gallery: [
+      { src: 'assets/Current.mp4', start: 0.5, end: 211, caption: 'The current version: lessons, openings, history and the legends.' },
+      { src: 'assets/Ver1.mp4', start: 0.5, end: 211, caption: 'Version 1, the September 2026 beta.' },
+      { embed: 'https://miro.com/app/live-embed/uXjVHi5ZtlM=/?embedMode=view_only_without_ui&moveToViewport=-32596,-1366,71656,37235&embedId=106255917669', caption: 'The Miro board where the project was planned.' },
+      { src: 'work/chess-moron/site-toybox.png', caption: 'The About page and its Game Boy toy box: grab a piece and throw it.' },
+      { src: 'work/chess-moron/site-home.png', caption: 'The home page, rebuilt from the original cover art.' },
+      { src: 'work/chess-moron/site-knight.png', caption: 'A lesson: the knight, boxed in by its own pawns, still has 8 places to go.' },
     ],
   },
   { slug: 'project-01', title: 'Project 01', year: 2026, tags: ['web', 'school'], hue: 18, image: null, banner: null },

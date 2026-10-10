@@ -63,16 +63,34 @@
   // keep the pixel preview of their thumbnail
   if (project.gallery?.length) {
     const gallery = document.getElementById('project-gallery');
-    for (const { src, caption } of project.gallery) {
+    for (const { src, caption, embed, start = 0, end } of project.gallery) {
       const figure = document.createElement('figure');
-      if (/\.(mp4|webm)(#.*)?$/i.test(src)) {
+      if (embed) {
+        const frame = document.createElement('iframe');
+        frame.src = embed;
+        frame.title = caption || 'Embedded board';
+        frame.loading = 'lazy';
+        frame.allow = 'fullscreen; clipboard-read; clipboard-write';
+        frame.allowFullscreen = true;
+        figure.append(frame);
+      } else if (/\.(mp4|webm)(#.*)?$/i.test(src)) {
         const video = document.createElement('video');
         video.src = src;
         video.controls = true;
-        video.loop = true;
         video.muted = true;
         video.playsInline = true;
         video.preload = 'metadata';
+        // Play just the chosen stretch, looping back to its start
+        video.loop = !end;
+        if (start) video.addEventListener('loadedmetadata', () => { video.currentTime = start; }, { once: true });
+        if (end) {
+          video.addEventListener('timeupdate', () => {
+            if (video.currentTime >= end) {
+              video.currentTime = start;
+              video.play();
+            }
+          });
+        }
         figure.append(video);
       } else {
         const img = document.createElement('img');
