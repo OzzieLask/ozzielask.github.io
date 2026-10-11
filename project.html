@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" data-page="project">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project · Oz'Folio</title>
+  <title>Project Â· Oz'Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=28">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
@@ -30,8 +30,8 @@
         <div class="project-nav">
           <a class="btn btn-small" href="work.html">all work</a>
           <span class="tools-spacer"></span>
-          <a class="btn btn-icon" id="project-prev" data-icon="back" aria-label="Previous project"></a>
-          <a class="btn btn-icon project-next" id="project-next" data-icon="back" aria-label="Next project"></a>
+          <span class="dice-readout" id="dice-readout" aria-live="polite"></span>
+          <button class="btn btn-icon dice" id="dice" type="button" aria-label="Roll for a random project"></button>
         </div>
       </div>
     </section>
@@ -48,8 +48,8 @@
     </div>
   </main>
 
-  <script src="projects.js?v=14"></script>
-  <script src="sketch.js?v=14"></script>
-  <script src="project.js?v=14"></script>
+  <script src="projects.js?v=29"></script>
+  <script src="sketch.js?v=29"></script>
+  <script src="project.js?v=29"></script>
 </body>
 </html>

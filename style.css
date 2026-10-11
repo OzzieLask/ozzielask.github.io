@@ -258,6 +258,20 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   background-position: 100% 0;
   animation: ut-glint 2.6s steps(12) infinite;
 }
+/* Gold version of the same shine: identical sweep and glow, gold instead of orange */
+.btn-glisten-gold,
+.btn-glisten-gold:hover {
+  background: linear-gradient(100deg,
+    #A8741F 0 30%, #E2B866 40%, #FFF3D0 50%, #E2B866 60%, #A8741F 70% 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  animation: gold-glint 2.6s steps(12) infinite;
+}
+@keyframes gold-glint {
+  0% { background-position: 100% 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+  25% { filter: drop-shadow(2px 2px 0 var(--c0)) drop-shadow(0 0 6px #E2B866); }
+  50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+}
 @keyframes ut-glint {
   0% { background-position: 100% 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
   25% { filter: drop-shadow(2px 2px 0 var(--c0)) drop-shadow(0 0 6px #FF8A2A); }
@@ -494,7 +508,16 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   gap: 10px;
   margin-top: 22px;
 }
-.project-next .icon { transform: scaleX(-1); } /* the back arrow, pointing forward */
+.dice { transition: none; }
+.dice.is-rolling { pointer-events: none; }
+.dice-readout {
+  font-size: 20px;
+  color: var(--c4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dice-readout.is-landed { color: var(--c5); }
 #project-body h2 {
   margin: 24px 0 8px;
   font-family: 'Silkscreen', monospace;
@@ -594,5 +617,6 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   .feature { transition: none; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
   .btn-glisten { animation: none; background: #BF5700; }
+  .btn-glisten-gold { animation: none; background: #A8741F; }
   .btn { transition: none; }
 }
