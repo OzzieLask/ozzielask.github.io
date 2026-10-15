@@ -4,26 +4,134 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oz'Folio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=31">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
   <header class="bar">
-    <a class="btn handle" id="handle" href="index.html" aria-label="Home"></a>
+    <a class="btn handle" id="handle" href="#home" aria-label="Home"></a>
     <nav id="nav"></nav>
   </header>
-  <h1 class="sr-only" id="name"></h1>
-  <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span></p>
-  <div class="face-ui" id="face-ui">
-    <span class="hint" id="face-hint">drag the parts onto the face</span>
-    <button class="btn btn-icon" id="face-download" type="button" data-icon="download" aria-label="Download your face" hidden></button>
-    <button class="btn btn-icon" id="face-mail" type="button" data-icon="mail" aria-label="Mail it to Oz" hidden></button>
-    <button class="btn btn-icon" id="face-submit" type="button" data-icon="check" aria-label="Done"></button>
-  </div>
-  <script src="sketch.js?v=29"></script>
-  <script src="face.js?v=29"></script>
+
+  <!-- The whole site scrolls as one page: Home, About, Work, Contact.
+       Each interaction draws on the shared art canvas inside its own section. -->
+  <main class="sections">
+    <!-- ===== HOME ===== face.js runs the face game here -->
+    <section class="screen screen-full home" id="home">
+      <h1 class="sr-only" id="name"></h1>
+      <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span></p>
+      <div class="face-ui" id="face-ui">
+        <span class="hint" id="face-hint">drag the parts onto the face</span>
+        <button class="btn btn-icon" id="face-download" type="button" data-icon="download" aria-label="Download your face" hidden></button>
+        <button class="btn btn-icon" id="face-mail" type="button" data-icon="mail" aria-label="Mail it to Oz" hidden></button>
+        <button class="btn btn-icon" id="face-submit" type="button" data-icon="check" aria-label="Done"></button>
+      </div>
+      <a class="scroll-hint" href="#about" data-icon="down" aria-label="Scroll to About"></a>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="screen" id="about">
+      <div class="about">
+        <section class="window" data-no-fx aria-labelledby="bio-title">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">about_me.txt</span></div>
+          <div class="window-body bio">
+            <!-- ===== EDIT YOUR BIO HERE =====
+                 Plain HTML: add, remove or reorder <p> tags freely.
+                 Each fact is a <div> with a <dt> label and a <dd> value. -->
+            <h2 class="bio-title" id="bio-title">Hi, I'm Ozzie!</h2>
+            <p>I'm an Arts and Entertainment Technology student at <span class="ut">UT</span> Austin, passionate about making boring things fun.</p>
+            <p>I love to build interactive projects! Especially ones that target learning through play and physical experiences that encourage real world connection.</p>
+            <p>Outside of thinking outside the box, I enjoy crew & general fitness, chess, gaming, and learning. // Just getting better</p>
+            <dl class="facts">
+              <div><dt>Studying</dt><dd>AET @ <span class="ut">UT</span></dd>minor: Philos of Law</div> <!-- <span class="ut">UT</span> glisten-->
+              <div><dt>Focus</dt><dd>Creative interaction design</dd></div>
+              <div><dt>Tools</dt><dd>Figma, .js, AI, & Adobe Suite</dd></div>
+              <div><dt>Currently Reading</dt><dd>Dungeon Crawler Carl *5</dd></div>
+            </dl>
+            <!-- ===== END OF BIO ===== -->
+          </div>
+        </section>
+
+        <!-- Room for the next interaction. playground.js draws into #play-slot on the art canvas. -->
+        <section class="window window-screen" aria-label="Playground">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">playground.exe</span></div>
+          <div class="play-slot" id="play-slot">
+            <p class="play-empty" id="play-empty">no program loaded<span class="caret"></span></p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== WORK ===== work.js runs the honeycomb; projects live in projects.js -->
+    <section class="screen screen-full work" id="work">
+      <h2 class="sr-only">Work</h2>
+      <!-- The gallery is drawn on the canvas by work.js; this list is the same projects as plain links -->
+      <nav class="sr-only" aria-label="All projects"><ul id="work-list"></ul></nav>
+
+      <!-- The three main projects (FEATURED in projects.js); work.js fills this in -->
+      <section class="work-featured" id="work-featured" aria-label="Featured projects"></section>
+
+      <div class="work-tools" data-no-fx>
+        <p class="work-caption" id="work-caption" aria-live="polite"></p>
+        <div class="work-filters" id="work-filters" role="group" aria-label="Filter by tag"></div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== letter.js runs the letter -->
+    <section class="screen" id="contact">
+      <div class="about contact">
+        <section class="window" data-no-fx aria-labelledby="contact-title">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">contact.card</span></div>
+          <div class="window-body bio">
+            <!-- ===== EDIT YOUR CONTACT TEXT HERE =====
+                 The email address itself is set once in sketch.js (EMAIL). -->
+            <h2 class="bio-title" id="contact-title">Say hi!</h2>
+            <p>Drop me a line, or write me a real letter with the quill.</p>
+            <ul class="contact-list">
+              <li>
+                <a class="btn btn-icon" id="email-button" data-icon="mail" aria-label="Email me"></a>
+                <span class="contact-value" id="email-text"></span>
+                <button class="btn btn-icon" id="copy-email" type="button" data-icon="copy" aria-label="Copy my email"></button>
+              </li>
+              <li>
+                <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin" aria-label="LinkedIn"></a>
+                <span class="contact-value">ozzielask</span>
+              </li>
+            </ul>
+            <!-- ===== END OF CONTACT TEXT ===== -->
+          </div>
+        </section>
+
+        <!-- letter.js draws the paper and ink into #letter-slot on the art canvas -->
+        <section class="window window-screen" aria-label="Write me a letter">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">letter.exe</span></div>
+          <div class="letter-slot" id="letter-slot" role="img" aria-label="Writing paper. Write on it with your mouse or finger."></div>
+          <div class="letter-tools" data-no-fx>
+            <button class="btn btn-icon" id="ink-dip" type="button" data-icon="ink" aria-label="Dip the quill"></button>
+            <span class="ink-meter" aria-hidden="true"><span id="ink-fill"></span></span>
+            <button class="btn btn-icon" id="letter-undo" type="button" data-icon="back" aria-label="Undo"></button>
+            <button class="btn btn-icon" id="letter-clear" type="button" data-icon="clear" aria-label="Clear the page"></button>
+            <span class="tools-spacer"></span>
+            <input class="reply-email" id="letter-reply" type="email" placeholder="your email (optional)" aria-label="Your email, if you'd like a reply" autocomplete="email">
+            <button class="btn btn-icon" id="letter-send" type="button" data-icon="mail" aria-label="Send the letter"></button>
+          </div>
+          <p class="letter-status" id="letter-status" data-no-fx aria-live="polite">Write with the quill. When the ink runs dry, dip it.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="projects.js?v=31"></script>
+  <script src="sketch.js?v=31"></script>
+  <script src="face.js?v=31"></script>
+  <script src="playground.js?v=31"></script>
+  <script src="work.js?v=31"></script>
+  <script src="letter.js?v=31"></script>
 </body>
 </html>

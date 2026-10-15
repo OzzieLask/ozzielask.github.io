@@ -1,5 +1,5 @@
 // ===== YOUR WORK =====
-// Every project shown on the Work page (work.html) and its project page
+// Every project shown in the Work section (index.html#work) and its project page
 // (project.html?p=<slug>). To add one, copy the template at the end of the
 // list. The first project sits in the middle of the honeycomb. Missing fields
 // fall back to placeholders, and a project without an image gets a generated

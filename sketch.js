@@ -2,10 +2,11 @@
 const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
 const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
+// The nav, in scroll order. Each is a section of index.html.
 const LINKS = [
-  { label: 'Work', href: 'work.html' },
-  { label: 'About', href: 'about.html' },
-  { label: 'Contact', href: 'contact.html' },
+  { label: 'About', id: 'about' },
+  { label: 'Work', id: 'work' },
+  { label: 'Contact', id: 'contact' },
 ];
 
 // Where letters and faces get sent, and the Contact page links
@@ -125,12 +126,21 @@ const ICONS = {
     '..XXXXXXX..',
   ],
 };
+ICONS.down = [
+  '...XXX...',
+  '...XXX...',
+  '...XXX...',
+  '...XXX...',
+  'XXXXXXXXX',
+  '.XXXXXXX.',
+  '..XXXXX..',
+  '...XXX...',
+  '....X....',
+];
 const ICON_SCALE = 3; // screen px per icon pixel
 
 // Which page this is, from <html data-page="...">. Only the home page draws the big name.
 const PAGE = document.documentElement.dataset.page || 'home';
-// The page each nav button lights up for (a project page counts as Work)
-const PAGE_FILES = { home: 'index.html', work: 'work.html', project: 'work.html', about: 'about.html', contact: 'contact.html' };
 
 // One brown, six shades, darkest to lightest. Every pixel is one of these;
 // anything in between is dither. Mirrored as --c0..--c5 in style.css.
@@ -263,12 +273,39 @@ let heroHalo = [];  // hard drop shadow under the letters
 let heroRect = { x: 0, y: 0, w: 0, h: 0 };
 let HAND_CURSOR = '';
 
-// The page's own interactive piece (the face game, the About playground...).
-// Its script sets this to { setup, build, draw, pressed, dragged, released }:
-// build() runs on every resize, draw() every frame into buf, and
-// pressed(x, y, pointerType) returns true when it took the press (art px
-// coordinates; pointerType is 'mouse', 'touch' or 'pen').
-let game = null;
+// Each interactive piece (the face game, the playground, the honeycomb, the
+// letter) registers itself with registerGame(sectionId, { setup, build, draw,
+// pressed, dragged, released, claimsTouch }). build() runs on every resize;
+// draw() runs every frame, but only while its section is on screen;
+// pressed(x, y, pointerType) returns true when it took the press (art px,
+// viewport coordinates); claimsTouch(x, y, fingers) returns true to stop a
+// touch from scrolling the page. A game can set canvasCursor while drawing.
+const games = [];
+let pressedGame = null;
+let canvasCursor = '';
+
+function registerGame(section, game) {
+  game.section = section;
+  games.push(game);
+}
+
+// Is a section on screen right now? Pages without that section count as yes.
+function sectionVisible(id) {
+  const el = document.getElementById(id);
+  if (!el) return true;
+  const r = el.getBoundingClientRect();
+  return r.bottom > 0 && r.top < innerHeight;
+}
+
+function visibleGames() {
+  return games.filter((game) => sectionVisible(game.section));
+}
+
+// A section's top edge in art px (negative once it scrolls up past the viewport)
+function sectionTop(id) {
+  const el = document.getElementById(id);
+  return el ? el.getBoundingClientRect().top / pix : 0;
+}
 let pointer = null; // mouse position in art px, null when outside the window
 let dots = [];
 let bubbles = [];
@@ -291,9 +328,11 @@ function setup() {
   sprites = mesImages.map(ditherSprite);
   buildPage();
   applyIcons();
-  game?.setup();
+  for (const game of games) game.setup?.();
   layout();
+  lastSize = { w: windowWidth, h: windowHeight };
   setupPointer();
+  setupScroll();
   document.addEventListener('mouseout', (event) => {
     if (!event.relatedTarget) pointer = null;
   });
@@ -303,25 +342,60 @@ function setup() {
     document.fonts.load(`16px ${BODY_FONT}`),
   ]).then(() => {
     buildHero();
-    game?.build(); // the face game lays out around the tagline, which can move
+    for (const game of games) game.build?.(); // the face game lays out around the tagline, which can move
   });
 }
 
 function buildPage() {
-  document.getElementById('handle').textContent = HANDLE;
-  if (PAGE === 'home') {
+  const onePage = PAGE === 'home';
+  const handle = document.getElementById('handle');
+  handle.textContent = HANDLE;
+  if (onePage) handle.href = '#home';
+  if (document.getElementById('name')) {
     document.getElementById('name').textContent = NAME;
     document.getElementById('tagline-text').textContent = TAGLINE;
   }
   const nav = document.getElementById('nav');
-  for (const { label, href } of LINKS) {
+  for (const { label, id } of LINKS) {
     const link = document.createElement('a');
     link.className = 'btn';
-    link.href = href;
+    link.href = onePage ? `#${id}` : `index.html#${id}`;
+    link.dataset.section = id;
     link.textContent = label;
-    if (href === PAGE_FILES[PAGE]) link.setAttribute('aria-current', 'page');
+    // A project page belongs to Work
+    if (PAGE === 'project' && id === 'work') link.setAttribute('aria-current', 'page');
     nav.append(link);
   }
+}
+
+// One-page scrolling: light up the nav button for the section in view, keep
+// the address bar's #section in step, and retire the scroll hint once used
+function setupScroll() {
+  if (PAGE !== 'home') return;
+  let current = null;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (scrollY > 40) document.documentElement.classList.add('has-scrolled');
+    const middle = innerHeight / 2;
+    let id = 'home';
+    for (const section of document.querySelectorAll('main > section[id]')) {
+      const r = section.getBoundingClientRect();
+      if (r.top <= middle && r.bottom > middle) id = section.id;
+    }
+    if (id === current) return;
+    current = id;
+    for (const link of document.querySelectorAll('#nav a')) {
+      if (link.dataset.section === id) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    history.replaceState(null, '', id === 'home' ? location.pathname : `#${id}`);
+  };
+  addEventListener('scroll', () => {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  }, { passive: true });
+  update();
 }
 
 function setCursors() {
@@ -403,15 +477,16 @@ function layout() {
   margin = round(min(windowWidth * 0.08, 96) / pix) * pix;
   document.documentElement.style.setProperty('--margin', `${margin}px`);
   document.documentElement.style.setProperty('--px', `${pix}px`);
+  document.documentElement.style.setProperty('--screen-h', `${windowHeight}px`);
 
   buildHero();
   createDots();
-  game?.build();
+  for (const game of games) game.build?.();
 }
 
 // Render the name once into a 1-bit mask at art resolution (home page only)
 function buildHero() {
-  if (PAGE !== 'home') return;
+  if (!document.getElementById('name')) return;
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   ctx.canvas.width = artW;
   ctx.canvas.height = artH;
@@ -459,7 +534,9 @@ function draw() {
   }
   if (frameCount % 8 === 0) addBubble();
   updateBubbles();
-  game?.draw();
+  canvasCursor = '';
+  for (const game of visibleGames()) game.draw?.();
+  if (document.body.style.cursor !== canvasCursor) document.body.style.cursor = canvasCursor;
   drawHero();
   updateImageFireworks();
   blit();
@@ -473,12 +550,21 @@ function setupPointer() {
   addEventListener('pointerdown', onPointerDown);
   addEventListener('pointerup', onPointerUp);
   addEventListener('pointercancel', onPointerUp);
+  // A finger on something draggable (a face part, two fingers on the honeycomb)
+  // shouldn't scroll the page; everywhere else, swipes scroll as usual
+  addEventListener('touchstart', (event) => {
+    if (!pix) return;
+    const t = event.touches[0];
+    const x = t.clientX / pix;
+    const y = t.clientY / pix;
+    if (visibleGames().some((game) => game.claimsTouch?.(x, y, event.touches.length))) event.preventDefault();
+  }, { passive: false });
 }
 
 function onPointerMove(event) {
   pointer = { x: event.clientX / pix, y: event.clientY / pix };
   addBubble();
-  if (pressing) game?.dragged(pointer.x, pointer.y);
+  if (pressing) pressedGame?.dragged?.(pointer.x, pointer.y);
 }
 
 function onPointerDown(event) {
@@ -490,7 +576,12 @@ function onPointerDown(event) {
   const y = event.clientY / pix;
   pointer = { x, y };
   pressing = true;
-  if (game?.pressed(x, y, event.pointerType)) return;
+  for (const game of visibleGames()) {
+    if (game.pressed?.(x, y, event.pointerType)) {
+      pressedGame = game;
+      return;
+    }
+  }
   launchImageFirework(x, y);
   jitter = 8;
 
@@ -509,8 +600,9 @@ function onPointerDown(event) {
 }
 
 function onPointerUp(event) {
-  if (pressing) game?.released();
+  if (pressing) pressedGame?.released?.();
   pressing = false;
+  pressedGame = null;
   // A finger leaves no hover behind
   if (event.pointerType !== 'mouse') pointer = null;
 }
@@ -725,8 +817,16 @@ function updateBubbles() {
 }
 
 function drawHero() {
-  for (const i of heroHalo) buf[i] = DARKEST;
-  for (const i of heroInk) buf[i] = LIGHTEST;
+  if (!heroInk.length || !sectionVisible('home')) return;
+  const shift = Math.round(sectionTop('home')) * artW; // whole rows, so pixels stay put
+  for (const i of heroHalo) {
+    const j = i + shift;
+    if (j >= 0 && j < buf.length) buf[j] = DARKEST;
+  }
+  for (const i of heroInk) {
+    const j = i + shift;
+    if (j >= 0 && j < buf.length) buf[j] = LIGHTEST;
+  }
 }
 
 function launchImageFirework(originX, originY) {
@@ -890,7 +990,11 @@ function normalize3(x, y, z) {
   return [x / length, y / length, z / length];
 }
 
+let lastSize = { w: 0, h: 0 };
 function windowResized() {
+  // Phone address bars grow and shrink while scrolling; only re-layout for a real change
+  if (windowWidth === lastSize.w && Math.abs(windowHeight - lastSize.h) < 120) return;
+  lastSize = { w: windowWidth, h: windowHeight };
   layout();
 }
 

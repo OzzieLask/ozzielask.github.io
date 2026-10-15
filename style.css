@@ -14,9 +14,9 @@ html, body {
   padding: 0;
   background: var(--c2);
   color: var(--c5);
-  overflow: hidden;
   font-family: 'VT323', monospace;
 }
+html { overflow-x: hidden; }
 /* The p5 art canvas behind every page (other canvases, like project previews, are left alone) */
 body > canvas {
   display: block;
@@ -27,7 +27,7 @@ body > canvas {
   image-rendering: pixelated;
   z-index: 0;
   user-select: none;
-  touch-action: none;
+  touch-action: pan-y;
 }
 .sr-only {
   position: absolute;
@@ -105,7 +105,7 @@ nav {
 }
 
 .tagline {
-  position: fixed;
+  position: absolute;
   z-index: 1;
   left: var(--margin);
   max-width: calc(100vw - var(--margin) * 2 - 30px);
@@ -119,8 +119,8 @@ nav {
   box-shadow: 4px 4px 0 var(--c0);
 }
 .face-ui {
-  position: fixed;
-  z-index: 1;
+  position: absolute;
+  z-index: 2;
   right: calc(var(--margin) / 2);
   bottom: 16px;
   display: flex;
@@ -149,14 +149,63 @@ nav {
 @keyframes blink { 50% { visibility: hidden; } }
 /* ---------- About page ---------- */
 
-/* Inner pages scroll; the canvas stays fixed behind them */
-html:not([data-page="home"]):not([data-page="work"]),
-html:not([data-page="home"]):not([data-page="work"]) body {
-  overflow-x: hidden;
-  overflow-y: auto;
+/* ---------- One-page scrolling ---------- */
+
+/* The site scrolls Home -> About -> Work -> Contact, easing into each section
+   (proximity snapping: it settles near an edge but never traps a tall section) */
+html[data-page="home"] {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
 }
-html:not([data-page="home"]):not([data-page="work"]) .bar { position: absolute; }
-html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-action: pan-y; }
+.screen {
+  position: relative;
+  z-index: 1;
+  min-height: var(--screen-h, 100vh);
+  scroll-snap-align: start;
+}
+/* Home and Work are exactly one screen tall: their art is drawn to fit it */
+.screen-full {
+  height: var(--screen-h, 100vh);
+  overflow: hidden;
+}
+
+/* Scroll hint: a soft shadow along the bottom of Home and a bobbing pixel
+   arrow, gone for good once the visitor starts scrolling */
+.home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, rgba(42, 30, 21, 0.45));
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.scroll-hint {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 22px);
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--c5);
+  filter: drop-shadow(2px 2px 0 var(--c0));
+  animation: hint-bob 1.4s steps(2) infinite;
+  transition: opacity 0.6s;
+}
+.scroll-hint:focus-visible { outline: 3px dashed var(--c5); outline-offset: 2px; }
+@keyframes hint-bob { 50% { transform: translateY(6px); } }
+.has-scrolled .scroll-hint,
+.has-scrolled .home::after {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Other pages (project pages) scroll normally, header and all */
+html:not([data-page="home"]) .bar { position: absolute; }
 
 .about {
   position: relative;
@@ -406,7 +455,7 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
 
 /* The caption and filter bar float over the gallery at the bottom */
 .work-tools {
-  position: fixed;
+  position: absolute;
   z-index: 1;
   left: 50%;
   bottom: 16px;
@@ -418,6 +467,9 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   gap: 10px;
 }
 .work-caption {
+  max-width: min(560px, calc(100vw - 32px));
+  text-align: center;
+  text-wrap: balance;
   margin: 0;
   padding: 2px 10px 4px;
   font-size: 22px;
@@ -439,7 +491,7 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
 /* Three featured banners down the left; the canvas paints their art behind
    the see-through slot, brown until hovered */
 .work-featured {
-  position: fixed;
+  position: absolute;
   z-index: 1;
   left: var(--margin);
   top: calc(var(--margin) * 0.6 + 72px);
@@ -610,8 +662,11 @@ html:not([data-page="home"]):not([data-page="work"]) body > canvas { touch-actio
   nav { gap: 10px; }
   .btn, .handle { font-size: 20px; padding: 2px 8px 4px; }
   .tagline { font-size: 18px; }
+  .scroll-hint { left: 12px; } /* clear of the face game's buttons */
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-page="home"] { scroll-behavior: auto; }
+  .scroll-hint { animation: none; }
   .caret { animation: none; }
   #ink-dip.is-low { animation: none; }
   .feature { transition: none; }

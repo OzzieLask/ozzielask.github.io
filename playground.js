@@ -3,9 +3,9 @@
 // It plugs into the canvas the same way face.js does. Everything is drawn into
 // buf (palette indices, art px) inside the #play-slot box, which tracks the page
 // as it scrolls. To build the real interaction, replace the bodies below and
-// delete the "no program loaded" line in about.html.
+// delete the "no program loaded" line in index.html (#about).
 
-game = {
+registerGame('about', {
   // Once, after the canvas exists: load images, hook up buttons
   setup() {},
 
@@ -29,7 +29,7 @@ game = {
   dragged(x, y) {},
 
   released() {},
-};
+});
 
 // The slot's box in whole art px
 function playSlot() {

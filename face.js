@@ -4,6 +4,10 @@
 // Every PNG in mes/faceproj is the same full frame with transparency, and each
 // part already sits where it belongs on the face. So a part's spot in its own
 // image is its target on the blank face.
+//
+// It lives in the #home section. Positions are kept in section coordinates (art
+// px from the section's top-left), and faceOY shifts them to the screen as the
+// page scrolls.
 
 const FACE_DIR = 'mes/faceproj';
 const FACE_BASE = 'emptyface';
@@ -28,6 +32,7 @@ let hoverPart = null;
 let faceRevealed = false;
 let revealStart = 0;
 let faceScale = 1;     // panel height in art px, the unit part offsets are stored in
+let faceOY = 0;        // the home section's top on screen, art px
 
 // Plain images, not p5 ones: p5 would keep a full 4032px canvas copy of each
 function loadFaceImages() {
@@ -44,7 +49,7 @@ function loadFaceImages() {
   }).catch((error) => console.error(error));
 }
 
-game = {
+registerGame('home', {
   setup() {
     document.getElementById('face-submit').addEventListener('click', toggleFace);
     document.getElementById('face-download').addEventListener('click', () => {
@@ -59,7 +64,15 @@ game = {
   pressed: facePressed,
   dragged: faceDragged,
   released: faceReleased,
-};
+  // A finger on (or right beside) a part drags it instead of scrolling the page
+  claimsTouch: (x, y) => !!(pickPart(x, y) || nearestPart(x, y, TOUCH_SLOP / pix)),
+});
+
+// A DOM element's box in home-section coordinates
+function localRect(id) {
+  const r = domRect(id);
+  return { ...r, y: r.y - sectionTop('home') };
+}
 
 function toggleFace() {
   faceRevealed = !faceRevealed;
@@ -86,8 +99,11 @@ function faceSnapshot() {
   const h = min(artH, ceil(box.y + box.h)) - y0;
 
   const screen = buf;
+  const screenOY = faceOY;
+  faceOY = 0;
   buf = new Uint8Array(artW * artH).fill(BACKGROUND);
   for (const piece of pieces) drawPiece(piece, 1, DARKEST, DOT);
+  faceOY = screenOY;
   const pixels = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) pixels.set(buf.subarray((y0 + y) * artW + x0, (y0 + y) * artW + x0 + w), y * w);
   buf = screen;
@@ -146,7 +162,7 @@ function buildFace() {
   let panelW, panelX, panelH;
   if (portrait) {
     // Phones: a big bust centered at the bottom, under a band for the scattered parts
-    const below = domRect('tagline');
+    const below = localRect('tagline');
     panelH = round(min(artH - (below.y + below.h) - 70, artW * 0.92 / aspect));
     panelW = round(panelH * aspect);
     panelX = round((artW - panelW) / 2);
@@ -240,6 +256,7 @@ function makePiece(data, w, h) {
 // After: every piece develops into color through the dither pattern.
 function drawFace() {
   if (!face) return;
+  faceOY = Math.round(sectionTop('home'));
   const reveal = faceRevealed ? min(1, (millis() - revealStart) / REVEAL_MS) : 0;
   drawPiece(face, reveal, DARKEST, DOT);
 
@@ -250,13 +267,12 @@ function drawFace() {
     drawPiece(part, reveal, part === active ? LIGHTEST : LIGHTEST - 1, -1);
   }
 
-  const cursor = active ? HAND_CURSOR : '';
-  if (cnv.elt.style.cursor !== cursor) cnv.elt.style.cursor = cursor;
+  if (active) canvasCursor = HAND_CURSOR;
 }
 
 function drawPiece(piece, reveal, lineTone, fillTone) {
   for (let y = 0; y < piece.h; y++) {
-    const Y = piece.y + y;
+    const Y = piece.y + y + faceOY;
     if (Y < 0 || Y >= artH) continue;
     for (let x = 0; x < piece.w; x++) {
       const i = y * piece.w + x;
@@ -277,7 +293,7 @@ function drawPiece(piece, reveal, lineTone, fillTone) {
 function drawLiftShadow(part) {
   const source = faceRevealed ? part.mask : part.outline;
   for (let y = 0; y < part.h; y++) {
-    const Y = part.y + y + 1;
+    const Y = part.y + y + 1 + faceOY;
     if (Y < 0 || Y >= artH) continue;
     for (let x = 0; x < part.w; x++) {
       const X = part.x + x + 1;
@@ -287,8 +303,9 @@ function drawLiftShadow(part) {
   }
 }
 
-// Topmost part with a pixel under the point
+// Topmost part with a pixel under the point (screen art px)
 function pickPart(x, y) {
+  y -= faceOY;
   for (let k = parts.length - 1; k >= 0; k--) {
     const part = parts[k];
     const lx = floor(x) - part.x;
@@ -300,6 +317,7 @@ function pickPart(x, y) {
 
 // The part nearest a fingertip, if its box is within reach
 function nearestPart(x, y, reach) {
+  y -= faceOY;
   let best = null;
   let bestDistance = reach;
   for (let k = parts.length - 1; k >= 0; k--) {
@@ -323,7 +341,7 @@ function facePressed(x, y, pointerType) {
   const part = pickPart(x, y) || (touch ? nearestPart(x, y, TOUCH_SLOP / pix) : null);
   if (!part) return false;
   const lift = touch ? TOUCH_LIFT / pix : 0;
-  dragging = { part, dx: x - part.x, dy: y - part.y + lift };
+  dragging = { part, dx: x - part.x, dy: y - faceOY - part.y + lift };
   parts.splice(parts.indexOf(part), 1);
   parts.push(part);
   return true;
@@ -333,7 +351,7 @@ function faceDragged(x, y) {
   if (!dragging) return;
   const part = dragging.part;
   part.x = round(constrain(x - dragging.dx, -part.w / 2, artW - part.w / 2));
-  part.y = round(constrain(y - dragging.dy, -part.h / 2, artH - part.h / 2));
+  part.y = round(constrain(y - faceOY - dragging.dy, -part.h / 2, artH - part.h / 2));
 }
 
 function faceReleased() {
@@ -351,8 +369,8 @@ function faceReleased() {
 function scatterParts() {
   if (!parts.length) return;
   const head = parts.map((p) => ({ x: p.targetX, y: p.targetY, w: p.w, h: p.h })).reduce(union);
-  const avoid = [grow(head, 3), heroRect, ...['tagline', 'face-ui', 'nav'].map(domRect)];
-  const below = domRect('tagline');
+  const avoid = [grow(head, 3), heroRect, ...['tagline', 'face-ui'].map(localRect), domRect('nav')];
+  const below = localRect('tagline');
   const zone = artW < artH
     ? { x: 2, y: ceil(below.y + below.h + 4) } // phones: the full width under the tagline
     : { x: floor(artW * 0.42), y: max(floor(artH * 0.4), ceil(heroRect.y + heroRect.h + 2)) };

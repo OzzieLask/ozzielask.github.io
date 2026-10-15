@@ -7,6 +7,12 @@
 // Down the left sit the three featured projects as wide banners. They stay
 // brown until hovered; hovering one develops it into color, lights up its
 // bubble and glides the honeycomb over to it.
+//
+// It lives in the #work section of the one-page site, so the scroll wheel
+// normally scrolls the page. The honeycomb only takes the wheel once the page
+// has settled and the pointer has rested on it for a moment; its corners light
+// up to show it. Zoomed all the way out, scrolling down hands the wheel back.
+// On touch, one finger scrolls the page and two fingers pan and pinch.
 
 const THUMB = 64;           // source px per thumbnail
 const BUBBLE = 0.46;        // bubble radius, in neighbor spacings
@@ -19,6 +25,8 @@ const OPEN_MS = 650;
 const BANNER_W = 160;       // source px per banner
 const BANNER_H = 90;
 const GLIDE = 0.12;         // how quickly the honeycomb follows a hovered banner
+const SETTLE_MS = 200;      // the page counts as settled this long after the last scroll
+const ARM_MS = 300;         // the pointer rests on the honeycomb this long before it takes the wheel
 
 let items = [];             // { project, index, hx, hy, rgb, lum, amount, screen }
 let cam = { x: 0, y: 0, z: 1 }; // the view's center, in neighbor spacings
@@ -36,8 +44,11 @@ let hoverBanner = null;
 let region = { x: 0, y: 0, w: 1, h: 1 }; // the part of the screen the honeycomb lives in
 // Touch screens can't hover, so there the banners just show in color
 const noHover = matchMedia('(hover: none)').matches;
+let lastScrollAt = -Infinity; // when the page last scrolled
+let restingSince = null;      // when the pointer settled on the honeycomb
+let zoneEngaged = false;      // the honeycomb has the wheel
 
-game = {
+registerGame('work', {
   setup() {
     buildItems();
     buildBanners();
@@ -54,6 +65,7 @@ game = {
 
   draw() {
     measureRegion();
+    updateEngaged();
     const revealed = hoverBanner?.item;
     if (revealed && !opening && !activePointers.size) {
       cam.x += (revealed.hx - cam.x) * GLIDE;
@@ -65,7 +77,7 @@ game = {
     const radius = min(region.w, region.h) * 0.5;
     const unit = spacing * cam.z;
 
-    if (!dragging() && !opening) hoverItem = pointer ? itemAt(pointer.x, pointer.y) : null;
+    if (!isPanning() && !opening) hoverItem = pointer ? itemAt(pointer.x, pointer.y) : null;
     for (const item of items) {
       const target = !activeTag || item.project.tags.includes(activeTag) || item === revealed ? 1 : 0;
       item.amount += constrain(target - item.amount, -FADE_STEP, FADE_STEP);
@@ -92,19 +104,61 @@ game = {
       drawBannerArt(banner);
     }
 
-    const cursor = hoverItem ? HAND_CURSOR : '';
-    if (cnv.elt.style.cursor !== cursor) cnv.elt.style.cursor = cursor;
+    if (hoverItem) canvasCursor = HAND_CURSOR;
+    if (zoneEngaged) drawZoneCorners();
     updateCaption();
   },
 
-  // The gallery handles its own gestures (it needs two fingers for pinch), so it
-  // just claims every press on the canvas to keep the photo fireworks out of it
-  pressed() {
-    return true;
+  // The gallery handles its own gestures (it needs two fingers for pinch); this
+  // just keeps the photo fireworks out of the honeycomb
+  pressed(x, y) {
+    return inRegion(x, y);
   },
   dragged() {},
   released() {},
-};
+  // Two fingers on the honeycomb pan and pinch it instead of scrolling the page
+  claimsTouch: (x, y, fingers) => fingers >= 2 && inRegion(x, y),
+});
+
+function inRegion(x, y) {
+  return x >= region.x && x < region.x + region.w && y >= region.y && y < region.y + region.h;
+}
+
+// Is the whole honeycomb on screen (the section has snapped into place)?
+function regionOnScreen() {
+  return region.y >= -2 && region.y + region.h <= artH + 2;
+}
+
+// The honeycomb takes the wheel only when the page is still, the work section
+// is in place, and the pointer has rested on the honeycomb for ARM_MS
+function updateEngaged() {
+  const now = performance.now();
+  const settled = now - lastScrollAt > SETTLE_MS;
+  if (pointer && inRegion(pointer.x, pointer.y) && regionOnScreen() && settled) {
+    restingSince ??= now;
+  } else {
+    restingSince = null;
+  }
+  zoneEngaged = restingSince !== null && now - restingSince >= ARM_MS;
+}
+
+// Light corner brackets round the honeycomb while it has the wheel
+function drawZoneCorners() {
+  const x0 = round(region.x) + 3;
+  const y0 = round(region.y) + 3;
+  const x1 = round(region.x + region.w) - 4;
+  const y1 = round(region.y + region.h) - 4;
+  const len = 10;
+  const put = (x, y) => {
+    if (x >= 0 && x < artW && y >= 0 && y < artH) buf[y * artW + x] = LIGHTEST;
+  };
+  for (let i = 0; i < len; i++) {
+    put(x0 + i, y0); put(x0, y0 + i);
+    put(x1 - i, y0); put(x1, y0 + i);
+    put(x0 + i, y1); put(x0, y1 - i);
+    put(x1 - i, y1); put(x1, y1 - i);
+  }
+}
 
 function buildItems() {
   const spots = hexSpiral(PROJECTS.length);
@@ -206,22 +260,28 @@ function drawBubble(item, { x: cx, y: cy, r }, hovered) {
 
 // The honeycomb gets whatever the featured column leaves: the right side on
 // wide screens, or the space below the banner strip on phones
+// The honeycomb gets whatever the featured column leaves inside the work
+// section: the right side on wide screens, or the space below the banner
+// strip on phones. In screen art px, so it moves as the page scrolls.
 function measureRegion() {
+  const section = domRect('work');
   const featured = domRect('work-featured');
   if (!featured.w || !featured.h) {
-    region = { x: 0, y: 0, w: artW, h: artH };
-  } else if (featured.h > artH * 0.5) {
+    region = { x: 0, y: section.y, w: artW, h: section.h };
+  } else if (featured.h > section.h * 0.5) {
     const x = featured.x + featured.w;
-    region = { x, y: 0, w: artW - x, h: artH };
+    region = { x, y: section.y, w: artW - x, h: section.h };
   } else {
     const y = featured.y + featured.h;
-    region = { x: 0, y, w: artW, h: artH - y };
+    region = { x: 0, y, w: artW, h: section.y + section.h - y };
   }
   spacing = max(16, round(min(region.w, region.h) / 4.6));
 
-  // Keep the caption and filters centered under the honeycomb
+  // Keep the caption and filters centered under the honeycomb, but on screen
   const tools = document.querySelector('.work-tools');
-  const left = `${round((region.x + region.w / 2) * pix)}px`;
+  const half = tools.offsetWidth / 2;
+  const center = constrain((region.x + region.w / 2) * pix, half + 16, innerWidth - half - 16);
+  const left = `${round(center)}px`;
   if (tools.style.left !== left) tools.style.left = left;
 }
 
@@ -229,7 +289,7 @@ function viewCenter() {
   return { x: region.x + region.w / 2, y: region.y + region.h / 2 };
 }
 
-function dragging() {
+function isPanning() {
   return activePointers.size > 0 && gesture && gesture.moved >= TAP_SLOP;
 }
 
@@ -323,7 +383,11 @@ function openItem(item) {
 }
 
 function listen() {
-  const onGallery = (event) => !event.target.closest?.('a, button, input, [data-no-fx], header, .work-tools, .work-featured');
+  const onGallery = (event) => !event.target.closest?.('a, button, input, [data-no-fx], header, .work-tools, .work-featured')
+    && inRegion(event.clientX / pix, event.clientY / pix);
+  addEventListener('scroll', () => {
+    lastScrollAt = performance.now();
+  }, { passive: true });
 
   addEventListener('pointerdown', (event) => {
     if (!onGallery(event) || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -343,7 +407,8 @@ function listen() {
       const dx = event.clientX - last.x;
       const dy = event.clientY - last.y;
       gesture.moved += Math.hypot(dx, dy);
-      if (gesture.moved >= TAP_SLOP) panBy(dx, dy);
+      // One finger scrolls the page; only a mouse or pen pans with one pointer
+      if (gesture.moved >= TAP_SLOP && event.pointerType !== 'touch') panBy(dx, dy);
       activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       return;
     }
@@ -376,13 +441,23 @@ function listen() {
 
   addEventListener('wheel', (event) => {
     if (!onGallery(event)) return;
+    // A trackpad pinch arrives as ctrl + wheel: always the honeycomb's
+    const pinch = event.ctrlKey;
+    if (!pinch && !zoneEngaged) return;
+    // Zoomed all the way out, scrolling down hands the wheel back to the page
+    if (!pinch && event.deltaY > 0 && cam.z <= ZOOM_MIN + 0.001) {
+      restingSince = null;
+      zoneEngaged = false;
+      return;
+    }
     event.preventDefault();
-    zoomAbout(event.clientX / pix, event.clientY / pix, Math.exp(-event.deltaY * 0.0015));
+    zoomAbout(event.clientX / pix, event.clientY / pix, Math.exp(-event.deltaY * (pinch ? 0.01 : 0.0015)));
   }, { passive: false });
 
-  // Keyboard: arrows pan, + and - zoom, Enter opens the project in the middle
+  // Keyboard, while the honeycomb has the pointer: arrows pan, + and - zoom,
+  // Enter opens the project in the middle
   addEventListener('keydown', (event) => {
-    if (event.target.closest?.('input, button, a') || opening) return;
+    if (event.target.closest?.('input, button, a') || opening || !zoneEngaged) return;
     const view = viewCenter();
     const step = 0.5;
     const keys = {
@@ -513,10 +588,11 @@ function buildToolbar() {
 // Names the bubble under the pointer, or the one in the middle
 function updateCaption() {
   const item = hoverBanner?.item || hoverItem || centerItem().item;
-  if (item === captionItem) return;
-  captionItem = item;
+  const key = `${item?.project.slug}|${zoneEngaged}`;
+  if (key === captionItem) return;
+  captionItem = key;
   const words = item?.project.keywords || item?.project.tags || [];
-  document.getElementById('work-caption').textContent = item
-    ? `${item.project.title} · ${words.join(' · ')}`
-    : '';
+  let text = item ? `${item.project.title} · ${words.join(' · ')}` : '';
+  if (zoneEngaged && !hoverItem && !hoverBanner) text = 'scroll to zoom · drag to pan · click to open';
+  document.getElementById('work-caption').textContent = text;
 }

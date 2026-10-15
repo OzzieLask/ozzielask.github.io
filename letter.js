@@ -21,7 +21,7 @@ let inkLevel = 1;
 let undoStack = [];
 let shownInk = -1;
 
-game = {
+registerGame('contact', {
   setup() {
     document.getElementById('email-button').href = `mailto:${EMAIL}`;
     // A zero-width space lets narrow screens wrap the address after the @, not mid-word
@@ -79,7 +79,7 @@ game = {
   released() {
     quill = null;
   },
-};
+});
 
 // Paper, ruled lines, a margin rule, a little grain, then the ink on top
 function paperTone(x, y) {
