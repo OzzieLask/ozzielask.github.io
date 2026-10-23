@@ -590,7 +590,8 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .project-links:empty,
 #project-facts:empty { display: none; }
 #project-facts { margin-bottom: 8px; }
-#project-body ol {
+#project-body ol,
+#project-body ul {
   margin: 0 0 14px;
   padding-left: 1.4em;
 }

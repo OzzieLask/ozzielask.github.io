@@ -22,7 +22,8 @@ const FEATURED = ['maigic-8ball', 'chess-moron', 'catalog-wizard'];
 //   body     paragraphs; '## ' starts a heading, lines starting '1.' make a numbered list
 //   gallery  pictures and videos on its page, shown as-is (not pixelated): { src, caption },
 //            videos can play just part: { src, start, end } in seconds,
-//            and { embed: url, caption } shows a live embed (Miro, Figma, YouTube...)
+//            { embed: url, caption } shows a live embed (Miro, Figma, YouTube...),
+//            and an image's { href } makes clicking it open that link instead
 //   links    buttons on its page: { label, href, glisten } (glisten: true = burnt-orange shine, 'gold' = gold shine)
 const PROJECTS = [
   {
@@ -354,6 +355,37 @@ const PROJECTS = [
       { src: 'work/fall-deep/slide-demo2.jpg', caption: 'An in-game fact card, and the Fall Deep title art.' },
       { src: 'work/fall-deep/slide-flow.jpg', caption: 'The planned branching flow.' },
       { src: 'work/fall-deep/slide-concept-art.jpg', caption: 'Concept art for the characters.' },
+    ],
+  },
+  {
+    slug: 'macro-maker',
+    title: 'macRO Maker',
+    year: 2026,
+    tags: ['game'],
+    keywords: ['Roblox case study', 'accessibility', 'key remapping', 'left-handed play', 'Windows app'],
+    hue: 45,
+    image: 'work/macro-maker/icon.png',
+    summary: 'A Roblox case study. macRO Maker is a free Windows app that lets Roblox players move and play with any keys they choose, like IJKL instead of WASD for left-handed mouse users like me. Roblox won\'t let players rebind movement, so macRO Maker fixes it from outside the game: no modding, no setup inside Roblox.',
+    facts: [
+      ['Type', 'Roblox case study'],
+      ['Role', 'Solo: design, research, code'],
+      ['Built with', 'Tauri, Rust, React'],
+      ['Platform', 'Windows, v0.1.0 released'],
+    ],
+    links: [
+      { label: 'download', href: 'https://github.com/OzzieLask/macRO-Maker/releases/latest', glisten: true },
+      { label: 'read the Roblox case study', href: 'work/macro-maker/case-study.pdf' },
+      { label: 'source', href: 'https://github.com/OzzieLask/macRO-Maker' },
+    ],
+    body: [
+      '## The Roblox case study, in short',
+      '- Roblox hard-wires movement to WASD, shutting out one-handed, left-handed and reach-limited players.\n- Press I and the game sees W: set up any remap just by pressing the keys, and save layouts as folders.\n- Remaps fire only while Roblox is focused, and pause on their own while you type in chat.\n- A yellow light shows when it is on, F8 toggles it, and a play timer turns red after an hour.\n- A Rust core swaps keys as hardware scan codes; the look echoes Roblox, with its own yellow "RO".',
+      'AI tools were used behind the scenes, most notably for programming and for the legibility of the case study.',
+    ],
+    gallery: [
+      { src: 'work/macro-maker/flow.jpg', caption: 'The flow: a key is swapped only when Roblox is focused and chat is closed.' },
+      { src: 'work/macro-maker/doc-page1.jpg', caption: 'macRO Maker: Roblox Case Study. Click to read the full PDF.', href: 'work/macro-maker/case-study.pdf' },
+      { src: 'assets/macRO.png', caption: 'Design notes: the home screen of layout tiles, and a layout\'s I \u2192 W remap pills, play timer and on/off light.' },
     ],
   },
   // ----- To add a project, copy this block above this line and fill it in -----

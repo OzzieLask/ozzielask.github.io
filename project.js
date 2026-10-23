@@ -104,11 +104,12 @@ function setupDice(current) {
     if (paragraph.startsWith('## ')) {
       el = document.createElement('h2');
       el.textContent = paragraph.slice(3);
-    } else if (/^1\. /.test(paragraph)) {
-      el = document.createElement('ol');
+    } else if (/^(1\.|-) /.test(paragraph)) {
+      // '1. ' lines make a numbered list, '- ' lines a bulleted one
+      el = document.createElement(paragraph.startsWith('- ') ? 'ul' : 'ol');
       for (const line of paragraph.split('\n')) {
         const li = document.createElement('li');
-        li.textContent = line.replace(/^\d+\. /, '');
+        li.textContent = line.replace(/^(\d+\.|-) /, '');
         el.append(li);
       }
     } else {
@@ -132,7 +133,7 @@ function setupDice(current) {
   // keep the pixel preview of their thumbnail
   if (project.gallery?.length) {
     const gallery = document.getElementById('project-gallery');
-    for (const { src, caption, embed, start = 0, end } of project.gallery) {
+    for (const { src, caption, embed, start = 0, end, href } of project.gallery) {
       const figure = document.createElement('figure');
       if (embed) {
         const frame = document.createElement('iframe');
@@ -167,7 +168,7 @@ function setupDice(current) {
         img.alt = caption || '';
         img.loading = 'lazy';
         const link = document.createElement('a');
-        link.href = src;
+        link.href = href || src;
         link.target = '_blank';
         link.append(img);
         figure.append(link);
