@@ -327,10 +327,26 @@ html:not([data-page="home"]) .bar { position: absolute; }
   50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
 }
 
-/* The playground's screen is see-through: the canvas draws the interaction behind it */
+/* The photo booth: a square photo with the sticker sheet below it (the bottom
+   fifth). playground.js draws both into its own finer-pixel canvas. */
 .play-slot {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.booth-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.play-cycle {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: calc(20% + 10px); /* the photo's corner, above the sticker sheet */
 }
 .play-empty {
   position: absolute;

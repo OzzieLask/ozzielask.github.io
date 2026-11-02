@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="style.css?v=35">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
@@ -58,11 +58,11 @@
           </div>
         </section>
 
-        <!-- Room for the next interaction. playground.js draws into #play-slot on the art canvas. -->
-        <section class="window window-screen" aria-label="Playground">
+        <!-- The photo booth: playground.js draws the photo and stickers into #play-slot on the art canvas -->
+        <section class="window window-screen" aria-label="Photo booth">
           <div class="window-bar"><span class="window-close"></span><span class="window-title">playground.exe</span></div>
-          <div class="play-slot" id="play-slot">
-            <p class="play-empty" id="play-empty">no program loaded<span class="caret"></span></p>
+          <div class="play-slot" id="play-slot" role="img" aria-label="A photo of me with stickers you can drag onto it">
+            <button class="btn btn-icon play-cycle" id="play-cycle" type="button" data-icon="reset" aria-label="Next photo (showing 1 of 3)" title="Next photo (showing 1 of 3)"></button>
           </div>
         </section>
       </div>
@@ -127,11 +127,11 @@
     </section>
   </main>
 
-  <script src="projects.js?v=33"></script>
-  <script src="sketch.js?v=33"></script>
-  <script src="face.js?v=33"></script>
-  <script src="playground.js?v=33"></script>
-  <script src="work.js?v=33"></script>
-  <script src="letter.js?v=33"></script>
+  <script src="projects.js?v=35"></script>
+  <script src="sketch.js?v=35"></script>
+  <script src="face.js?v=35"></script>
+  <script src="playground.js?v=36"></script>
+  <script src="work.js?v=35"></script>
+  <script src="letter.js?v=35"></script>
 </body>
 </html>
