@@ -85,10 +85,11 @@ function setupDice(current) {
   document.title = `${project.title} · Oz'Folio`;
   title.textContent = project.title;
   document.getElementById('project-file').textContent = `${project.slug}.exe`;
-  document.getElementById('project-meta').textContent = `${project.year} · ${project.tags.join(' / ')}`;
   document.getElementById('project-summary').textContent = project.summary;
+
+  // The facts bar: Role · Tools · Timeline · Type
   const facts = document.getElementById('project-facts');
-  for (const [label, value] of project.facts || []) {
+  for (const [label, value] of project.facts) {
     const row = document.createElement('div');
     const dt = document.createElement('dt');
     dt.textContent = label;
@@ -98,107 +99,142 @@ function setupDice(current) {
     facts.append(row);
   }
 
-  const body = document.getElementById('project-body');
-  for (const paragraph of project.body) {
-    let el;
-    if (paragraph.startsWith('## ')) {
-      el = document.createElement('h2');
-      el.textContent = paragraph.slice(3);
-    } else if (/^(1\.|-) /.test(paragraph)) {
-      // '1. ' lines make a numbered list, '- ' lines a bulleted one
-      el = document.createElement(paragraph.startsWith('- ') ? 'ul' : 'ol');
-      for (const line of paragraph.split('\n')) {
-        const li = document.createElement('li');
-        li.textContent = line.replace(/^(\d+\.|-) /, '');
-        el.append(li);
-      }
-    } else {
-      el = document.createElement('p');
-      el.textContent = paragraph;
-    }
-    body.append(el);
-  }
   const links = document.getElementById('project-links');
-  for (const { label, href, glisten } of project.links || []) {
+  for (const { label, href, glisten } of project.links) {
     const a = document.createElement('a');
-    a.className = 'btn btn-small' + (glisten ? ' btn-glisten' : '') + (glisten === 'gold' ? ' btn-glisten-gold' : '');
+    a.className = `btn btn-small${glisten ? ' btn-glisten' : ''}`;
     a.href = href;
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = label;
     links.append(a);
   }
+  links.hidden = !project.links.length;
 
-  // Real pictures are shown as they are, not pixelated; projects without any
-  // keep the pixel preview of their thumbnail
-  if (project.gallery?.length) {
-    const gallery = document.getElementById('project-gallery');
-    for (const { src, caption, embed, start = 0, end, href } of project.gallery) {
-      const figure = document.createElement('figure');
-      if (embed) {
-        const frame = document.createElement('iframe');
-        frame.src = embed;
-        frame.title = caption || 'Embedded board';
-        frame.loading = 'lazy';
-        frame.allow = 'fullscreen; clipboard-read; clipboard-write';
-        frame.allowFullscreen = true;
-        figure.append(frame);
-      } else if (/\.(mp4|webm)(#.*)?$/i.test(src)) {
-        const video = document.createElement('video');
-        video.src = src;
-        video.controls = true;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        // Play just the chosen stretch, looping back to its start
-        video.loop = !end;
-        if (start) video.addEventListener('loadedmetadata', () => { video.currentTime = start; }, { once: true });
-        if (end) {
-          video.addEventListener('timeupdate', () => {
-            if (video.currentTime >= end) {
-              video.currentTime = start;
-              video.play();
-            }
-          });
-        }
-        figure.append(video);
-      } else {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = caption || '';
-        img.loading = 'lazy';
-        const link = document.createElement('a');
-        link.href = href || src;
-        link.target = '_blank';
-        link.append(img);
-        figure.append(link);
-      }
-      if (caption) {
-        const figcaption = document.createElement('figcaption');
-        figcaption.textContent = caption;
-        figure.append(figcaption);
-      }
-      gallery.append(figure);
+  // The story: each section is its picture (or video or embed), then label and caption
+  const sections = document.getElementById('project-sections');
+  for (const section of project.sections) {
+    const figure = document.createElement('figure');
+    figure.className = 'project-section';
+    figure.append(sectionMedia(section));
+    const caption = document.createElement('figcaption');
+    if (section.label) {
+      const label = document.createElement('span');
+      label.className = 'section-label';
+      label.textContent = section.label;
+      caption.append(label);
     }
-    gallery.hidden = false;
-    document.getElementById('project-preview').hidden = true;
-    return;
+    const text = document.createElement('p');
+    text.textContent = section.text;
+    caption.append(text);
+    figure.append(caption);
+    sections.append(figure);
   }
 
-  // The thumbnail, shown big and crisp
-  const canvas = document.getElementById('project-image');
-  const ctx = canvas.getContext('2d');
-  let photo = null;
-  const draw = () => drawThumbnail(ctx, project, index, canvas.width, photo);
-  draw();
-  document.fonts.load('16px Silkscreen').then(draw); // the template's number uses the pixel font
-  if (project.image) {
-    const image = new Image();
-    image.onload = () => {
-      photo = image;
-      canvas.width = canvas.height = 256; // real pictures get more pixels than the template
-      draw();
-    };
-    image.src = project.image;
+  if (project.note) {
+    const note = document.getElementById('project-note');
+    note.textContent = project.note;
+    note.hidden = false;
   }
+
+  setupLightbox();
 })();
+
+// The media for one section: a picture that opens large, an MP4 with a poster,
+// or a YouTube video / embed that loads only when asked for
+function sectionMedia(section) {
+  if (section.video) {
+    const video = document.createElement('video');
+    video.src = section.video;
+    if (section.poster) video.poster = section.poster;
+    video.controls = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'none'; // the poster shows until someone presses play
+    video.setAttribute('aria-label', section.alt);
+    const start = section.start || 0;
+    const { end } = section;
+    video.loop = !end;
+    if (start) video.addEventListener('loadedmetadata', () => { video.currentTime = start; }, { once: true });
+    if (end) {
+      // Play just the chosen stretch, looping back to its start
+      video.addEventListener('timeupdate', () => {
+        if (video.currentTime >= end) {
+          video.currentTime = start;
+          video.play();
+        }
+      });
+    }
+    return video;
+  }
+
+  if (section.youtube || section.embed) {
+    const src = section.youtube
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(section.youtube)}?autoplay=1`
+      : section.embed;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'embed-load';
+    if (section.poster) button.style.backgroundImage = `url("${section.poster}")`;
+    const label = document.createElement('span');
+    label.className = 'btn embed-play';
+    label.textContent = section.youtube ? '▶ play video' : '▶ load board';
+    button.append(label);
+    button.setAttribute('aria-label', `${section.youtube ? 'Play video' : 'Load'}: ${section.alt}`);
+    button.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.title = section.alt;
+      frame.allow = 'autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.className = 'embed-frame';
+      button.replaceWith(frame);
+      frame.focus();
+    });
+    return button;
+  }
+
+  const link = document.createElement('a');
+  link.className = 'section-image';
+  link.href = section.href || section.src;
+  if (section.href) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  } else {
+    link.dataset.lightbox = '';
+  }
+  const img = document.createElement('img');
+  img.src = section.src;
+  img.alt = section.alt;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  link.append(img);
+  return link;
+}
+
+// Clicking a picture opens it large in the lightbox; Esc, the close button or a
+// click on the backdrop closes it, and focus returns to the picture
+function setupLightbox() {
+  const box = document.getElementById('lightbox');
+  const image = document.getElementById('lightbox-image');
+  const caption = document.getElementById('lightbox-caption');
+  let opener = null;
+  for (const link of document.querySelectorAll('[data-lightbox]')) {
+    link.addEventListener('click', (event) => {
+      if (!box.showModal) return; // very old browsers just open the picture
+      event.preventDefault();
+      const img = link.querySelector('img');
+      image.src = img.src;
+      image.alt = img.alt;
+      caption.textContent = link.closest('figure').querySelector('figcaption p').textContent;
+      opener = link;
+      box.showModal();
+    });
+  }
+  const close = () => box.close();
+  document.getElementById('lightbox-close').addEventListener('click', close);
+  box.addEventListener('click', (event) => {
+    if (event.target === box) close();
+  });
+  box.addEventListener('close', () => opener?.focus());
+}
