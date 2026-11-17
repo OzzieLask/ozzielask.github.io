@@ -182,89 +182,81 @@ const WALL_CELL = 6;           // art px between cutout centers
 const WALL_GLOW_RADIUS = 250;  // screen px the cursor's light reaches
 const WALL_FLARE_MS = 700;     // how long a click's flare of light lasts
 const WALL_EDGE = 0.75;        // light left on a hole's shadowed top-left edge
-// A world map after the UN emblem, hidden in the cutouts: North Pole in the
-// middle, out to 60°S, with latitude rings, meridians and olive branches.
-// One character per cell: L land, g ring or meridian, w olive branch,
-// o ocean, - kept clear around it. Baked from Natural Earth (public domain).
-// It sits right of center on wide screens, low and centered on tall ones.
-const WALL_EMBLEM = [
-  '               -------------------ggggggggggg-------------------               ',
-  '             -----------------gggggoooogooooggggg-----------------             ',
-  '            ---------------ggggoooooooogoooooooogggg---------------            ',
-  '           --------------gggooooooooooogooooLooooooggg--------------           ',
-  '          -------w------ggooooooooooooogoLLLLoooooooogg------w-------          ',
-  '          ------w-----ggooooooooooooooogooooooooooooooogg-----w------          ',
-  '         --w---w-----ggoooooooooooogggggggggoooooooooooogg-----w------         ',
-  '        -www--w----ggooooooooooggggoooogooooggggoooooooooogg----w--ww--        ',
-  '       -wwww-w----ggoooooooooggoooooooogooooooooggooLoLoooogg----w-wwww-       ',
-  '       -www-ww---ggooooooooggoooooooooogLoooooooooLLLLLooooogg---ww-www-       ',
-  '      --ww--w---ggogoooooggoooooooooooogooooooooooLLLLLLooogogg---w-www--      ',
-  '     ---w--w----gooogoooggooooooooooooogoooooooooooLLLLLoogooog----w--w---     ',
-  '     -----ww---gooooogogooooooooooogggggggggoooooooLLLLLLgooooog---ww-----     ',
-  '    ------w---ggoooooogooooooooogggoooogoooogggoooooLLLLLoooooogg---w------    ',
-  '    -----w----goooooogogoLooooggooooooogoooooooggoLLoLLLLLoooooog----w-----    ',
-  '   -----ww---goooooogooogoooogooooooooogooooooooogoLooLLLLLoooooog---ww-----   ',
-  '   -----w-wwggoooooggooLogoggoooooooooogoooooooooogLLgLLLLLLoooooggww-w-----   ',
-  '   -----wwwwgoooooogooooooggooooooooooogooooooooooogLoooLLLLLooooogww-w-----   ',
-  '  -----w-wwggooooogoooooogggoooooooogggggggoooooooogggoooLLLLoooooggww-w-----  ',
-  '  -----w-wwgoooooogoooooogoogoooooggooogoooggooooogoogooooLLLLooooogww-w-----  ',
-  '  ----ww-wwgooooogoooooogoooogooggooooogoooooggoogoooogLoooLLgooooogww-ww----  ',
-  '  -ww-w---ggooooogooooogooooooggooooooogoooooooggoooLooLooooogooooogg---w-ww-  ',
-  ' -www-w---gooooogoooooogooooooggooooooogooooooLLgoooooLLLooooogooooog---w-www- ',
-  ' -www-w---gooooogooooogoooooogoogoooooogooLooogoLgoooooLLooooogooooog---w-www- ',
-  ' -www-w---gooooogooooogoooooogooogoooLgggLooLLLLoLLoooooLooooogooooog---w-www- ',
-  ' -ww--w--ggooooogooooogoooooLLLLLoggLLogLLLLLLLLLLLLLooogLoooogooooogg--w-www- ',
-  ' -ww-w---gooooogooooogoooooLLLLLLLLLLLLgooLLLLLLLLLLLLLoLLooooogooooog---w-ww- ',
-  ' ----w---gooooogooooogoooLLLLLLLLLLLLoogoLgLLLLLLLLLLLLoLgooooogooooog---w---- ',
-  ' ----w---gooooogooooogoooLLLLLLLLLLLLgogogLoLLLLLLLLLLLoLgooooogooooog---w---- ',
-  ' ----w-wwgooooogooooogooLLoLLLLLLLLLoogogoLLLLLLLLLLLLooogooLoogooooogw--w---- ',
-  '-----w-wwgggggggggLgggggLLgLLLLLLgLLLLooogLLLLLLLLLLLgggggggLgggggggggww-w-----',
-  ' ----w-wwgooooogooooogooLooLLLLLogLLoLLogooLLLLLLLLLLoooogooLoogooooogww-w---- ',
-  ' ----w-wwgooooogooooogoLooLLLLLLLLLLoLLgogooLLLLLLLLLLooogooooogooooogww-w---- ',
-  ' ----w-wwgooooogooooLLooooLgooLLLLgLLLogooLLLLLLLLLLLLLLogooooogooooogww-w---- ',
-  ' ----w--wgooooogooooLLLLoooogooLLogLLLLLLoLLLLLLLLLLLLLoogooooogooooogw--w---- ',
-  ' -----w--ggooooogooLLLLLLooogooooogggoLLLLLLLLLLLLLLoooogooooogooooogg--w----- ',
-  ' -----w---gooooogooLLLLLLoooogooogooogggLLLLLLLLLLLooooogooooogooooog---w----- ',
-  ' -----w---goLooogooLLLLLLoooogoogoooooogoLLLLLLLLLLooooogooooogooooog---w----- ',
-  ' --ww-w---goLLLLLLLLLLLLLLooooggoooooooLLLLLoLLLLLLLooogoooooogooooog---w-ww-- ',
-  '  -ww-w---ggLLLLLLLLLLLLLLooooggooooooLLLLLLLLLLLLLoooogooooogooooogg---wwww-  ',
-  '  -wwwww---gLLLLLLLLLLLLLLooogooggooooLLooooogLLLLLooogoooooogooooog---wwwww-  ',
-  '  -www-w---gLoLLLLLLLLLLLLoogoooooggooLLLLLLLLLLoLLLogoooooogoooooog---w-www-  ',
-  '  --ww-w---ggoooLLLLLLLLLLggoooooooogLLLLLLLLLLLLLLLggoooooogooooogg---w-ww--  ',
-  '   --w--w-wwgooooLLLLLLLLLLgooooooooLLLLLLLLLLLLLLLLgoooooogoooooogww-w--w--   ',
-  '   -----w-wwggooooLLLLLLLLLggooooooLLLLLLLLLLLLLLLLLogoLooggoooooggww-w-----   ',
-  '   -----wwwwwgoLooooLLLLLLLLogoooooLLLLLLLLLLLLLLLLLooLLoogoooooogww-ww-----   ',
-  '    -----w-wwwgoooooogoLLLLLooggooooLLLLLLLLLLLLLLLLLLoLogoooooogwww-w-----    ',
-  '    ------w-wwggoooooogooooooooogggooLLLLLLLLLLLLLLLLooogooooooggww-w------    ',
-  '     -----ww---gooooogogooooooooooogggggggLLLLLLLLLLLoogogooooog---ww-----     ',
-  '     ------w----gooogoooggooooooooooooogooooLLLLLLLLoggooogooog----w------     ',
-  '      ------w---ggogoooooggoooooooooooogooooLLLLLLLLggooooogogg---w------      ',
-  '       -----ww---ggooooooooggooooooooooLooooLLLLLLLLoooooooogg---ww-----       ',
-  '       ------w----ggoooooooooggoooooooogoooooLLLLLLoooooooogg----w------       ',
-  '        --ww--w----ggooooooooooggggoooogooooggLLLooooooooogg----w-www--        ',
-  '         -wwww-w---wwggoooooooooooogggggggggooooooooooooggww---w-wwww-         ',
-  '          -www--w--wwwggooooooooooooooogoooooooooooooooggwww--w--www-          ',
-  '          --www--ww-wwwwggooooooooooooogoooooooooooooggwwww-ww--www--          ',
-  '           -------ww-www-gggooooooooooogoooooooooooggg-ww--ww-------           ',
-  '            --------ww-----ggggoooooooogoooooooogggg-----ww--------            ',
-  '             --------ww-------gggggoooogooooggggg-------ww--------             ',
-  '               --------ww---------ggggggggggg---------ww--------               ',
-  '                --------www-------------------------www--------                ',
-  '                 ----------www-------------------www----------                 ',
-  '                   ----wwww--wwww-------------wwww--wwww----                   ',
-  '                    ---wwwww-----------------------wwwww---                    ',
-  '                      --wwwww---------------------wwww---                      ',
+// A Robinson-projection world map hidden in the cutouts, across the whole wall.
+// One character per cell: L land, g the 30° grid and the map's outline,
+// o ocean, ' ' outside the map. Baked from Natural Earth (public domain).
+const WALL_MAP = [
+  '                          oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo                          ',
+  '                       ogoooogooooogooooogLLLLLLLLLLLLLLLooggooooogooooogooooogLoooogooooogoooogo                       ',
+  '                     gooooogoooooogooooLLLLLLLLLLLLLLLLLoooggooLoogooooogoooooogooLoogoooooogooooog                     ',
+  '                   goooooogoooooLLLLoLLgLLoooogLLLLLLLLLoooggooooogoooooLgoooooLLLLLLLLgLooLLgoooooog                   ',
+  '                 gooooLLgooooooLLLLLoLgLLLLoogoLLLLLLLLooooggoooooLgooooLogoLLLLLLLLLLLLLLLLLLLLLLoooog                 ',
+  '               oLooLLLLLLLLLLLLLLLLLLLLLoLLLogoLLLLLLoooooooooooLLLLLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLo               ',
+  '              gLLoLLLLLLLLLLLLLLLLLLLLLooLLLgoLLLLoogoLLoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL              ',
+  '            ogoooLLLLLLLLLLLLLLLLLLLgoooLooogooLLooogooooooggLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLgo            ',
+  '           ogggggLLggggLLLLLLLLLLLLggggLLLLggggggggggggggggggLLLLgLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLggLggggo           ',
+  '          gooooooogooooLLLLLLLLLLLLLoooLLLLgooooooogooooooLLgoLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooogoLLoooog          ',
+  '         gooooooogoooooLLLLLLLLLLLLLLoLLLLLLooooooogoooooLLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogoLooooog         ',
+  '        gooooooogooooooLLLLLLLLLLLLLLLLLLLLLooooooogoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogooooooog        ',
+  '       gooooooogoooooooLLLLLLLLLLLLLLLLLLogLLoooooogoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooogooooooog       ',
+  '      goooooooogoooooooLLLLLLLLLLLLLLLLLLLgoooooooogoooooooLLLLLLLLLLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoLogoooooooog      ',
+  '     goooooooogoooooooLLLLLLLLLLLLLLLLLoogoooooooogooooooLLLLooLLLLLLgLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLooLLogoooooooog     ',
+  '    ogooooooogooooooooLLLLLLLLLLLLLLLoooogoooooooogooooooLLLooLooLLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoooLoogooooooogo    ',
+  '    goooooooogooooooooLLLLLLLLLLLLLLLoooogoooooooogooooooLLLoLLoLooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoLoooLoogoooooooog    ',
+  '   goooooooogoooooooooLLLLLLLLLLLLLLooooogoooooooogoooooooLLLLLLooooogoLLLLLLLLLLLLLLLLLLLLLLLLLLLoooLLLooogoooooooog   ',
+  '  ogoooooooogoooooooogoLLLLLLLLLLLoooooogooooooooogooooooLLLLLLLLoLLLgoLLLLLLLLLLLLLLLLLLLLLLLLLLLLooLooooogoooooooogo  ',
+  '  gggggggggggggggggggggLLLLLLLLggLgggggggggggggggggggggggLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLggggggggggggggggggg  ',
+  '  goooooooogooooooooogoLLLLLLogooLoooooogooooooooogooooLLLLLLLLLLLLLLLLoLLLLoLLLLLLLLLLLLLLLLLLLLLLooooooooogoooooooog  ',
+  ' gooooooooogoooooooogooooLLLoogooooooooogooooooooogooooLLLLLLLLLLLLLLLLLLLLLLLLgooLLLLLLLLLLLLLLLLoLoooooooogooooooooog ',
+  ' gooooooooogoooooooogooooLLLoogLooLooooogooooooooogoooLLLLLLLLLLLLLLLLLLoLLLLLLgoooLLLLLLgLLLLLLLoogoooooooogooooooooog ',
+  ' goooooooogooooooooogoooooLLLLLoooooLLoogooooooooogoooLLLLLLLLLLLLLLLLLLoLLLLLLgooooLLLLogoLLLLoooogooooooooogoooooooog ',
+  'ogoooooooogooooooooogoooooooLLLLoooooooogooooooooogoooLLLLLLLLLLLLLLLLLLLoLLLoogooooLLLoogoLLLLLoooLooooooooogoooooooogo',
+  'gooooooooogooooooooogoooooooooLLLooooooogooooooooogoooLLLLLLLLLLLLLLLLLLLLLLooogoooooLLoogooLLLLooogLoooooooogooooooooog',
+  'gooooooooogooooooooogooooooooogLoooLLLLogooooooooogooooLLLLLLLLLLLLLLLLLLLLLLoogoooooLLoogooLoLLooogLLooooooogooooooooog',
+  'gooooooooogooooooooogooooooooogoLLLLLLLLgooooooooogoooooLLLLLLLLLLLLLLLLLLLLLoogooooooLoogoooLooooogoLooooooogooooooooog',
+  'gooooooooogooooooooogooooooooogoooLLLLLLLLoooooooogooooooLLLgoLLLLLLLLLLLLLLooogooooooooogoooLooooLLooooooooogooooooooog',
+  'gooooooooogooooooooogooooooooogoooLLLLLLLLLooooooogooooooooggooLLLLLLLLLLLLoooogooooooooogoooLLooLLgooooooooogooooooooog',
+  'gggggggggggggggggggggggggggggggggLLLLLLLLLLLgggggggggggggggggggLLLLLLLLLLLgggggggggggggggggggLLgLLLgLgLggggggggggggggggg',
+  'gooooooooogooooooooogooooooooogooLLLLLLLLLLLLLLooogooooooooggooLLLLLLLLLLLooooogooooooooogooooLooLLLLoLoLLLoogooooooooog',
+  'gooooooooogooooooooogooooooooogooLLLLLLLLLLLLLLLoogooooooooggoooLLLLLLLLLoooooogooooooooogooooooooogooooooLLLgooooooooog',
+  'gooooooooogooooooooogooooooooogoooLLLLLLLLLLLLLLLogoooooooooooooLLLLLLLLLoooooogooooooooogooooooLLogLoooooLLLgooooooooog',
+  'gooooooooogooooooooogooooooooogoooLLLLLLLLLLLLLLoogooooooooggoooLLLLLLLLLoooooogooooooooogooooooooogooooooooogooooooooog',
+  'gooooooooogooooooooogooooooooogooooLLLLLLLLLLLLooogooooooooggoooLLLLLLLLLLooLoogooooooooogooooooooogoooLLooLogooooooooog',
+  'ogoooooooogooooooooogooooooooogooooLLLLLLLLLLLLooogoooooooooooooLLLLLLLLLooLLoogooooooooogooooooooogoLLLLoLLogoooooooogo',
+  ' goooooooogooooooooogooooooooogooooooLLLLLLLLLLooogooooooooggoooLLLLLLLLooLLooogooooooooogooooooooogLLLLLLLLogoooooooog ',
+  ' gooooooooogoooooooogooooooooogooooooLLLLLLLLLLooogooooooooggoooLLLLLLLLooLLooogooooooooogooooooooLLLLLLLLLLLooooooooog ',
+  ' gooooooooogoooooooogooooooooogooooooLLLLLLLLooooogoooooooooooooLLLLLLLLooLLooogooooooooogoooooooLLLLLLLLLLLLooooooooog ',
+  '  goooooooogooooooooogoooooooogooooooLLLLLLLLooooogooooooooggooooLLLLLLoooooooogooooooooogooooooLLLLLLLLLLLLLLooooooog  ',
+  '  gggggggggggggggggggggggggggggggggggLLLLLLLgggggggggggggggggggggLLLLLgggggggggggggggggggggggggggLLLLLLLLLLLLggggggggg  ',
+  '  ogoooooooogoooooooogooooooooogoooooLLLLLLLoooooogooooooooggoooooLLLgooooooooogoooooooogooooooooLLLLLLLLLLLLooooooogo  ',
+  '   goooooooogooooooooogoooooooogoooooLLLLLLooooooogooooooooggoooooLLogoooooooogooooooooogoooooooLLLooooLLLLLoooooooog   ',
+  '    goooooooogoooooooogoooooooogoooooLLLLLoooooooogoooooooooooooooooogoooooooogooooooooogoooooooogoooooLLLLoooooooLg    ',
+  '    ogooooooogooooooooogoooooooogooooLLLLgoooooooogoooooooooooooooooogoooooooogoooooooogoooooooogooooooooogooooooLLo    ',
+  '     goooooooogoooooooogoooooooogooooLLLLgoooooooogoooooooooooooooooogoooooooogoooooooogoooooooogoooooooLgooooooLog     ',
+  '      goooooooogoooooooogoooooooogooooLLoogoooooooogoooooooooooooooogoooooooogoooooooogoooooooogoooooooogoooooLoog      ',
+  '       gooooooogoooooooogoooooooogooooLLLogoooooooogoooooooooooooooogoooooooogoooooooogoooooooogoooooooogooooooog       ',
+  '        gooooooogoooooooogoooooooogoooLLoogoooooooogoooooooooooooooogoooooooogooooooogoooooooogoooooooogooooooog        ',
+  '         gooooooogoooooooogooooooogooooLLoogooooooogoooooooooooooooogooooooogoooooooogooooooogoooooooogooooooog         ',
+  '          gooooooogooooooogoooooooogooooooogooooooogoooooooggooooooogooooooogooooooogoooooooogooooooogooooooog          ',
+  '           oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo           ',
+  '            ogoooooogooooooogooooooogooooooogooooooogooooooggoooooogooooooogooooooogooooooogooooooogoooooogo            ',
+  '              goooooogooooooogooooooogoooooogooooooogoooooooooooooogooooooogoooooogooooooogooooooogoooooog              ',
+  '               ogoooooogoooooogoooooogoooooLogoooooogoooooooooooooogooLLLLLLLooLLLLLLLLLLLLLLLLLLoooooogo               ',
+  '                 goooooogoooooogoooooogooooLLgoooooogoooooLLLLLLLLLLLLLLLLLLoLLLLLLLLLLLLLLLLLLLLLLLoog                 ',
+  '                   goooooogoLLLLLLLLLLLLLLLLLLgoooooogooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLog                   ',
+  '                     goooooLLLLLLLLLLLLLLLLLooogooLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooog                     ',
+  '                       ogoooogLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogo                       ',
+  '                          oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo                          ',
 ];
-const EMBLEM_RANK = { ' ': 0, '-': 1, o: 2, g: 3, w: 4, L: 5 };
-const WALL_EMBLEM_PITCH = 3; // art px between the emblem's holes
-// Its holes: blocks for land and leaves, single pixels for the rings and meridians
-const EMBLEM_SHAPES = {
+const MAP_RANK = { ' ': 0, o: 1, g: 2, L: 3 };
+const WALL_MAP_PITCH = 4; // art px between the map's holes
+// Its holes: blocks for land, single pixels for the grid; the ocean stays solid metal
+const MAP_SHAPES = {
   L: [[true, true], [true, true]],
-  w: [[true, true], [true, true]],
   g: [[true]],
 };
-// Its ambient light at night: the land glows brightest
-const EMBLEM_GLOW = { L: 0.74, w: 0.7, g: 0.95 }; // single-pixel holes sit in shadow, so the rings start brighter
+// Its ambient light at night: the land glows, the grid only faintly
+const MAP_GLOW = { L: 0.62, g: 0.55 };
 // The cutouts, smallest to largest; bigger ones go where the density is higher
 const CUTOUTS = [
   [['X']],
@@ -425,7 +417,6 @@ function setup() {
   ]).then(() => {
     if (tinyWindow) return;
     buildHero();
-    buildWall(); // the name may have changed size, and the emblem sits beside it
     for (const game of games) game.build?.(); // the face game lays out around the tagline, which can move
   });
 }
@@ -568,7 +559,7 @@ function layout() {
   // Too small to lay anything out (a hidden or collapsed window): show only the
   // wall until it grows, rather than let the games measure a zero-sized page
   tinyWindow = windowWidth < 64 || windowHeight < 64;
-  if (!tinyWindow) buildHero(); // first: the wall's emblem sits beside the name
+  if (!tinyWindow) buildHero();
   buildWall();
   if (tinyWindow) return;
   for (const game of games) game.build?.();
@@ -816,7 +807,7 @@ function buildWall() {
       }
     }
   };
-  const emblem = emblemBox();
+  const map = mapBox();
 
   // The open wall: small symbols on the cell grid, bigger where the density is higher
   const cols = floor(artW / WALL_CELL);
@@ -827,7 +818,7 @@ function buildWall() {
     for (let cx = 0; cx < cols; cx++) {
       const px = ox + cx * WALL_CELL;
       const py = oy + cy * WALL_CELL;
-      if (emblemAt(emblem, px, py, 4) !== ' ') continue; // the emblem and the clear space around it
+      if (mapAt(map, px, py, 4) !== ' ') continue; // the map has its own holes
       const d = constrain((noise(cx * 0.09, cy * 0.09 + 50) - 0.28) * 1.6, 0, 0.75);
       if (d < 0.2) continue;
       const variants = CUTOUTS[d < 0.4 ? 0 : d < 0.58 ? 1 : 2];
@@ -837,15 +828,15 @@ function buildWall() {
     }
   }
 
-  // The emblem on its own finer grid, so the coasts and rings stay readable
-  if (emblem) {
-    const pitch = WALL_EMBLEM_PITCH;
-    for (let py = emblem.top; py < emblem.top + emblem.h; py += pitch) {
-      for (let px = emblem.left; px < emblem.left + emblem.w; px += pitch) {
-        const mark = emblemAt(emblem, px, py, pitch);
-        const shape = EMBLEM_SHAPES[mark];
+  // The map on its own finer grid, so the coasts stay readable
+  if (map) {
+    const pitch = WALL_MAP_PITCH;
+    for (let py = map.top; py < map.top + map.h; py += pitch) {
+      for (let px = map.left; px < map.left + map.w; px += pitch) {
+        const mark = mapAt(map, px, py, pitch);
+        const shape = MAP_SHAPES[mark];
         if (!shape) continue;
-        const ambient = wall.night ? EMBLEM_GLOW[mark] : 0.05;
+        const ambient = wall.night ? MAP_GLOW[mark] : 0.05;
         cut(shape, px, py, ambient);
       }
     }
@@ -865,33 +856,25 @@ function buildWall() {
   }
 }
 
-// Where the emblem sits, in art px: top right on wide screens (clear of the name
-// and the face game), low and centered on tall ones. null when there's no room.
-function emblemBox() {
-  const nh = WALL_EMBLEM.length;
-  const nw = WALL_EMBLEM[0].length;
-  if (artW < artH) {
-    // Tall screens: low and centered
-    const h = floor(min(artH * 0.5, artW * 0.96 * nh / nw));
-    const w = round(h * nw / nh);
-    if (h < 60) return null; // too small to read
-    return { left: round((artW - w) / 2), top: constrain(round(artH * 0.62 - h / 2), 0, artH - h), w, h };
-  }
-  // Wide screens: in the space right of the name (or the right half without one)
-  const from = heroRect.w ? ceil(heroRect.x + heroRect.w) + 10 : round(artW * 0.5);
-  const room = artW - 6 - from;
-  const w = floor(min(room, artH * 0.62 * nw / nh));
+// Where the map sits, in art px: as wide as the wall allows, centered (lower
+// on tall screens, where the face game fills the bottom). null when too small.
+function mapBox() {
+  const nh = WALL_MAP.length;
+  const nw = WALL_MAP[0].length;
+  const tall = artW < artH;
+  const w = floor(min(artW * 0.98, artH * 0.96 * nw / nh));
   const h = round(w * nh / nw);
-  if (h < 60) return null;
-  return { left: from + floor((room - w) / 2), top: constrain(round(artH * 0.36 - h / 2), 4, artH - h), w, h };
+  if (w < 120) return null; // too small to read
+  const top = constrain(round(artH * (tall ? 0.6 : 0.5) - h / 2), 0, artH - h);
+  return { left: round((artW - w) / 2), top, w, h };
 }
 
-// The strongest emblem mark in the patch of art px at (px, py), size x size:
-// L land, w olive branch, g ring or meridian, - clear, ' ' outside it
-function emblemAt(box, px, py, size) {
+// The strongest map mark in the patch of art px at (px, py), size x size:
+// L land, g grid, o ocean, ' ' outside the map
+function mapAt(box, px, py, size) {
   if (!box || px + size <= box.left || py + size <= box.top || px >= box.left + box.w || py >= box.top + box.h) return ' ';
-  const nh = WALL_EMBLEM.length;
-  const nw = WALL_EMBLEM[0].length;
+  const nh = WALL_MAP.length;
+  const nw = WALL_MAP[0].length;
   const sx0 = max(0, floor((px - box.left) * nw / box.w));
   const sy0 = max(0, floor((py - box.top) * nh / box.h));
   const sx1 = min(nw, max(sx0 + 1, ceil((px + size - box.left) * nw / box.w)));
@@ -899,8 +882,8 @@ function emblemAt(box, px, py, size) {
   let best = ' ';
   for (let sy = sy0; sy < sy1; sy++) {
     for (let sx = sx0; sx < sx1; sx++) {
-      const ch = WALL_EMBLEM[sy][sx];
-      if (EMBLEM_RANK[ch] > EMBLEM_RANK[best]) best = ch;
+      const ch = WALL_MAP[sy][sx];
+      if (MAP_RANK[ch] > MAP_RANK[best]) best = ch;
     }
   }
   return best;
