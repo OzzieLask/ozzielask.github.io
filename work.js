@@ -18,7 +18,7 @@
   const toggle = document.getElementById('work-more-toggle');
   more.append(...rest.map((project) => workCard(project, 'h4')));
   toggle.hidden = !rest.length;
-  const label = (open) => `${open ? 'Fewer' : 'More'} projects (${rest.length})`;
+  const label = (open) => `${open ? 'Hide' : 'Show'} them as cards`;
   toggle.querySelector('.label').textContent = label(false);
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';

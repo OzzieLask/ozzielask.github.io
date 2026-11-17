@@ -162,7 +162,7 @@ function buildFace() {
   let panelW, panelX, panelH;
   if (portrait) {
     // Phones: a big bust centered at the bottom, under a band for the scattered parts
-    const below = localRect('tagline');
+    const below = localRect('hero-actions');
     panelH = round(min(artH - (below.y + below.h) - 70, artW * 0.92 / aspect));
     panelW = round(panelH * aspect);
     panelX = round((artW - panelW) / 2);
@@ -369,10 +369,10 @@ function faceReleased() {
 function scatterParts() {
   if (!parts.length) return;
   const head = parts.map((p) => ({ x: p.targetX, y: p.targetY, w: p.w, h: p.h })).reduce(union);
-  const avoid = [grow(head, 3), heroRect, ...['tagline', 'face-ui'].map(localRect), domRect('nav')];
-  const below = localRect('tagline');
+  const avoid = [grow(head, 3), heroRect, ...['tagline', 'hero-actions', 'face-ui'].map(localRect), domRect('nav')];
+  const below = localRect('hero-actions');
   const zone = artW < artH
-    ? { x: 2, y: ceil(below.y + below.h + 4) } // phones: the full width under the tagline
+    ? { x: 2, y: ceil(below.y + below.h + 4) } // phones: the full width under the tagline and links
     : { x: floor(artW * 0.42), y: max(floor(artH * 0.4), ceil(heroRect.y + heroRect.h + 2)) };
   zone.w = artW - 2 - zone.x;
   zone.h = artH - 2 - zone.y;

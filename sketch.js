@@ -601,7 +601,10 @@ function buildHero() {
     }
   }
 
-  document.getElementById('tagline').style.top = `${(top + size + round(size * 0.4)) * pix}px`;
+  const tagline = document.getElementById('tagline');
+  tagline.style.top = `${(top + size + round(size * 0.4)) * pix}px`;
+  // The first links sit just under the tagline box
+  document.getElementById('hero-actions').style.top = `${tagline.offsetTop + tagline.offsetHeight + 14}px`;
 }
 
 function draw() {

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=50">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
@@ -25,15 +25,12 @@
     <!-- ===== HOME ===== face.js runs the face game here -->
     <section class="screen screen-full home" id="home">
       <h1 class="sr-only" id="name"></h1>
-      <!-- The headline under the big name (its words are TAGLINE in sketch.js), and the first links.
-           sketch.js places this block under the name; the face game keeps clear of it. -->
-      <div class="hero-copy" id="tagline">
-        <p class="tagline"><span id="tagline-text"></span><span class="caret"></span></p>
-        <p class="hero-sub">AET student @ <span class="ut">UT</span> Austin</p>
-        <div class="hero-actions">
-          <a class="btn btn-glisten" href="#work">See my work</a>
-          <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin">LinkedIn</a>
-        </div>
+      <!-- The tagline box under the big name (its first line is TAGLINE in sketch.js), with the
+           first links under it. sketch.js places both; the face game keeps clear of them. -->
+      <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span><span class="tagline-sub">AET student @ <span class="ut">UT</span> Austin</span></p>
+      <div class="hero-actions" id="hero-actions">
+        <a class="btn btn-glisten" href="#work">See my work</a>
+        <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin">LinkedIn</a>
       </div>
       <div class="face-ui" id="face-ui">
         <span class="hint" id="face-hint">drag the parts onto the face</span>
@@ -81,13 +78,14 @@
     <section class="screen work" id="work" aria-labelledby="work-title">
       <h2 class="section-title" id="work-title">Selected work</h2>
       <div class="work-featured" id="work-featured"></div>
-      <button class="btn more-toggle" id="work-more-toggle" type="button" aria-expanded="false" aria-controls="work-more"><span class="label">More projects</span></button>
-      <div class="work-more" id="work-more" hidden></div>
-      <!-- Explore more: the same other projects as a small honeycomb of pixel icons -->
+      <!-- Every other project, as a small honeycomb of pixel icons right under the cards -->
       <section class="explore" aria-labelledby="explore-title">
-        <h3 class="explore-title" id="explore-title">Explore more</h3>
+        <h3 class="explore-title" id="explore-title">More projects</h3>
         <div class="honeycomb" id="honeycomb"></div>
       </section>
+      <!-- The same projects as cards, for anyone who wants the pictures and blurbs -->
+      <button class="btn more-toggle" id="work-more-toggle" type="button" aria-expanded="false" aria-controls="work-more"><span class="label">Show them as cards</span></button>
+      <div class="work-more" id="work-more" hidden></div>
     </section>
 
     <!-- ===== CONTACT ===== letter.js runs the letter -->
@@ -134,11 +132,11 @@
     </section>
   </main>
 
-  <script src="projects.js?v=45"></script>
-  <script src="sketch.js?v=45"></script>
-  <script src="face.js?v=45"></script>
-  <script src="playground.js?v=45"></script>
-  <script src="work.js?v=45"></script>
-  <script src="letter.js?v=45"></script>
+  <script src="projects.js?v=47"></script>
+  <script src="sketch.js?v=47"></script>
+  <script src="face.js?v=47"></script>
+  <script src="playground.js?v=47"></script>
+  <script src="work.js?v=47"></script>
+  <script src="letter.js?v=47"></script>
 </body>
 </html>

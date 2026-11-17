@@ -104,33 +104,24 @@ nav {
   outline-offset: 6px;
 }
 
-.hero-copy {
+.hero-actions {
   position: absolute;
   z-index: 1;
   left: var(--margin);
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  max-width: min(calc(100vw - var(--margin) * 2), 760px);
-}
-.hero-sub {
-  margin: 0;
-  padding: 2px 10px 4px;
-  font-size: clamp(20px, 1.6vw, 24px);
-  color: var(--c5);
-  background: var(--c0);
-}
-.hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 4px;
 }
 .hero-actions .btn {
   display: inline-flex;
   align-items: center;
 }
 .tagline {
+  position: absolute;
+  z-index: 1;
+  left: var(--margin);
+  /* Kept narrow so the face game's parts have the right side to themselves */
+  max-width: calc(42vw - var(--margin) - 36px); /* its right edge stays left of the parts' 42% line */
   margin: 0;
   padding: 6px 12px 8px;
   font-size: clamp(20px, 1.8vw, 28px);
@@ -159,6 +150,12 @@ nav {
 .hint[hidden] { display: none; }
 .hint { max-width: 38ch; }
 .tagline::before { content: '> '; }
+.tagline-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8em;
+  color: var(--c5);
+}
 .caret {
   display: inline-block;
   width: 0.5em;
@@ -498,10 +495,10 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .section-title {
   justify-self: start;
   width: fit-content;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   padding: 4px 12px 6px;
   font-family: 'Silkscreen', monospace;
-  font-size: clamp(24px, 3vw, 40px);
+  font-size: clamp(22px, 2.4vw, 32px);
   font-weight: normal;
   color: var(--c5);
   background: var(--c0);
@@ -519,7 +516,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .more-toggle {
   display: block;
-  margin: 32px auto 0;
+  margin: 24px auto 0;
 }
 .more-toggle .label::after { content: ' +'; }
 .more-toggle[aria-expanded="true"] .label::after { content: ' -'; }
@@ -528,8 +525,12 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .explore {
   display: grid;
   justify-items: center;
-  margin-top: 48px;
+  margin-top: 28px;
 }
+.work-featured .card-image { aspect-ratio: 12 / 5; }
+.work-featured .card-body { padding: 12px 16px 14px; gap: 4px; }
+/* Compact, so the honeycomb under the cards shows on a laptop screen */
+.work-featured .card-text { font-size: 15px; }
 .explore-title {
   margin: 0 0 20px;
   padding: 2px 10px 4px;
@@ -587,6 +588,14 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .hex:focus-visible {
   outline: 3px dashed var(--c5);
   outline-offset: 2px;
+}
+
+/* Wide screens: one zigzag row of six */
+@media (min-width: 861px) {
+  .honeycomb { display: flex; gap: 0 6px; }
+  .honeycomb .hex:nth-child(even) { margin-top: 30px; }
+  .honeycomb .hex-art { width: 84px; }
+  .honeycomb .hex-name { max-width: 112px; font-size: 17px; }
 }
 
 /* A project card: a small window that is one big link */
@@ -839,6 +848,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 
   /* Two columns of cards on tablets */
   .work-featured, .work-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tagline { max-width: calc(100vw - var(--margin) * 2); }
 }
 @media (max-width: 480px) {
   /* Phones: a taller sheet to write on, and a toolbar that wraps into two tidy rows */
