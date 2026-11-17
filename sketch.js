@@ -174,15 +174,60 @@ for (let r = 0; r < PHOTO_LEVELS; r++) {
 const TITLE_FONT = 'Silkscreen';
 const BODY_FONT = 'VT323';
 
-const DOT_PUSH_RADIUS = 320; // screen px
-
-// The floating dots: 'metaballs' melt into each other as they pass,
-// 'spheres' are separate shaded balls
-const DOT_STYLE = 'metaballs';
-const META_THRESHOLD = 0.25; // field strength where a blob's surface sits
-// Each blob's field reaches this many times its visible radius, so a lone blob
-// still shows at its own size: (1 - d²/R²)² hits the threshold at d = r
-const META_REACH = 1 / Math.sqrt(1 - Math.sqrt(META_THRESHOLD));
+// The background: a perforated copper wall, after the one outside a UT Austin
+// engineering building. Tall panels, small symbols cut through them, and warm
+// light shining through the cutouts from behind.
+const WALL_PANEL = 150;        // screen px, roughly, per panel
+const WALL_CELL = 6;           // art px between cutout centers
+const WALL_GLOW_RADIUS = 250;  // screen px the cursor's light reaches
+const WALL_FLARE_MS = 700;     // how long a click's flare of light lasts
+const WALL_EDGE = 0.75;        // light left on a hole's shadowed top-left edge
+// Big pixel symbols hidden in the cutout density, one character per cell. They
+// show from a distance (and under the light) as patches of larger cutouts.
+const WALL_SYMBOLS = [
+  { at: [0.8, 0.2], rows: [
+    '....X....',
+    '....X....',
+    '...XXX...',
+    'XXXXXXXXX',
+    '.XXXXXXX.',
+    '..XXXXX..',
+    '..XX.XX..',
+    '.XX...XX.',
+    '.X.....X.',
+  ] },
+  { at: [0.12, 0.74], rows: [
+    '.XX...XX.',
+    'XXXX.XXXX',
+    'XXXXXXXXX',
+    'XXXXXXXXX',
+    '.XXXXXXX.',
+    '..XXXXX..',
+    '...XXX...',
+    '....X....',
+  ] },
+  { at: [0.34, 0.9], rows: [
+    '.XXX........',
+    'XX.XXXXXXXXX',
+    'X...X....X.X',
+    'XX.XX....X.X',
+    '.XXX........',
+  ] },
+];
+// The cutouts, smallest to largest; bigger ones go where the density is higher
+const CUTOUTS = [
+  [['X']],
+  [['.X.', 'XXX', '.X.']],
+  [
+    ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX', '.XXX.'],
+    ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
+  ],
+  [
+    ['X.X.X', '.XXX.', 'XXXXX', '.XXX.', 'X.X.X'],
+    ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'],
+    ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX', '.XXX.'],
+  ],
+].map((sizes) => sizes.map((rows) => rows.map((row) => [...row].map((ch) => ch === 'X'))));
 const SPRITE_SIZE = 36;      // art px the photos are dithered and drawn at
 const CURSOR_SCALE = 2;      // screen px per cursor pixel
 
@@ -190,17 +235,6 @@ const CURSOR_SCALE = 2;      // screen px per cursor pixel
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const HALFTONE = [12, 5, 6, 13, 4, 0, 1, 7, 11, 3, 2, 8, 15, 10, 9, 14].map((v) => (v + 0.5) / 16);
 
-// One key light from the top left, fixed in the world
-const LIGHT = normalize3(-0.55, -0.65, 0.52);
-const GLINT = normalize3(LIGHT[0], LIGHT[1], LIGHT[2] + 1);
-
-// Hollow bubble outlines by radius
-const RINGS = {
-  1: [[1, 0], [-1, 0], [0, 1], [0, -1]],
-  2: [[2, 0], [2, 1], [1, 2], [0, 2], [-1, 2], [-2, 1], [-2, 0], [-2, -1], [-1, -2], [0, -2], [1, -2], [2, -1]],
-};
-
-// Old-computer cursors, drawn left-handed: X = darkest, o = lightest, space = transparent
 const ARROW = [
   '           X',
   '          XX',
@@ -266,7 +300,6 @@ let pix;            // screen px per art px
 let artW, artH;
 let margin;
 let buf;            // one palette index per art px
-let field;          // metaball field strength per art px
 let frameImage, frame32, palette32;
 let heroInk = [];   // art px indices of the name's letters
 let heroHalo = [];  // hard drop shadow under the letters
@@ -307,8 +340,6 @@ function sectionTop(id) {
   return el ? el.getBoundingClientRect().top / pix : 0;
 }
 let pointer = null; // mouse position in art px, null when outside the window
-let dots = [];
-let bubbles = [];
 let mesImages = [];
 let sprites = [];
 let imageFireworks = [];
@@ -341,12 +372,14 @@ function setup() {
     document.fonts.load(`16px ${TITLE_FONT}`),
     document.fonts.load(`16px ${BODY_FONT}`),
   ]).then(() => {
+    if (tinyWindow) return;
     buildHero();
     for (const game of games) game.build?.(); // the face game lays out around the tagline, which can move
   });
 }
 
 function buildPage() {
+  buildWallSwitch();
   const onePage = PAGE === 'home';
   const handle = document.getElementById('handle');
   handle.textContent = HANDLE;
@@ -462,14 +495,15 @@ function cursorCss(rows, hotX, hotY) {
 // Size everything off the art pixel, so all positions land on the pixel grid
 function layout() {
   pix = constrain(round(min(windowWidth, windowHeight) / 260), 2, 4);
-  artW = ceil(windowWidth / pix);
-  artH = ceil(windowHeight / pix);
+  // A hidden or collapsed window can report 0; keep at least one art pixel so
+  // nothing below has to divide by or allocate zero
+  artW = max(1, ceil(windowWidth / pix));
+  artH = max(1, ceil(windowHeight / pix));
   resizeCanvas(artW, artH);
   cnv.elt.style.width = `${artW * pix}px`;
   cnv.elt.style.height = `${artH * pix}px`;
 
   buf = new Uint8Array(artW * artH);
-  field = new Float32Array(artW * artH);
   frameImage = drawingContext.createImageData(artW, artH);
   frame32 = new Uint32Array(frameImage.data.buffer);
   palette32 = [...PALETTE, ...PHOTO_PALETTE].map(toPixel);
@@ -479,8 +513,12 @@ function layout() {
   document.documentElement.style.setProperty('--px', `${pix}px`);
   document.documentElement.style.setProperty('--screen-h', `${windowHeight}px`);
 
+  buildWall();
+  // Too small to lay anything out (a hidden or collapsed window): show only the
+  // wall until it grows, rather than let the games measure a zero-sized page
+  tinyWindow = windowWidth < 64 || windowHeight < 64;
+  if (tinyWindow) return;
   buildHero();
-  createDots();
   for (const game of games) game.build?.();
 }
 
@@ -524,16 +562,11 @@ function buildHero() {
 }
 
 function draw() {
-  buf.fill(BACKGROUND);
-  updateDots();
-  if (DOT_STYLE === 'metaballs') {
-    drawMetaballs();
-  } else {
-    drawShadows();
-    drawDots();
+  drawWall();
+  if (tinyWindow) {
+    blit();
+    return;
   }
-  if (frameCount % 8 === 0) addBubble();
-  updateBubbles();
   canvasCursor = '';
   for (const game of visibleGames()) game.draw?.();
   if (document.body.style.cursor !== canvasCursor) document.body.style.cursor = canvasCursor;
@@ -543,7 +576,9 @@ function draw() {
 }
 
 // Input goes through pointer events, so mouse, touch and pen all work the same way
+let tinyWindow = false; // see layout()
 let pressing = false; // a press that started on the canvas or a game area
+let pointerType = 'mouse';
 
 function setupPointer() {
   addEventListener('pointermove', onPointerMove);
@@ -562,8 +597,9 @@ function setupPointer() {
 }
 
 function onPointerMove(event) {
+  if (!pix) return;
   pointer = { x: event.clientX / pix, y: event.clientY / pix };
-  addBubble();
+  pointerType = event.pointerType;
   if (pressing) pressedGame?.dragged?.(pointer.x, pointer.y);
 }
 
@@ -584,19 +620,9 @@ function onPointerDown(event) {
   }
   launchImageFirework(x, y);
   jitter = 8;
-
-  for (const dot of dots) {
-    const distanceX = (dot.x - x) * pix;
-    const distanceY = (dot.y - y) * pix;
-    const distance = sqrt(distanceX * distanceX + distanceY * distanceY);
-    if (distance >= DOT_PUSH_RADIUS) continue;
-
-    const strength = (1 - distance / DOT_PUSH_RADIUS) * 1.8 / pix;
-    const directionX = distance === 0 ? 1 : distanceX / distance;
-    const directionY = distance === 0 ? 0 : distanceY / distance;
-    dot.pushX += directionX * strength;
-    dot.pushY += directionY * strength;
-  }
+  // The light behind the wall flares where you clicked, and a tap pulls the glow there
+  wall.flares.push({ x, y, since: millis() });
+  if (event.pointerType !== 'mouse') wall.tap = { x, y, since: millis() };
 }
 
 function onPointerUp(event) {
@@ -620,200 +646,263 @@ function blit() {
   if (jitter > 0) jitter--;
 }
 
-// Calls fn for every art pixel inside a disc, with its normalized offset
-function forDisc(cx, cy, r, fn) {
-  const y0 = max(0, floor(cy - r));
-  const y1 = min(artH - 1, ceil(cy + r));
-  const x0 = max(0, floor(cx - r));
-  const x1 = min(artW - 1, ceil(cx + r));
-  for (let y = y0; y <= y1; y++) {
-    const dy = (y + 0.5 - cy) / r;
-    for (let x = x0; x <= x1; x++) {
-      const dx = (x + 0.5 - cx) / r;
-      const d2 = dx * dx + dy * dy;
-      if (d2 <= 1) fn(x, y, d2, dx, dy);
-    }
-  }
-}
 
-function createDots() {
-  dots = [];
-  const dotCount = max(6, floor(windowWidth * windowHeight / 110000));
-  for (let i = 0; i < dotCount; i++) {
-    dots.push({
-      x: random(artW),
-      y: random(artH),
-      r: random(45, 110) / pix,
-      driftX: random(-0.18, 0.18) / pix,
-      driftY: random(-0.12, 0.12) / pix,
-      pushX: 0,
-      pushY: 0,
-    });
-  }
-}
 
-function updateDots() {
-  for (const dot of dots) {
-    dot.x += dot.driftX + dot.pushX;
-    dot.y += dot.driftY + dot.pushY;
-    dot.pushX *= 0.97;
-    dot.pushY *= 0.97;
-    const pad = dot.r * 2;
-    if (dot.x < -pad) dot.x = artW + pad;
-    if (dot.x > artW + pad) dot.x = -pad;
-    if (dot.y < -pad) dot.y = artH + pad;
-    if (dot.y > artH + pad) dot.y = -pad;
-  }
-}
 
-// Halftone shadows, offset down and right, away from the light
-function drawShadows() {
-  for (const dot of dots) {
-    const cx = round(dot.x + dot.r * 0.3);
-    const cy = round(dot.y + dot.r * 0.4);
-    forDisc(cx, cy, dot.r, (x, y, d2) => {
-      if (HALFTONE[(y & 3) * 4 + (x & 3)] < 0.6 * (1 - d2)) buf[y * artW + x] = DOT;
-    });
-  }
-}
 
 // Picks a palette index for a continuous shade, dithered between the two nearest
 function dither(shade, x, y) {
   return constrain(floor(shade + BAYER[(y & 3) * 4 + (x & 3)]), 0, LIGHTEST);
 }
 
-// Each dot is a real sphere shaded per pixel, darker than the background
-function drawDots() {
-  for (const dot of dots) {
-    const r = dot.r;
-    const outline = (1 - 1.5 / r) ** 2;
-    forDisc(round(dot.x), round(dot.y), r, (x, y, d2, dx, dy) => {
-      let tone = DARKEST;
-      if (d2 <= outline) {
-        const dz = sqrt(1 - d2);
-        if (dx * GLINT[0] + dy * GLINT[1] + dz * GLINT[2] > 0.98) {
-          tone = LIGHTEST - 1;
-        } else {
-          let shade = 0.4 + 2.2 * max(0, dx * LIGHT[0] + dy * LIGHT[1] + dz * LIGHT[2]);
-          // Faint rim light on the lower right, bounced off the background
-          if (d2 > 0.7 && dx * 0.6 + dy * 0.8 > 0.55) shade += 0.8;
-          tone = dither(shade, x, y);
-        }
-      }
-      buf[y * artW + x] = tone;
-    });
-  }
+
+
+
+
+
+// ---------- The copper wall ----------
+//
+// Everything that doesn't move (the metal, the seams, and each cutout lit by the
+// ambient glow alone) is drawn once into wall.base on resize. Each frame copies
+// that in, then relights only the cutouts near the cursor's light.
+
+const wall = {
+  night: true,   // night: the whole wall glows; day: only near the cursor
+  base: null,    // palette index per art px, ambient light only
+  cut: null,     // per art px: 0 metal, 1 cutout, 2 cutout edge in the metal's shadow
+  ambient: null, // per art px: light behind that cutout before the cursor, 0 to 1
+  glow: null,    // where the cursor's light is, eased toward its target
+  flares: [],    // clicks: { x, y, since }
+  tap: null,     // last touch: { x, y, since }
+};
+
+// Web-safe color index from red, green, blue levels 0 to 5
+const wallInk = ([r, g, b]) => PHOTO_BASE + (r * PHOTO_LEVELS + g) * PHOTO_LEVELS + b;
+// Matte copper, dithered from the site's own browns up into rust and copper
+const WALL_METAL = [DOT, BACKGROUND, wallInk([2, 1, 0]), wallInk([3, 2, 1])];
+// Light through a cutout, from unlit (darker than the metal) to white-hot amber
+const WALL_LIGHT = [DARKEST, wallInk([1, 0, 0]), wallInk([3, 1, 0]), wallInk([4, 2, 0]),
+  wallInk([5, 3, 0]), wallInk([5, 4, 1]), wallInk([5, 5, 3])];
+
+ICONS.sun = [
+  '.....X.....',
+  '.X...X...X.',
+  '..X.....X..',
+  '....XXX....',
+  '...XXXXX...',
+  'XX.XXXXX.XX',
+  '...XXXXX...',
+  '....XXX....',
+  '..X.....X..',
+  '.X...X...X.',
+  '.....X.....',
+];
+ICONS.moon = [
+  '...XXXX....',
+  '..XXX......',
+  '.XXX.......',
+  'XXX........',
+  'XXX........',
+  'XXX........',
+  'XXX........',
+  'XXXX.......',
+  '.XXXX....X.',
+  '..XXXXXXXX.',
+  '...XXXXXX..',
+];
+
+// A value from 0 to 1 dithered across a ramp of palette indices
+function rampIndex(ramp, v, x, y) {
+  const t = v * (ramp.length - 1) + BAYER[(y & 3) * 4 + (x & 3)];
+  return ramp[t < 0 ? 0 : t >= ramp.length ? ramp.length - 1 : floor(t)];
 }
 
-// Metaballs: every dot adds a smooth bump to one shared field, and the blobs are
-// wherever the field is strong enough. Near each other the bumps add up, so the
-// blobs reach out, bridge and merge. Shading treats the field as a height map,
-// lit from the same top-left light as the spheres.
-function drawMetaballs() {
-  field.fill(0);
-  let radiusSum = 0;
-  for (const dot of dots) {
-    addBlob(dot.x, dot.y, dot.r);
-    radiusSum += dot.r;
-  }
-  const r0 = radiusSum / dots.length; // typical radius, scales the slopes
-  const shadowX = round(r0 * 0.3);
-  const shadowY = round(r0 * 0.4);
-  const T = META_THRESHOLD;
-  const height = (i) => sqrt(max(0, (field[i] - T) / (1 - T)));
+function buildWall() {
+  const n = artW * artH;
+  wall.base = new Uint8Array(n);
+  wall.cut = new Uint8Array(n);
+  wall.ambient = new Float32Array(n);
+  noiseSeed(7);
 
+  // Tall panels with a dark seam and a bright bevel, and one horizontal seam
+  const panels = max(1, round(artW * pix / WALL_PANEL));
+  const panelW = artW / panels;
+  const seamX = new Uint8Array(artW); // 1 on a seam, 2 on the bevel beside it
+  for (let k = 1; k < panels; k++) {
+    const x = round(k * panelW);
+    seamX[x] = 1;
+    if (x + 1 < artW) seamX[x + 1] = 2;
+  }
+  const seamY = round(artH * 0.58);
+  const metalLevel = wall.night ? 0.22 : 0.5;
   for (let y = 0; y < artH; y++) {
     for (let x = 0; x < artW; x++) {
       const i = y * artW + x;
-      const f = field[i];
+      if (seamX[x] === 1 || y === seamY) {
+        wall.base[i] = DARKEST;
+      } else if (seamX[x] === 2 || y === seamY + 1) {
+        wall.base[i] = WALL_METAL[wall.night ? 2 : 3];
+      } else {
+        // Each panel weathered a little differently, with faint vertical streaks
+        const panel = floor(x / panelW);
+        const tone = (noise(panel * 3.7, 9) - 0.5) * 0.18 + (noise(x * 0.05, y * 0.006) - 0.5) * 0.22;
+        wall.base[i] = rampIndex(WALL_METAL, metalLevel + tone, x, y);
+      }
+    }
+  }
 
-      if (f < T) {
-        // Halftone shadow: the same blobs, offset down and right
-        const sx = x - shadowX;
-        const sy = y - shadowY;
-        if (sx < 0 || sy < 0 || sx >= artW || sy >= artH) continue;
-        const shade = field[sy * artW + sx];
-        if (shade > T * 0.4 && HALFTONE[(y & 3) * 4 + (x & 3)] < min(0.6, (shade - T * 0.4) * 1.5)) {
-          buf[i] = DOT;
+  // The big hidden symbols, as a mask over the cutout grid: 1 inside, -1 just around
+  const cols = floor(artW / WALL_CELL);
+  const rows = floor(artH / WALL_CELL);
+  const ox = floor((artW - cols * WALL_CELL) / 2 + WALL_CELL / 2);
+  const oy = floor((artH - rows * WALL_CELL) / 2 + WALL_CELL / 2);
+  const mask = new Int8Array(cols * rows);
+  for (const { at, rows: art } of WALL_SYMBOLS) {
+    const w = art[0].length;
+    const h = art.length;
+    if (w + 2 > cols || h + 2 > rows) continue;
+    const sx = constrain(round(at[0] * cols - w / 2), 0, cols - w);
+    const sy = constrain(round(at[1] * rows - h / 2), 0, rows - h);
+    for (let y = -2; y <= h + 1; y++) {
+      for (let x = -2; x <= w + 1; x++) {
+        const cx = sx + x;
+        const cy = sy + y;
+        if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
+        const k = cy * cols + cx;
+        if (art[y]?.[x] === 'X') mask[k] = 1;
+        else if (!mask[k]) mask[k] = -1;
+      }
+    }
+  }
+
+  // Cut the symbols: denser places get bigger cutouts
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      let d = constrain((noise(cx * 0.09, cy * 0.09 + 50) - 0.28) * 1.6, 0, 0.75);
+      const m = mask[cy * cols + cx];
+      if (m === 1) d = 0.95;
+      else if (m === -1) d = min(d, 0.12);
+      if (d < 0.2) continue;
+      const level = d < 0.4 ? 0 : d < 0.58 ? 1 : d < 0.8 ? 2 : 3;
+      const variants = CUTOUTS[level];
+      const pick = variants[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % variants.length];
+      const size = pick.length;
+      const left = ox + cx * WALL_CELL - floor(size / 2);
+      const top = oy + cy * WALL_CELL - floor(size / 2);
+      if (left < 1 || top < 1 || left + size >= artW - 1 || top + size >= artH - 1) continue;
+      // How strongly the ambient light shines behind this cell
+      const ambient = wall.night ? 0.4 + 0.34 * noise(cx * 0.06 + 100, cy * 0.06) : 0.05;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          // The seams stay solid metal; a cutout that meets one is clipped by it
+          if (!pick[y][x] || seamX[left + x] || abs(top + y - seamY) <= 1) continue;
+          const i = (top + y) * artW + left + x;
+          wall.cut[i] = 1;
+          wall.ambient[i] = ambient;
         }
-        continue;
       }
-
-      // Dark outline wherever a neighbour is outside the blob
-      if (x === 0 || y === 0 || x === artW - 1 || y === artH - 1
-        || field[i - 1] < T || field[i + 1] < T || field[i - artW] < T || field[i + artW] < T) {
-        buf[i] = DARKEST;
-        continue;
-      }
-
-      // Normal from the slope of the height map
-      const nx = -(height(i + 1) - height(i - 1)) / 2 * r0;
-      const ny = -(height(i + artW) - height(i - artW)) / 2 * r0;
-      const length = Math.hypot(nx, ny, 1);
-      const dx = nx / length;
-      const dy = ny / length;
-      const dz = 1 / length;
-      if (dx * GLINT[0] + dy * GLINT[1] + dz * GLINT[2] > 0.98) {
-        buf[i] = LIGHTEST - 1;
-        continue;
-      }
-      let shade = 0.4 + 2.2 * max(0, dx * LIGHT[0] + dy * LIGHT[1] + dz * LIGHT[2]);
-      // Faint rim light where the surface turns away on the lower right
-      if (dz < 0.55 && dx * 0.6 + dy * 0.8 > 0.55) shade += 0.8;
-      buf[i] = dither(shade, x, y);
     }
+  }
+
+  // The metal has thickness: the top and left inner edges of each hole sit in shadow
+  for (let i = artW; i < n; i++) {
+    if (wall.cut[i] && (!wall.cut[i - artW] || !wall.cut[i - 1])) wall.cut[i] = 2;
+  }
+  for (let i = 0; i < n; i++) {
+    if (!wall.cut[i]) continue;
+    const x = i % artW;
+    const y = floor(i / artW);
+    // With reduced motion there's no moving light, so the wall stays softly lit
+    const v = reducedMotion && !wall.night ? 0.2 : wall.ambient[i];
+    wall.base[i] = rampIndex(WALL_LIGHT, v * (wall.cut[i] === 2 ? WALL_EDGE : 1), x, y);
   }
 }
 
-// One dot's bump: (1 - d²/R²)², smooth and zero past its reach R
-function addBlob(cx, cy, r) {
-  const reach = r * META_REACH;
-  const y0 = max(0, floor(cy - reach));
-  const y1 = min(artH - 1, ceil(cy + reach));
-  const x0 = max(0, floor(cx - reach));
-  const x1 = min(artW - 1, ceil(cx + reach));
-  const inv = 1 / (reach * reach);
+function drawWall() {
+  buf.set(wall.base);
+  if (reducedMotion) return;
+  const now = millis();
+
+  // The light follows the mouse; on touch it drifts, and jumps to a tap for a while
+  let target;
+  if (pointer && pointerType === 'mouse') {
+    target = pointer;
+  } else if (wall.tap && now - wall.tap.since < 2500) {
+    target = wall.tap;
+  } else {
+    const t = now * 0.001;
+    target = { x: artW * (0.5 + 0.34 * sin(t * 0.13)), y: artH * (0.5 + 0.3 * sin(t * 0.21 + 1)) };
+  }
+  if (!wall.glow) wall.glow = { x: target.x, y: target.y };
+  wall.glow.x += (target.x - wall.glow.x) * 0.14;
+  wall.glow.y += (target.y - wall.glow.y) * 0.14;
+
+  const sources = [{ x: wall.glow.x, y: wall.glow.y, r: WALL_GLOW_RADIUS / pix, power: wall.night ? 0.5 : 0.8 }];
+  wall.flares = wall.flares.filter((f) => now - f.since < WALL_FLARE_MS);
+  for (const f of wall.flares) {
+    const age = (now - f.since) / WALL_FLARE_MS;
+    sources.push({ x: f.x, y: f.y, r: (60 + 260 * age) / pix, power: 0.7 * (1 - age) });
+  }
+
+  // Relight only the cutouts inside the lights' reach
+  let x0 = artW;
+  let y0 = artH;
+  let x1 = 0;
+  let y1 = 0;
+  for (const s of sources) {
+    x0 = min(x0, floor(s.x - s.r));
+    y0 = min(y0, floor(s.y - s.r));
+    x1 = max(x1, ceil(s.x + s.r));
+    y1 = max(y1, ceil(s.y + s.r));
+  }
+  x0 = max(0, x0);
+  y0 = max(0, y0);
+  x1 = min(artW - 1, x1);
+  y1 = min(artH - 1, y1);
   for (let y = y0; y <= y1; y++) {
-    const dy = y + 0.5 - cy;
     for (let x = x0; x <= x1; x++) {
-      const dx = x + 0.5 - cx;
-      const d2 = (dx * dx + dy * dy) * inv;
-      if (d2 < 1) field[y * artW + x] += (1 - d2) * (1 - d2);
-    }
-  }
-}
-
-function addBubble() {
-  if (!pointer) return;
-  bubbles.push({
-    x: pointer.x + random(-1, 1),
-    y: pointer.y + random(-1, 1),
-    r: random() < 0.7 ? 1 : 2,
-    drift: random(-0.1, 0.1),
-    rise: random(0.15, 0.4),
-    life: 50,
-  });
-}
-
-// Bubbles are dark on the background and light over dark dots
-function updateBubbles() {
-  for (const bubble of bubbles) {
-    bubble.x += bubble.drift;
-    bubble.y -= bubble.rise;
-    bubble.life -= 1;
-    const fade = bubble.life / 50;
-    const bx = round(bubble.x);
-    const by = round(bubble.y);
-    for (const [ox, oy] of RINGS[bubble.r]) {
-      const x = bx + ox;
-      const y = by + oy;
-      if (x < 0 || x >= artW || y < 0 || y >= artH) continue;
-      if (BAYER[(y & 3) * 4 + (x & 3)] > fade) continue;
       const i = y * artW + x;
-      buf[i] = buf[i] >= BACKGROUND ? DOT : BACKGROUND + 1;
+      const cut = wall.cut[i];
+      if (!cut) continue;
+      let v = wall.ambient[i];
+      for (const s of sources) {
+        const dx = (x + 0.5 - s.x) / s.r;
+        const dy = (y + 0.5 - s.y) / s.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 1) v += s.power * (1 - d2) * (1 - d2);
+      }
+      buf[i] = rampIndex(WALL_LIGHT, cut === 2 ? v * WALL_EDGE : v, x, y);
     }
   }
-  bubbles = bubbles.filter((bubble) => bubble.life > 0);
+}
+
+// The small sun/moon switch beside OZ: night lights up the whole wall
+function buildWallSwitch() {
+  try {
+    wall.night = localStorage.getItem('oz-wall') !== 'day';
+  } catch {
+    // Storage blocked: stay with night
+  }
+  const button = document.createElement('button');
+  button.className = 'btn btn-icon wall-switch';
+  button.type = 'button';
+  const sync = () => {
+    setIcon(button, wall.night ? 'moon' : 'sun', wall.night ? 'Night: the wall is lit. Switch to day' : 'Day: switch to night');
+    button.setAttribute('aria-pressed', String(wall.night));
+  };
+  button.addEventListener('click', () => {
+    wall.night = !wall.night;
+    try {
+      localStorage.setItem('oz-wall', wall.night ? 'night' : 'day');
+    } catch {
+      // Storage blocked: the choice lasts until the page closes
+    }
+    if (buf) buildWall();
+    sync();
+  });
+  sync();
+  // In the header, beside the OZ button
+  document.getElementById('handle').after(button);
 }
 
 function drawHero() {
@@ -992,6 +1081,7 @@ function normalize3(x, y, z) {
 
 let lastSize = { w: 0, h: 0 };
 function windowResized() {
+  if (!cnv) return; // p5 can call this before setup() has made the canvas
   // Phone address bars grow and shrink while scrolling; only re-layout for a real change
   if (windowWidth === lastSize.w && Math.abs(windowHeight - lastSize.h) < 120) return;
   lastSize = { w: windowWidth, h: windowHeight };

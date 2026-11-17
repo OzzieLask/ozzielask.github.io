@@ -237,6 +237,12 @@ function sizeBooth() {
   const fine = max(1, floor(pix / 2));
   const w = floor(r.width / fine);
   const h = floor(r.height / fine);
+  // Hidden or collapsed: draw nothing rather than make a zero-sized image
+  if (!w || !h) {
+    booth.w = 0;
+    booth.h = 0;
+    return;
+  }
   if (w === booth.w && h === booth.h && fine === booth.fine) return;
   Object.assign(booth, { w, h, fine, s: max(1, round(pix / fine)), baseKey: null });
   booth.canvas.width = w;

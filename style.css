@@ -676,8 +676,11 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .reply-email { flex: 1; width: auto; }
   .bio-title { font-size: 24px; }
   .window-body { padding: 16px; }
-  nav { gap: 10px; }
-  .btn, .handle { font-size: 20px; padding: 2px 8px 4px; }
+  /* The header fits one row: OZ, the wall switch, and all three nav buttons */
+  .bar { gap: 8px; }
+  nav { gap: 6px; }
+  .btn, .handle { font-size: 20px; padding: 2px 6px 4px; }
+  .bar .wall-switch { padding: 2px 4px; }
   .tagline { font-size: 18px; }
   .scroll-hint { left: 12px; } /* clear of the face game's buttons */
 }
@@ -692,3 +695,6 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
   .btn { transition: none; }
 }
+
+/* The copper wall's day/night switch, beside OZ in the header */
+.bar .wall-switch { margin-right: auto; }
