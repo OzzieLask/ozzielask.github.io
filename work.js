@@ -10,6 +10,10 @@
 
   document.getElementById('work-featured').append(...featured.map((project) => workCard(project, 'h3')));
 
+  // Explore more: the same projects as a small honeycomb of their pixel icons
+  document.getElementById('honeycomb').append(...rest.map(honeycombCell));
+  document.querySelector('.explore').hidden = !rest.length;
+
   const more = document.getElementById('work-more');
   const toggle = document.getElementById('work-more-toggle');
   more.append(...rest.map((project) => workCard(project, 'h4')));
@@ -24,6 +28,28 @@
     if (open) more.querySelector('a')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 })();
+
+// One honeycomb cell: the project's pixel-art icon in a hexagon, its full name under it
+function honeycombCell(project) {
+  const cell = document.createElement('a');
+  cell.className = 'hex';
+  cell.href = projectHref(project);
+  cell.dataset.noFx = '';
+  const art = document.createElement('span');
+  art.className = 'hex-art';
+  if (project.image) {
+    const img = document.createElement('img');
+    img.src = project.image;
+    img.alt = ''; // the name below says what it is
+    img.loading = 'lazy';
+    art.append(img);
+  }
+  const name = document.createElement('span');
+  name.className = 'hex-name';
+  name.textContent = project.title;
+  cell.append(art, name);
+  return cell;
+}
 
 // One project as a small OS window that links to its page: title bar, screenshot,
 // title, year and tags, and its one- or two-sentence blurb

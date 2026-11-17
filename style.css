@@ -524,6 +524,71 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .more-toggle .label::after { content: ' +'; }
 .more-toggle[aria-expanded="true"] .label::after { content: ' -'; }
 
+/* Explore more: a small honeycomb, two offset rows of three hexagons */
+.explore {
+  display: grid;
+  justify-items: center;
+  margin-top: 48px;
+}
+.explore-title {
+  margin: 0 0 20px;
+  padding: 2px 10px 4px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 18px;
+  font-weight: normal;
+  color: var(--c5);
+  background: var(--c0);
+}
+.honeycomb {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 66px));
+  gap: 6px 4px;
+}
+/* Three cells to a row, each two columns wide; every other row shifts half a cell */
+.hex { grid-column: span 2; }
+.hex:nth-child(6n + 4) { grid-column: 2 / span 2; }
+.hex {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 4px;
+  color: var(--c5);
+  text-decoration: none;
+  transition: transform 0.12s steps(2);
+}
+.hex-art {
+  display: block;
+  width: 112px;
+  aspect-ratio: 1 / 1.1547; /* a pointy-top hexagon */
+  background: var(--c0);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.hex-art img {
+  display: block;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  margin: 4px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.hex-name {
+  max-width: 132px;
+  padding: 0 6px 2px;
+  font-size: 18px;
+  line-height: 1.1;
+  text-align: center;
+  background: var(--c0);
+}
+.hex:hover,
+.hex:focus-visible { transform: translateY(-6px); }
+.hex:hover .hex-art,
+.hex:focus-visible .hex-art { background: var(--c5); }
+.hex:focus-visible {
+  outline: 3px dashed var(--c5);
+  outline-offset: 2px;
+}
+
 /* A project card: a small window that is one big link */
 .card {
   display: flex;
@@ -699,13 +764,16 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .tagline { font-size: 18px; }
   .scroll-hint { left: 12px; } /* clear of the face game's buttons */
   .work-featured, .work-more { grid-template-columns: 1fr; gap: 24px; }
+  .honeycomb { grid-template-columns: repeat(7, minmax(0, 46px)); }
+  .hex-art { width: 84px; }
+  .hex-name { max-width: 100px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-page="home"] { scroll-behavior: auto; }
   .scroll-hint { animation: none; }
   .caret { animation: none; }
   #ink-dip.is-low { animation: none; }
-  .card { transition: none; }
+  .card, .hex { transition: none; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
   .btn-glisten { animation: none; background: #BF5700; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
