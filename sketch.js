@@ -182,38 +182,89 @@ const WALL_CELL = 6;           // art px between cutout centers
 const WALL_GLOW_RADIUS = 250;  // screen px the cursor's light reaches
 const WALL_FLARE_MS = 700;     // how long a click's flare of light lasts
 const WALL_EDGE = 0.75;        // light left on a hole's shadowed top-left edge
-// Big pixel symbols hidden in the cutout density, one character per cell. They
-// show from a distance (and under the light) as patches of larger cutouts.
-const WALL_SYMBOLS = [
-  { at: [0.8, 0.2], rows: [
-    '....X....',
-    '....X....',
-    '...XXX...',
-    'XXXXXXXXX',
-    '.XXXXXXX.',
-    '..XXXXX..',
-    '..XX.XX..',
-    '.XX...XX.',
-    '.X.....X.',
-  ] },
-  { at: [0.12, 0.74], rows: [
-    '.XX...XX.',
-    'XXXX.XXXX',
-    'XXXXXXXXX',
-    'XXXXXXXXX',
-    '.XXXXXXX.',
-    '..XXXXX..',
-    '...XXX...',
-    '....X....',
-  ] },
-  { at: [0.34, 0.9], rows: [
-    '.XXX........',
-    'XX.XXXXXXXXX',
-    'X...X....X.X',
-    'XX.XX....X.X',
-    '.XXX........',
-  ] },
+// A world map after the UN emblem, hidden in the cutouts: North Pole in the
+// middle, out to 60°S, with latitude rings, meridians and olive branches.
+// One character per cell: L land, g ring or meridian, w olive branch,
+// o ocean, - kept clear around it. Baked from Natural Earth (public domain).
+// It sits right of center on wide screens, low and centered on tall ones.
+const WALL_EMBLEM = [
+  '               -------------------ggggggggggg-------------------               ',
+  '             -----------------gggggoooogooooggggg-----------------             ',
+  '            ---------------ggggoooooooogoooooooogggg---------------            ',
+  '           --------------gggooooooooooogooooLooooooggg--------------           ',
+  '          -------w------ggooooooooooooogoLLLLoooooooogg------w-------          ',
+  '          ------w-----ggooooooooooooooogooooooooooooooogg-----w------          ',
+  '         --w---w-----ggoooooooooooogggggggggoooooooooooogg-----w------         ',
+  '        -www--w----ggooooooooooggggoooogooooggggoooooooooogg----w--ww--        ',
+  '       -wwww-w----ggoooooooooggoooooooogooooooooggooLoLoooogg----w-wwww-       ',
+  '       -www-ww---ggooooooooggoooooooooogLoooooooooLLLLLooooogg---ww-www-       ',
+  '      --ww--w---ggogoooooggoooooooooooogooooooooooLLLLLLooogogg---w-www--      ',
+  '     ---w--w----gooogoooggooooooooooooogoooooooooooLLLLLoogooog----w--w---     ',
+  '     -----ww---gooooogogooooooooooogggggggggoooooooLLLLLLgooooog---ww-----     ',
+  '    ------w---ggoooooogooooooooogggoooogoooogggoooooLLLLLoooooogg---w------    ',
+  '    -----w----goooooogogoLooooggooooooogoooooooggoLLoLLLLLoooooog----w-----    ',
+  '   -----ww---goooooogooogoooogooooooooogooooooooogoLooLLLLLoooooog---ww-----   ',
+  '   -----w-wwggoooooggooLogoggoooooooooogoooooooooogLLgLLLLLLoooooggww-w-----   ',
+  '   -----wwwwgoooooogooooooggooooooooooogooooooooooogLoooLLLLLooooogww-w-----   ',
+  '  -----w-wwggooooogoooooogggoooooooogggggggoooooooogggoooLLLLoooooggww-w-----  ',
+  '  -----w-wwgoooooogoooooogoogoooooggooogoooggooooogoogooooLLLLooooogww-w-----  ',
+  '  ----ww-wwgooooogoooooogoooogooggooooogoooooggoogoooogLoooLLgooooogww-ww----  ',
+  '  -ww-w---ggooooogooooogooooooggooooooogoooooooggoooLooLooooogooooogg---w-ww-  ',
+  ' -www-w---gooooogoooooogooooooggooooooogooooooLLgoooooLLLooooogooooog---w-www- ',
+  ' -www-w---gooooogooooogoooooogoogoooooogooLooogoLgoooooLLooooogooooog---w-www- ',
+  ' -www-w---gooooogooooogoooooogooogoooLgggLooLLLLoLLoooooLooooogooooog---w-www- ',
+  ' -ww--w--ggooooogooooogoooooLLLLLoggLLogLLLLLLLLLLLLLooogLoooogooooogg--w-www- ',
+  ' -ww-w---gooooogooooogoooooLLLLLLLLLLLLgooLLLLLLLLLLLLLoLLooooogooooog---w-ww- ',
+  ' ----w---gooooogooooogoooLLLLLLLLLLLLoogoLgLLLLLLLLLLLLoLgooooogooooog---w---- ',
+  ' ----w---gooooogooooogoooLLLLLLLLLLLLgogogLoLLLLLLLLLLLoLgooooogooooog---w---- ',
+  ' ----w-wwgooooogooooogooLLoLLLLLLLLLoogogoLLLLLLLLLLLLooogooLoogooooogw--w---- ',
+  '-----w-wwgggggggggLgggggLLgLLLLLLgLLLLooogLLLLLLLLLLLgggggggLgggggggggww-w-----',
+  ' ----w-wwgooooogooooogooLooLLLLLogLLoLLogooLLLLLLLLLLoooogooLoogooooogww-w---- ',
+  ' ----w-wwgooooogooooogoLooLLLLLLLLLLoLLgogooLLLLLLLLLLooogooooogooooogww-w---- ',
+  ' ----w-wwgooooogooooLLooooLgooLLLLgLLLogooLLLLLLLLLLLLLLogooooogooooogww-w---- ',
+  ' ----w--wgooooogooooLLLLoooogooLLogLLLLLLoLLLLLLLLLLLLLoogooooogooooogw--w---- ',
+  ' -----w--ggooooogooLLLLLLooogooooogggoLLLLLLLLLLLLLLoooogooooogooooogg--w----- ',
+  ' -----w---gooooogooLLLLLLoooogooogooogggLLLLLLLLLLLooooogooooogooooog---w----- ',
+  ' -----w---goLooogooLLLLLLoooogoogoooooogoLLLLLLLLLLooooogooooogooooog---w----- ',
+  ' --ww-w---goLLLLLLLLLLLLLLooooggoooooooLLLLLoLLLLLLLooogoooooogooooog---w-ww-- ',
+  '  -ww-w---ggLLLLLLLLLLLLLLooooggooooooLLLLLLLLLLLLLoooogooooogooooogg---wwww-  ',
+  '  -wwwww---gLLLLLLLLLLLLLLooogooggooooLLooooogLLLLLooogoooooogooooog---wwwww-  ',
+  '  -www-w---gLoLLLLLLLLLLLLoogoooooggooLLLLLLLLLLoLLLogoooooogoooooog---w-www-  ',
+  '  --ww-w---ggoooLLLLLLLLLLggoooooooogLLLLLLLLLLLLLLLggoooooogooooogg---w-ww--  ',
+  '   --w--w-wwgooooLLLLLLLLLLgooooooooLLLLLLLLLLLLLLLLgoooooogoooooogww-w--w--   ',
+  '   -----w-wwggooooLLLLLLLLLggooooooLLLLLLLLLLLLLLLLLogoLooggoooooggww-w-----   ',
+  '   -----wwwwwgoLooooLLLLLLLLogoooooLLLLLLLLLLLLLLLLLooLLoogoooooogww-ww-----   ',
+  '    -----w-wwwgoooooogoLLLLLooggooooLLLLLLLLLLLLLLLLLLoLogoooooogwww-w-----    ',
+  '    ------w-wwggoooooogooooooooogggooLLLLLLLLLLLLLLLLooogooooooggww-w------    ',
+  '     -----ww---gooooogogooooooooooogggggggLLLLLLLLLLLoogogooooog---ww-----     ',
+  '     ------w----gooogoooggooooooooooooogooooLLLLLLLLoggooogooog----w------     ',
+  '      ------w---ggogoooooggoooooooooooogooooLLLLLLLLggooooogogg---w------      ',
+  '       -----ww---ggooooooooggooooooooooLooooLLLLLLLLoooooooogg---ww-----       ',
+  '       ------w----ggoooooooooggoooooooogoooooLLLLLLoooooooogg----w------       ',
+  '        --ww--w----ggooooooooooggggoooogooooggLLLooooooooogg----w-www--        ',
+  '         -wwww-w---wwggoooooooooooogggggggggooooooooooooggww---w-wwww-         ',
+  '          -www--w--wwwggooooooooooooooogoooooooooooooooggwww--w--www-          ',
+  '          --www--ww-wwwwggooooooooooooogoooooooooooooggwwww-ww--www--          ',
+  '           -------ww-www-gggooooooooooogoooooooooooggg-ww--ww-------           ',
+  '            --------ww-----ggggoooooooogoooooooogggg-----ww--------            ',
+  '             --------ww-------gggggoooogooooggggg-------ww--------             ',
+  '               --------ww---------ggggggggggg---------ww--------               ',
+  '                --------www-------------------------www--------                ',
+  '                 ----------www-------------------www----------                 ',
+  '                   ----wwww--wwww-------------wwww--wwww----                   ',
+  '                    ---wwwww-----------------------wwwww---                    ',
+  '                      --wwwww---------------------wwww---                      ',
 ];
+const EMBLEM_RANK = { ' ': 0, '-': 1, o: 2, g: 3, w: 4, L: 5 };
+const WALL_EMBLEM_PITCH = 3; // art px between the emblem's holes
+// Its holes: blocks for land and leaves, single pixels for the rings and meridians
+const EMBLEM_SHAPES = {
+  L: [[true, true], [true, true]],
+  w: [[true, true], [true, true]],
+  g: [[true]],
+};
+// Its ambient light at night: the land glows brightest
+const EMBLEM_GLOW = { L: 0.74, w: 0.7, g: 0.95 }; // single-pixel holes sit in shadow, so the rings start brighter
 // The cutouts, smallest to largest; bigger ones go where the density is higher
 const CUTOUTS = [
   [['X']],
@@ -374,6 +425,7 @@ function setup() {
   ]).then(() => {
     if (tinyWindow) return;
     buildHero();
+    buildWall(); // the name may have changed size, and the emblem sits beside it
     for (const game of games) game.build?.(); // the face game lays out around the tagline, which can move
   });
 }
@@ -513,12 +565,12 @@ function layout() {
   document.documentElement.style.setProperty('--px', `${pix}px`);
   document.documentElement.style.setProperty('--screen-h', `${windowHeight}px`);
 
-  buildWall();
   // Too small to lay anything out (a hidden or collapsed window): show only the
   // wall until it grows, rather than let the games measure a zero-sized page
   tinyWindow = windowWidth < 64 || windowHeight < 64;
+  if (!tinyWindow) buildHero(); // first: the wall's emblem sits beside the name
+  buildWall();
   if (tinyWindow) return;
-  buildHero();
   for (const game of games) game.build?.();
 }
 
@@ -751,55 +803,50 @@ function buildWall() {
     }
   }
 
-  // The big hidden symbols, as a mask over the cutout grid: 1 inside, -1 just around
+  // Cut a shape into the metal; the seams stay solid, clipping any cutout that meets one
+  const cut = (shape, left, top, ambient) => {
+    const size = shape.length;
+    if (left < 1 || top < 1 || left + size >= artW - 1 || top + size >= artH - 1) return;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (!shape[y][x] || seamX[left + x] || abs(top + y - seamY) <= 1) continue;
+        const i = (top + y) * artW + left + x;
+        wall.cut[i] = 1;
+        wall.ambient[i] = ambient;
+      }
+    }
+  };
+  const emblem = emblemBox();
+
+  // The open wall: small symbols on the cell grid, bigger where the density is higher
   const cols = floor(artW / WALL_CELL);
   const rows = floor(artH / WALL_CELL);
   const ox = floor((artW - cols * WALL_CELL) / 2 + WALL_CELL / 2);
   const oy = floor((artH - rows * WALL_CELL) / 2 + WALL_CELL / 2);
-  const mask = new Int8Array(cols * rows);
-  for (const { at, rows: art } of WALL_SYMBOLS) {
-    const w = art[0].length;
-    const h = art.length;
-    if (w + 2 > cols || h + 2 > rows) continue;
-    const sx = constrain(round(at[0] * cols - w / 2), 0, cols - w);
-    const sy = constrain(round(at[1] * rows - h / 2), 0, rows - h);
-    for (let y = -2; y <= h + 1; y++) {
-      for (let x = -2; x <= w + 1; x++) {
-        const cx = sx + x;
-        const cy = sy + y;
-        if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
-        const k = cy * cols + cx;
-        if (art[y]?.[x] === 'X') mask[k] = 1;
-        else if (!mask[k]) mask[k] = -1;
-      }
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      const px = ox + cx * WALL_CELL;
+      const py = oy + cy * WALL_CELL;
+      if (emblemAt(emblem, px, py, 4) !== ' ') continue; // the emblem and the clear space around it
+      const d = constrain((noise(cx * 0.09, cy * 0.09 + 50) - 0.28) * 1.6, 0, 0.75);
+      if (d < 0.2) continue;
+      const variants = CUTOUTS[d < 0.4 ? 0 : d < 0.58 ? 1 : 2];
+      const pick = variants[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % variants.length];
+      const ambient = wall.night ? 0.32 + 0.3 * noise(cx * 0.06 + 100, cy * 0.06) : 0.05;
+      cut(pick, px - floor(pick.length / 2), py - floor(pick.length / 2), ambient);
     }
   }
 
-  // Cut the symbols: denser places get bigger cutouts
-  for (let cy = 0; cy < rows; cy++) {
-    for (let cx = 0; cx < cols; cx++) {
-      let d = constrain((noise(cx * 0.09, cy * 0.09 + 50) - 0.28) * 1.6, 0, 0.75);
-      const m = mask[cy * cols + cx];
-      if (m === 1) d = 0.95;
-      else if (m === -1) d = min(d, 0.12);
-      if (d < 0.2) continue;
-      const level = d < 0.4 ? 0 : d < 0.58 ? 1 : d < 0.8 ? 2 : 3;
-      const variants = CUTOUTS[level];
-      const pick = variants[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % variants.length];
-      const size = pick.length;
-      const left = ox + cx * WALL_CELL - floor(size / 2);
-      const top = oy + cy * WALL_CELL - floor(size / 2);
-      if (left < 1 || top < 1 || left + size >= artW - 1 || top + size >= artH - 1) continue;
-      // How strongly the ambient light shines behind this cell
-      const ambient = wall.night ? 0.4 + 0.34 * noise(cx * 0.06 + 100, cy * 0.06) : 0.05;
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < size; x++) {
-          // The seams stay solid metal; a cutout that meets one is clipped by it
-          if (!pick[y][x] || seamX[left + x] || abs(top + y - seamY) <= 1) continue;
-          const i = (top + y) * artW + left + x;
-          wall.cut[i] = 1;
-          wall.ambient[i] = ambient;
-        }
+  // The emblem on its own finer grid, so the coasts and rings stay readable
+  if (emblem) {
+    const pitch = WALL_EMBLEM_PITCH;
+    for (let py = emblem.top; py < emblem.top + emblem.h; py += pitch) {
+      for (let px = emblem.left; px < emblem.left + emblem.w; px += pitch) {
+        const mark = emblemAt(emblem, px, py, pitch);
+        const shape = EMBLEM_SHAPES[mark];
+        if (!shape) continue;
+        const ambient = wall.night ? EMBLEM_GLOW[mark] : 0.05;
+        cut(shape, px, py, ambient);
       }
     }
   }
@@ -816,6 +863,47 @@ function buildWall() {
     const v = reducedMotion && !wall.night ? 0.2 : wall.ambient[i];
     wall.base[i] = rampIndex(WALL_LIGHT, v * (wall.cut[i] === 2 ? WALL_EDGE : 1), x, y);
   }
+}
+
+// Where the emblem sits, in art px: top right on wide screens (clear of the name
+// and the face game), low and centered on tall ones. null when there's no room.
+function emblemBox() {
+  const nh = WALL_EMBLEM.length;
+  const nw = WALL_EMBLEM[0].length;
+  if (artW < artH) {
+    // Tall screens: low and centered
+    const h = floor(min(artH * 0.5, artW * 0.96 * nh / nw));
+    const w = round(h * nw / nh);
+    if (h < 60) return null; // too small to read
+    return { left: round((artW - w) / 2), top: constrain(round(artH * 0.62 - h / 2), 0, artH - h), w, h };
+  }
+  // Wide screens: in the space right of the name (or the right half without one)
+  const from = heroRect.w ? ceil(heroRect.x + heroRect.w) + 10 : round(artW * 0.5);
+  const room = artW - 6 - from;
+  const w = floor(min(room, artH * 0.62 * nw / nh));
+  const h = round(w * nh / nw);
+  if (h < 60) return null;
+  return { left: from + floor((room - w) / 2), top: constrain(round(artH * 0.36 - h / 2), 4, artH - h), w, h };
+}
+
+// The strongest emblem mark in the patch of art px at (px, py), size x size:
+// L land, w olive branch, g ring or meridian, - clear, ' ' outside it
+function emblemAt(box, px, py, size) {
+  if (!box || px + size <= box.left || py + size <= box.top || px >= box.left + box.w || py >= box.top + box.h) return ' ';
+  const nh = WALL_EMBLEM.length;
+  const nw = WALL_EMBLEM[0].length;
+  const sx0 = max(0, floor((px - box.left) * nw / box.w));
+  const sy0 = max(0, floor((py - box.top) * nh / box.h));
+  const sx1 = min(nw, max(sx0 + 1, ceil((px + size - box.left) * nw / box.w)));
+  const sy1 = min(nh, max(sy0 + 1, ceil((py + size - box.top) * nh / box.h)));
+  let best = ' ';
+  for (let sy = sy0; sy < sy1; sy++) {
+    for (let sx = sx0; sx < sx1; sx++) {
+      const ch = WALL_EMBLEM[sy][sx];
+      if (EMBLEM_RANK[ch] > EMBLEM_RANK[best]) best = ch;
+    }
+  }
+  return best;
 }
 
 function drawWall() {
