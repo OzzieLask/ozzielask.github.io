@@ -1,7 +1,7 @@
 // Placeholder content — swap these out
 const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
-const TAGLINE = 'Creative Interaction Designer, AET @ UT ';
+const TAGLINE = 'Interaction designer who researches, designs, and builds playful interfaces.';
 // The nav, in scroll order. Each is a section of index.html.
 const LINKS = [
   { label: 'About', id: 'about' },
@@ -538,7 +538,7 @@ function buildHero() {
     ctx.font = `${size}px ${TITLE_FONT}`;
   }
   // On tall phone screens the name sits higher, leaving the bottom for the face game
-  const top = round(artH * (artW < artH ? 0.24 : 0.5)) - size;
+  const top = round(artH * (artW < artH ? 0.22 : 0.42)) - size;
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#fff';
   ctx.fillText(NAME, left, top);
