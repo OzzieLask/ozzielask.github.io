@@ -1,19 +1,18 @@
 // ===== YOUR WORK =====
 // Every project shown in the Work section (index.html#work) and its project page
 // (project.html?p=<slug>). To add one, copy the template at the end of the
-// list. The first project sits in the middle of the honeycomb. Missing fields
-// fall back to placeholders, and a project without an image gets a generated
-// thumbnail in its `hue`.
+// list. Missing fields fall back to placeholders.
 
 // The filter buttons, in order. A project can have any number of these.
 const TAGS = ['web', 'school', 'game', 'art', 'physical'];
 
-// The three main projects, shown as big banners down the left of the Work page.
-// Give any project `banner: 'work/my-banner.png'` (a wide picture, about 16:9)
-// to replace its generated banner; without one it uses a template.
-const FEATURED = ['maigic-8ball', 'chess-moron', 'catalog-wizard'];
+// The three main projects, shown as big cards at the top of Work, in this order.
+// Every other project is under "More projects", in the order of the list below.
+const FEATURED = ['catalog-wizard', 'macro-maker', 'maigic-8ball'];
 
 // Fields a project can have:
+//   card     its picture on the Work cards: { src, alt } (a real screenshot, shown as-is)
+//   blurb    one or two sentences under its title on the Work cards
 //   image    square picture for its honeycomb bubble (pixelated there)
 //   banner   wide picture for its featured banner (pixelated there)
 //   keywords important words, shown when its bubble or banner is hovered
@@ -36,6 +35,8 @@ const PROJECTS = [
     image: 'work/maigic-8ball/icon.png',
     banner: 'work/maigic-8ball/banner.png',
     summary: 'Magic 8-Ball presented as an all knowing AI. Ask your question out loud, physically shake your phone, and the gyroscope rolls the ball on the big screen until an answer floats up. AI cannot be trusted more than an 8-Ball: both lack context, just to different severities.',
+    card: { src: 'work/maigic-8ball/card.jpg', alt: 'The MAIgic 8-Ball on the big screen answering "Outlook not so good", with me holding my phone in the webcam corner.' },
+    blurb: 'It looks like an all-knowing AI, but it is just a Magic 8-Ball. Ask out loud, shake your phone, and the ball on the big screen rolls until an answer floats up.',
     facts: [
       ['Role', 'Solo: research, design, code'],
       ['Built with', 'p5.js, PeerJS, phone gyroscope + mic'],
@@ -84,6 +85,8 @@ const PROJECTS = [
     image: 'work/chess-moron/icon.png',
     banner: 'work/chess-moron/banner.png',
     summary: 'Bad at chess? Good news, you\'re in the right place. Chess Moron is a hands-on starter guide for total beginners. This project is still in development, and it is where I started experimenting with AI in programming, specifically ClaudeCode.',
+    card: { src: 'work/chess-moron/site-home.png', alt: 'The Chess Moron home page.' },
+    blurb: 'A hands-on starter guide for total beginners: every lesson pairs a short, jargon-free explanation with a real board you can play with.',
     facts: [
       ['Role', 'Design, UX/UI, art direction, prompting'],
       ['Built with', 'Figma, Miro, Claude Code, HTML/CSS/JS'],
@@ -128,6 +131,8 @@ const PROJECTS = [
     image: 'work/catalog-wizard/icon.png',
     banner: 'work/catalog-wizard/banner.png',
     summary: 'A case study reimagining the Austin Public Library catalog for kids. Young visitors find the existing search boring and uninspiring, so CatalogWizard turns finding a book into something playful: a storybook world with a magic search bar, page-flip sounds and music, built on real Austin Public Library results.',
+    card: { src: 'work/catalog-wizard/process.jpg', alt: 'CatalogWizard\'s process: the working search, the drawn storybook assets, and the combined scene with its parchment search bar.' },
+    blurb: 'A case study reimagining the Austin Public Library catalog for kids: a storybook world with a magic search bar, built on real library results.',
     facts: [
       ['Role', 'Solo: research, UX, art, code'],
       ['Built with', 'Figma, JavaScript, p5.js, node.js'],
@@ -171,6 +176,8 @@ const PROJECTS = [
     image: 'work/singing-socks/icon.png',
     // No banner: this one lives in the honeycomb only
     summary: 'Sing with the Singing Socks: a webcam puppet theatre where your hand is the puppet. Pinch your thumb and index finger together and apart, and the sock puppets open their mouths and sing, with your hand movement changing the pitch. My first experiment with the ML5.js machine-learning library. Heads up: hand tracking can be unreliable on some webcams, so if the socks will not sing, try better lighting or a different camera, or watch the video.',
+    card: { src: 'work/singing-socks/card.jpg', alt: 'The Singing Socks theatre: two sock puppets on a stage with red curtains, and Opera, Improv and Karaoke buttons.' },
+    blurb: 'A webcam puppet theatre where your hand is the puppet: pinch your thumb and index finger, and the sock puppets sing.',
     facts: [
       ['Role', 'Solo: interaction, design, code'],
       ['Built with', 'ML5.js, p5.js, Figma'],
@@ -211,6 +218,8 @@ const PROJECTS = [
     image: 'work/habits/icon.png',
     // No banner: this one lives in the honeycomb only
     summary: 'A data narrative inspired by the book Atomic Habits. It turns my real workout log into a glob of colored orbs, one per workout, pulled together like atoms in a molecule. Alone they mean nothing, but together they can be anything: a way to see commitment itself as progress.',
+    card: { src: 'work/habits/card.jpg', alt: 'Habits That Make Me: a glob of colored orbs, one per workout.' },
+    blurb: 'A data narrative that turns my real workout log into a glob of colored orbs, one per workout.',
     facts: [
       ['Role', 'Solo: data, design, code'],
       ['Built with', 'p5.js, Google Sheets'],
@@ -247,6 +256,8 @@ const PROJECTS = [
     image: 'work/da-gama/icon.png',
     // No banner: this one lives in the honeycomb only
     summary: 'An interactive history lesson: follow Vasco da Gama\'s voyage from Portugal around Africa to India, waypoint by waypoint, learning about the challenges and triumphs of the expedition along the way, then test what you learned. It was my first try at bringing AET outside of entertainment and art, into history.',
+    card: { src: 'work/da-gama/card.jpg', alt: 'Da Gama\'s Journey: a map of Africa with numbered points of interest along the route.' },
+    blurb: 'An interactive history lesson: follow Vasco da Gama\'s voyage from Portugal around Africa to India, waypoint by waypoint.',
     facts: [
       ['Role', 'Solo: research, design, code'],
       ['Built with', 'Figma, p5.js, JavaScript'],
@@ -291,6 +302,8 @@ const PROJECTS = [
     image: 'work/false-papers/icon.png?v=2',
     // No banner: this one lives in the honeycomb only
     summary: 'A choose-your-own-adventure story made in Twine. You play a ticket clerk at a train station in a bright little town, checking travelers\' papers and deciding who may pass. Do your job well, or start asking questions, and discover what your job really is.',
+    card: { src: 'work/false-papers/story-map.jpg', alt: 'The False Papers story map, showing every branch, choice and ending.' },
+    blurb: 'A choose-your-own-adventure made in Twine: as a train station ticket clerk, check travelers\' papers and decide who may pass.',
     facts: [
       ['Role', 'Solo: writing, narrative design'],
       ['Built with', 'Twine'],
@@ -326,6 +339,8 @@ const PROJECTS = [
     image: 'work/fall-deep/icon.png',
     // No banner: this one lives in the honeycomb only
     summary: 'An exploratory group project: a Roblox empathy game that puts you in the place of a child waking up from anesthesia. It did not come together the way we hoped, and our team struggled, but it is where I first saw what Roblox could be as a medium.',
+    card: { src: 'work/fall-deep/card.jpg', alt: 'Fall Deep in Roblox: a dark hospital room with the line "No... What\'s going on? Hello? Is anyone there?"' },
+    blurb: 'An exploratory group project: a Roblox empathy game that puts you in the place of a child waking up from anesthesia.',
     facts: [
       ['My role', 'Programming, research, team lead'],
       ['Team', 'Ozzie, Josiah, Alana, Ana'],
@@ -366,6 +381,8 @@ const PROJECTS = [
     hue: 45,
     image: 'work/macro-maker/icon.png',
     summary: 'A Roblox case study. macRO Maker is a free Windows app that lets Roblox players move and play with any keys they choose, like IJKL instead of WASD for left-handed mouse users like me. Roblox won\'t let players rebind movement, so macRO Maker fixes it from outside the game: no modding, no setup inside Roblox.',
+    card: { src: 'assets/macRO.png', alt: 'macRO Maker\'s home screen of layout tiles and a layout\'s I to W remap pills, with design notes.' },
+    blurb: 'A Roblox case study: a free Windows app that lets players move with any keys they choose, like IJKL for left-handed mouse users.',
     facts: [
       ['Type', 'Roblox case study'],
       ['Role', 'Solo: design, research, code'],

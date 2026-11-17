@@ -489,95 +489,101 @@ html:not([data-page="home"]) .bar { position: absolute; }
   font-size: 20px;
 }
 
-/* ---------- Work page ---------- */
+/* ---------- Work ---------- */
 
-/* The caption and filter bar float over the gallery at the bottom */
-.work-tools {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  display: grid;
-  justify-items: center;
-  gap: 10px;
+.work {
+  max-width: 1240px;
+  padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
 }
-.work-caption {
-  max-width: min(560px, calc(100vw - 32px));
-  text-align: center;
-  text-wrap: balance;
-  margin: 0;
-  padding: 2px 10px 4px;
-  font-size: 22px;
-  background: var(--c0);
+.section-title {
+  justify-self: start;
+  width: fit-content;
+  margin: 0 0 28px;
+  padding: 4px 12px 6px;
+  font-family: 'Silkscreen', monospace;
+  font-size: clamp(24px, 3vw, 40px);
+  font-weight: normal;
   color: var(--c5);
+  background: var(--c0);
 }
-.work-caption:empty { display: none; }
-.work-filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  padding: 8px 10px 10px;
-  background: var(--c1);
-  border: 3px solid var(--c0);
-  box-shadow: 4px 4px 0 var(--c0);
-}
-
-/* Three featured banners down the left; the canvas paints their art behind
-   the see-through slot, brown until hovered */
 .work-featured {
-  position: absolute;
-  z-index: 1;
-  left: var(--margin);
-  top: calc(var(--margin) * 0.6 + 72px);
-  bottom: 24px;
-  width: min(36vw, 520px);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
-.feature {
-  flex: 1;
-  min-height: 0;
+.work-more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+.more-toggle {
+  display: block;
+  margin: 32px auto 0;
+}
+.more-toggle .label::after { content: ' +'; }
+.more-toggle[aria-expanded="true"] .label::after { content: ' -'; }
+
+/* A project card: a small window that is one big link */
+.card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   color: var(--c5);
   text-decoration: none;
-  border: 3px solid var(--c0);
-  box-shadow: 4px 4px 0 var(--c0);
-  transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+  background: var(--c1);
+  transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
 }
-.feature:hover,
-.feature:focus-visible {
+.card:hover,
+.card:focus-visible {
   transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 var(--c0);
-  outline: none;
+  box-shadow: 10px 10px 0 var(--c0);
 }
-.feature:focus-visible { border-color: var(--c5); }
-.feature-art {
-  flex: 1;
-  min-height: 0;
+.card:focus-visible {
+  outline: 3px dashed var(--c5);
+  outline-offset: 4px;
 }
-.feature-text {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 4px 10px 6px;
+.card-image {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
   background: var(--c0);
+  border-bottom: 3px solid var(--c0);
 }
-.feature-title {
+.card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.card-body {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 18px;
+}
+.card-title {
+  margin: 0;
   font-family: 'Silkscreen', monospace;
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 1.2;
 }
-.feature-tags {
+.card-meta {
   color: var(--c4);
   font-size: 18px;
   text-transform: uppercase;
 }
+.card-text {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--c5);
+}
+/* The smaller cards under "More projects" */
+.work-more .card-title { font-size: 16px; }
+.work-more .card-text { font-size: 15px; }
+.work-more .card-body { padding: 12px 14px 16px; }
 
 /* ---------- Project page ---------- */
 
@@ -673,21 +679,8 @@ html:not([data-page="home"]) .bar { position: absolute; }
 @media (max-width: 860px) {
   .about, .contact { grid-template-columns: 1fr; }
 
-  /* Phones: the featured banners become a swipeable strip under the header */
-  .work-featured {
-    left: 16px;
-    right: 0;
-    bottom: auto;
-    width: auto;
-    height: 160px;
-    flex-direction: row;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0 16px 8px 0;
-  }
-  .work-featured::-webkit-scrollbar { display: none; }
-  .feature { flex: 0 0 72%; }
-  .feature-tags { display: none; } /* the caption under the honeycomb names them */
+  /* Two columns of cards on tablets */
+  .work-featured, .work-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
   /* Phones: a taller sheet to write on, and a toolbar that wraps into two tidy rows */
@@ -705,13 +698,14 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .bar .wall-switch { padding: 2px 4px; }
   .tagline { font-size: 18px; }
   .scroll-hint { left: 12px; } /* clear of the face game's buttons */
+  .work-featured, .work-more { grid-template-columns: 1fr; gap: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-page="home"] { scroll-behavior: auto; }
   .scroll-hint { animation: none; }
   .caret { animation: none; }
   #ink-dip.is-low { animation: none; }
-  .feature { transition: none; }
+  .card { transition: none; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
   .btn-glisten { animation: none; background: #BF5700; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
