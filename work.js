@@ -1,5 +1,5 @@
-// Work: the three FEATURED projects as large cards, then every other project as
-// a small honeycomb, with a button that shows those as smaller cards too. Everything comes from
+// Work: the three FEATURED projects as large cards, then a "More projects"
+// button that opens every other project as smaller cards. Everything comes from
 // projects.js; each card is one link to its project page.
 
 (() => {
@@ -51,13 +51,23 @@ function honeycombCell(project) {
   return cell;
 }
 
-// One project as a rounded card that links to its page: screenshot, title, year
-// and tags, and its one- or two-sentence blurb
+// One project as a small OS window that links to its page: title bar, screenshot,
+// title, year and tags, and its one- or two-sentence blurb
 function workCard(project, heading) {
   const card = document.createElement('a');
-  card.className = 'card';
+  card.className = 'card window';
   card.href = projectHref(project);
   card.dataset.noFx = '';
+
+  const bar = document.createElement('span');
+  bar.className = 'window-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  const close = document.createElement('span');
+  close.className = 'window-close';
+  const file = document.createElement('span');
+  file.className = 'window-title';
+  file.textContent = `${project.slug}.exe`;
+  bar.append(close, file);
 
   const frame = document.createElement('span');
   frame.className = 'card-image';
@@ -84,6 +94,6 @@ function workCard(project, heading) {
   blurb.textContent = project.blurb || project.summary;
   body.append(title, meta, blurb);
 
-  card.append(frame, body);
+  card.append(bar, frame, body);
   return card;
 }

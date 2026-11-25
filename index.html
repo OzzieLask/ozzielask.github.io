@@ -9,8 +9,8 @@
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=55">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=56">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
           <button class="btn btn-icon" id="face-mail" type="button" data-icon="mail" aria-label="Mail it to Oz" hidden></button>
           <button class="btn btn-icon" id="face-submit" type="button" data-icon="check" aria-label="Done"></button>
         </div>
-        <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="tagline-sub">AET student @ <span class="ut">UT</span> Austin</span></p>
+        <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span><span class="tagline-sub">AET student @ <span class="ut">UT</span> Austin</span></p>
         <div class="hero-actions" id="hero-actions">
           <a class="btn btn-glisten" href="#work">See my work</a>
           <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin">LinkedIn</a>
@@ -47,7 +47,8 @@
     <!-- ===== ABOUT ===== -->
     <section class="screen" id="about">
       <div class="about">
-        <section class="window panel" data-no-fx aria-labelledby="bio-title">
+        <section class="window" data-no-fx aria-labelledby="bio-title">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">about_me.txt</span></div>
           <div class="window-body bio">
             <!-- ===== EDIT YOUR BIO HERE =====
                  Plain HTML: add, remove or reorder <p> tags freely.
@@ -93,7 +94,8 @@
     <!-- ===== CONTACT ===== letter.js runs the letter -->
     <section class="screen" id="contact">
       <div class="about contact">
-        <section class="window panel" data-no-fx aria-labelledby="contact-title">
+        <section class="window" data-no-fx aria-labelledby="contact-title">
+          <div class="window-bar"><span class="window-close"></span><span class="window-title">contact.card</span></div>
           <div class="window-body bio">
             <!-- ===== EDIT YOUR CONTACT TEXT HERE =====
                  The email address itself is set once in sketch.js (EMAIL). -->
@@ -133,11 +135,11 @@
     </section>
   </main>
 
-  <script src="projects.js?v=50"></script>
-  <script src="sketch.js?v=50"></script>
-  <script src="face.js?v=50"></script>
-  <script src="playground.js?v=50"></script>
-  <script src="work.js?v=50"></script>
-  <script src="letter.js?v=50"></script>
+  <script src="projects.js?v=51"></script>
+  <script src="sketch.js?v=51"></script>
+  <script src="face.js?v=51"></script>
+  <script src="playground.js?v=51"></script>
+  <script src="work.js?v=51"></script>
+  <script src="letter.js?v=51"></script>
 </body>
 </html>

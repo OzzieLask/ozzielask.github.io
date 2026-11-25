@@ -188,6 +188,44 @@ const CURSOR_SCALE = 2;      // screen px per cursor pixel
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const HALFTONE = [12, 5, 6, 13, 4, 0, 1, 7, 11, 3, 2, 8, 15, 10, 9, 14].map((v) => (v + 0.5) / 16);
 
+const ARROW = [
+  '           X',
+  '          XX',
+  '         XoX',
+  '        XooX',
+  '       XoooX',
+  '      XooooX',
+  '     XoooooX',
+  '    XooooooX',
+  '   XoooooooX',
+  '  XooooooooX',
+  ' XXXXXoooooX',
+  '     XooXooX',
+  '    XooX XoX',
+  '    XooX  XX',
+  '   XooX    X',
+  '   XooX     ',
+  '    XX      ',
+];
+const HAND = [
+  '         XX      ',
+  '        XooX     ',
+  '        XooX     ',
+  '        XooX     ',
+  '      XXXooX     ',
+  '   XXXooXooX     ',
+  ' XXooXooXooX     ',
+  'XoXooXooXooX XX  ',
+  'XoXooooooooXXooX ',
+  'XooooooooooXoooX ',
+  'XooooooooooXooX  ',
+  ' XoooooooooooX   ',
+  ' XooooooooooX    ',
+  '  XooooooooX     ',
+  '  XooooooooX     ',
+  '  XXXXXXXXXX     ',
+];
+
 // Quill for the letter paper; the nib (hotspot) is the bottom-right pixel
 const QUILL = [
   'XXXX            ',
@@ -219,8 +257,8 @@ let frameImage, frame32, palette32;
 let heroInk = [];   // art px indices of the name's letters
 let heroHalo = [];  // hard drop shadow under the letters
 let heroRect = { x: 0, y: 0, w: 0, h: 0 };
-let HAND_CURSOR = 'grab';
-const GRAB_CURSOR = 'grabbing';
+let HAND_CURSOR = '';
+let GRAB_CURSOR = ''; // the same pixel hand, while a part is held
 
 // Each interactive piece (the face game, the playground, the honeycomb, the
 // letter) registers itself with registerGame(sectionId, { setup, build, draw,
@@ -347,13 +385,13 @@ function setupScroll() {
   update();
 }
 
-// The system cursors everywhere, except the pixel quill over the letter paper.
-// Anything that can be picked up shows an open hand (HAND_CURSOR), and a closed
-// one while held (GRAB_CURSOR).
 function setCursors() {
   const style = document.createElement('style');
-  HAND_CURSOR = 'grab';
+  HAND_CURSOR = `${cursorCss(HAND, 10, 0)}, pointer`;
+  GRAB_CURSOR = HAND_CURSOR;
   style.textContent = `
+    html, body, canvas { cursor: ${cursorCss(ARROW, 11, 0)}, default; }
+    a, button { cursor: ${HAND_CURSOR}; }
     .letter-slot { cursor: ${cursorCss(QUILL, 15, 15)}, crosshair; }
   `;
   document.head.append(style);
