@@ -146,38 +146,42 @@ nav {
   outline-offset: 3px;
 }
 
-.hero-actions {
+/* Home: the pixel name across the top (sketch.js), the face game in the middle
+   (face.js), and this block centered under it. face.js sizes the face to fit
+   the space between the name and the top of this block. */
+.hero-foot {
   position: absolute;
   z-index: 1;
   left: var(--margin);
+  right: var(--margin);
+  bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  pointer-events: none; /* only its buttons and links take clicks */
+}
+.hero-foot > * { pointer-events: auto; }
+.hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-}
-.hero-actions .btn {
-  display: inline-flex;
-  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 .tagline {
-  position: absolute;
-  z-index: 1;
-  left: var(--margin);
-  /* Kept narrow so the face game's parts have the right side to themselves */
-  max-width: calc(42vw - var(--margin) - 36px); /* its right edge stays left of the parts' 42% line */
+  max-width: 34em;
   margin: 0;
-  font-size: clamp(18px, 1.5vw, 22px);
+  text-wrap: balance;
+  font-size: clamp(17px, 1.4vw, 20px);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--c5);
 }
 .face-ui {
-  position: absolute;
-  z-index: 2;
-  right: calc(var(--margin) / 2);
-  bottom: 16px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .hint {
   font-size: 14px;
@@ -196,7 +200,6 @@ nav {
   font-weight: 400;
   color: var(--c4);
 }
-.tagline .caret { display: none; }
 .caret {
   display: inline-block;
   width: 0.5em;
@@ -918,7 +921,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
   nav { gap: 6px; }
   .btn, .handle { font-size: 14px; padding: 7px 12px; }
   .tagline { font-size: 17px; }
-  .scroll-hint { left: 12px; } /* clear of the face game's buttons */
+  .hero-foot { bottom: 64px; gap: 12px; }
   .work-featured, .work-more { grid-template-columns: 1fr; gap: 24px; }
   .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .project-body { padding: 20px 16px; }

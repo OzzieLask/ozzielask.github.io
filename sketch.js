@@ -444,21 +444,24 @@ function buildHero() {
   const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   ctx.canvas.width = artW;
   ctx.canvas.height = artH;
-  const left = margin / pix;
+  const side = margin / pix;
 
-  // Largest multiple of 8 that fits the target size and the screen width
-  let size = max(8, floor(constrain(windowWidth * 0.1, 48, 200) / pix / 8) * 8);
+  // Centered across the top, under the header: the largest multiple of 8 that
+  // fits the target size and the screen width
+  let size = max(8, floor(constrain(min(windowWidth * 0.06, windowHeight * 0.09), 40, 112) / pix / 8) * 8);
   ctx.font = `${size}px ${TITLE_FONT}`;
-  while (size > 8 && ctx.measureText(NAME).width > artW - left * 2) {
+  while (size > 8 && ctx.measureText(NAME).width > artW - side * 2) {
     size -= 8;
     ctx.font = `${size}px ${TITLE_FONT}`;
   }
-  // On tall phone screens the name sits higher, leaving the bottom for the face game
-  const top = round(artH * (artW < artH ? 0.22 : 0.42)) - size;
+  const width = ctx.measureText(NAME).width;
+  const left = round((artW - width) / 2);
+  const header = document.querySelector('.bar').getBoundingClientRect();
+  const top = ceil((header.bottom + min(32, windowHeight * 0.03)) / pix);
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#fff';
   ctx.fillText(NAME, left, top);
-  heroRect = { x: left, y: top, w: ctx.measureText(NAME).width, h: size };
+  heroRect = { x: left, y: top, w: width, h: size };
 
   const alpha = ctx.getImageData(0, 0, artW, artH).data;
   const letters = new Uint8Array(artW * artH);
@@ -473,11 +476,6 @@ function buildHero() {
       else if (x > 0 && y > 0 && letters[i - artW - 1]) heroHalo.push(i);
     }
   }
-
-  const tagline = document.getElementById('tagline');
-  tagline.style.top = `${(top + size + round(size * 0.4)) * pix}px`;
-  // The first links sit just under the tagline box
-  document.getElementById('hero-actions').style.top = `${tagline.offsetTop + tagline.offsetHeight + 14}px`;
 }
 
 function draw() {

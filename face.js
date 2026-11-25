@@ -1,5 +1,11 @@
-// Frankenstein face: drag the pixelated parts of my face onto the blank one,
-// then Submit to develop every piece into color.
+// Frankenstein face: put my pixelated face back together, then press Done to
+// develop every piece into color.
+//
+// The face sits in the middle of the home screen. It loads whole and in color,
+// then after a beat the parts float loose and drift apart, and keep bobbing
+// gently where they land, so it's plain they can be picked up. A part under
+// the pointer lifts and wiggles (open-hand cursor); a held one casts a shadow
+// (closed hand). Drop a part near its spot and it snaps in and stops floating.
 //
 // Every PNG in mes/faceproj is the same full frame with transparency, and each
 // part already sits where it belongs on the face. So a part's spot in its own
@@ -18,10 +24,14 @@ const FACE_PARTS = [
   'left eye', 'right eye',
   'nose', 'lips', 'hair',
 ];
-const SNAP_DISTANCE = 4; // art px from the target that counts as placed
-const TOUCH_SLOP = 22;   // screen px: a fingertip grabs the nearest part this close
-const TOUCH_LIFT = 44;   // screen px: a part held by a finger rides above it, in view
-const REVEAL_MS = 900;
+const SNAP_DISTANCE = 4;    // art px from the target that counts as placed
+const TOUCH_SLOP = 22;      // screen px: a fingertip grabs the nearest part this close
+const TOUCH_LIFT = 44;      // screen px: a part held by a finger rides above it, in view
+const REVEAL_MS = 900;      // Done: the parts develop into color
+const INTRO_HOLD_MS = 1200; // the whole face shows this long before it comes apart
+const FLY_MS = 1100;        // how long the parts take to drift to their spots
+const BOB_PX = 2.2;         // how far a loose part bobs, art px
+const BOB_RAMP_MS = 900;    // the bob eases in after a part lands
 
 let faceImages = null; // name -> HTMLImageElement, full-size originals
 let faceCrop = null;   // region of the originals shown in the panel, source px
@@ -33,6 +43,8 @@ let faceRevealed = false;
 let revealStart = 0;
 let faceScale = 1;     // panel height in art px, the unit part offsets are stored in
 let faceOY = 0;        // the home section's top on screen, art px
+let introAt = null;    // when the whole face comes apart (null once it has)
+let introFade = null;  // when its color started fading back to outlines
 
 // Plain images, not p5 ones: p5 would keep a full 4032px canvas copy of each
 function loadFaceImages() {
@@ -80,13 +92,13 @@ function toggleFace() {
     revealStart = millis();
     jitter = 8;
   } else {
-    scatterParts();
+    scatterParts(true);
   }
   const submit = document.getElementById('face-submit');
   setIcon(submit, faceRevealed ? 'reset' : 'check', faceRevealed ? 'Start over' : 'Done');
   document.getElementById('face-download').hidden = !faceRevealed;
   document.getElementById('face-mail').hidden = !faceRevealed;
-  setFaceHint(faceRevealed ? '' : 'drag the parts onto the face');
+  setFaceHint(faceRevealed ? '' : 'drag the parts back onto my face');
 }
 
 // A clean render of the face and every part as placed, without the background
@@ -102,7 +114,7 @@ function faceSnapshot() {
   const screenOY = faceOY;
   faceOY = 0;
   buf = new Uint8Array(artW * artH).fill(BACKGROUND);
-  for (const piece of pieces) drawPiece(piece, 1, DARKEST, DOT);
+  for (const piece of pieces) drawPiece(piece, piece.x, piece.y, 1, DARKEST, DOT);
   faceOY = screenOY;
   const pixels = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) pixels.set(buf.subarray((y0 + y) * artW + x0, (y0 + y) * artW + x0 + w), y * w);
@@ -154,25 +166,29 @@ function findFaceCrop() {
   return { x: x0, y: y0, w: x1 - x0, h: sourceH - y0 };
 }
 
-// Scale everything into a panel in the bottom-right corner, the bust rising from the bottom edge
+// The space the face can use: between the name and the block under it
+function faceBand() {
+  const foot = localRect('hero-foot');
+  const top = ceil(heroRect.y + heroRect.h + 4);
+  const bottom = floor(foot.y - 3);
+  return { top, bottom, foot };
+}
+
+// Scale everything into a panel centered on the screen, the bust standing on
+// the hint and buttons under it
 function buildFace() {
   if (!faceCrop) return;
   const aspect = faceCrop.w / faceCrop.h;
   const portrait = artW < artH;
-  let panelW, panelX, panelH;
-  if (portrait) {
-    // Phones: a big bust centered at the bottom, under a band for the scattered parts
-    const below = localRect('hero-actions');
-    panelH = round(min(artH - (below.y + below.h) - 70, artW * 0.92 / aspect));
-    panelW = round(panelH * aspect);
-    panelX = round((artW - panelW) / 2);
-  } else {
-    panelH = round(artH * 0.58);
-    if (panelH * aspect > artW * 0.6) panelH = floor(artW * 0.6 / aspect);
-    panelW = round(panelH * aspect);
-    panelX = artW - panelW - round(margin / pix / 2);
-  }
-  const panelY = artH - panelH;
+  const { top, bottom } = faceBand();
+  // Leave the sides free for the loose parts
+  let panelH = round((bottom - top) * 0.94);
+  const maxW = artW * (portrait ? 0.5 : 0.34);
+  if (panelH * aspect > maxW) panelH = floor(maxW / aspect);
+  panelH = max(16, panelH);
+  const panelW = round(panelH * aspect);
+  const panelX = round((artW - panelW) / 2);
+  const panelY = bottom - panelH;
 
   const ctx = canvas2d(panelW, panelH);
   ctx.imageSmoothingQuality = 'high';
@@ -190,25 +206,35 @@ function buildFace() {
   };
 
   face = build(FACE_BASE);
+  const first = !parts.length;
   const previous = new Map(parts.map((part) => [part.name, part]));
   parts = FACE_PARTS.map(build).filter(Boolean);
   dragging = null;
+  faceScale = panelH;
+  const now = millis();
+  for (const part of parts) {
+    part.phase = random(TWO_PI);
+    part.speed = random(0.0016, 0.0024); // radians per ms
+    part.bobStart = now;
+  }
+
+  if (first) {
+    // The whole face first; it comes apart after a beat (straight away with reduced motion)
+    if (reducedMotion) scatterParts(false);
+    else introAt = now + INTRO_HOLD_MS;
+    return;
+  }
 
   // Keep where people left the parts across resizes, scaled to the new panel
-  let missing = false;
   for (const part of parts) {
     const old = previous.get(part.name);
-    if (!old) {
-      missing = true;
-      continue;
-    }
-    part.offX = old.offX;
-    part.offY = old.offY;
-    part.x = part.targetX + round(old.offX * panelH);
-    part.y = part.targetY + round(old.offY * panelH);
+    if (!old) continue;
+    part.phase = old.phase;
+    part.offX = old.offX ?? 0;
+    part.offY = old.offY ?? 0;
+    part.x = part.targetX + round(part.offX * panelH);
+    part.y = part.targetY + round(part.offY * panelH);
   }
-  if (missing) scatterParts();
-  faceScale = panelH;
 }
 
 function storeOffset(part) {
@@ -252,32 +278,86 @@ function makePiece(data, w, h) {
   return piece;
 }
 
-// Before Submit: the blank face is a dark silhouette and the parts are brown outlines.
-// After: every piece develops into color through the dither pattern.
-function drawFace() {
-  if (!face) return;
-  faceOY = Math.round(sectionTop('home'));
-  const reveal = faceRevealed ? min(1, (millis() - revealStart) / REVEAL_MS) : 0;
-  drawPiece(face, reveal, DARKEST, DOT);
+const isPlaced = (part) => !part.fly && part.x === part.targetX && part.y === part.targetY;
 
-  if (!dragging) hoverPart = pointer ? pickPart(pointer.x, pointer.y) : null;
-  const active = dragging ? dragging.part : hoverPart;
-  for (const part of parts) {
-    if (dragging && part === dragging.part) drawLiftShadow(part);
-    drawPiece(part, reveal, part === active ? LIGHTEST : LIGHTEST - 1, -1);
+// Where a part shows this frame: drifting to its spot, then bobbing there.
+// Placed and held parts stay still; the one under the pointer lifts and wiggles.
+function partPosition(part, now) {
+  let x = part.x;
+  let y = part.y;
+  if (part.fly) {
+    const t = max(0, (now - part.fly.start) / part.fly.dur);
+    if (t >= 1) {
+      part.fly = null;
+      part.bobStart = now;
+    } else {
+      const e = 1 - (1 - t) ** 3; // fast out of the face, easing into place
+      x = lerp(part.fly.fromX, part.x, e);
+      y = lerp(part.fly.fromY, part.y, e) - sin(t * PI) * part.fly.arc;
+      return { x: round(x), y: round(y) };
+    }
   }
-
-  if (active) canvasCursor = HAND_CURSOR;
+  if (reducedMotion || (dragging && dragging.part === part)) return { x, y };
+  if (!isPlaced(part)) {
+    const ramp = constrain((now - part.bobStart) / BOB_RAMP_MS, 0, 1);
+    const t = now * part.speed + part.phase;
+    x += cos(t * 0.63) * BOB_PX * 0.6 * ramp;
+    y += sin(t) * BOB_PX * ramp;
+  }
+  if (part === hoverPart && !dragging) {
+    y -= 1;
+    x += sin(now * 0.035) * 0.9;
+  }
+  return { x: round(x), y: round(y) };
 }
 
-function drawPiece(piece, reveal, lineTone, fillTone) {
+// Before Done: the blank face is a dark silhouette and the parts are pale outlines.
+// After: every piece develops into color through the dither pattern. The intro
+// shows the whole face in color, which fades to outlines as it comes apart.
+function drawFace() {
+  if (!face) return;
+  const now = millis();
+  faceOY = Math.round(sectionTop('home'));
+
+  if (introAt !== null && now >= introAt) {
+    introAt = null;
+    introFade = now;
+    scatterParts(true);
+  }
+  let reveal = 0;
+  if (faceRevealed) {
+    reveal = min(1, (now - revealStart) / REVEAL_MS);
+  } else if (introAt !== null) {
+    reveal = 1;
+  } else if (introFade !== null) {
+    const t = (now - introFade) / FLY_MS;
+    if (t >= 1) introFade = null;
+    else reveal = 1 - t;
+  }
+  drawPiece(face, face.x, face.y, reveal, DARKEST, DOT);
+
+  if (!dragging) hoverPart = pointer && pointerType === 'mouse' ? pickPart(pointer.x, pointer.y) : null;
+  const active = dragging ? dragging.part : hoverPart;
+  for (const part of parts) {
+    const at = partPosition(part, now);
+    part.drawX = at.x;
+    part.drawY = at.y;
+    if (part === active) drawLiftShadow(part);
+    drawPiece(part, at.x, at.y, reveal, part === active ? LIGHTEST : LIGHTEST - 1, -1);
+  }
+
+  if (dragging) canvasCursor = GRAB_CURSOR;
+  else if (active) canvasCursor = HAND_CURSOR;
+}
+
+function drawPiece(piece, px, py, reveal, lineTone, fillTone) {
   for (let y = 0; y < piece.h; y++) {
-    const Y = piece.y + y + faceOY;
+    const Y = py + y + faceOY;
     if (Y < 0 || Y >= artH) continue;
     for (let x = 0; x < piece.w; x++) {
       const i = y * piece.w + x;
       if (!piece.mask[i]) continue;
-      const X = piece.x + x;
+      const X = px + x;
       if (X < 0 || X >= artW) continue;
       let tone;
       if (reveal > BAYER[(Y & 3) * 4 + (X & 3)]) tone = piece.color[i];
@@ -289,27 +369,34 @@ function drawPiece(piece, reveal, lineTone, fillTone) {
   }
 }
 
-// A held part casts a hard shadow one art pixel down and right
+// A lifted part casts a hard shadow one art pixel down and right (two while held)
 function drawLiftShadow(part) {
   const source = faceRevealed ? part.mask : part.outline;
+  const drop = dragging && dragging.part === part ? 2 : 1;
   for (let y = 0; y < part.h; y++) {
-    const Y = part.y + y + 1 + faceOY;
+    const Y = part.drawY + y + drop + faceOY;
     if (Y < 0 || Y >= artH) continue;
     for (let x = 0; x < part.w; x++) {
-      const X = part.x + x + 1;
+      const X = part.drawX + x + drop;
       if (X < 0 || X >= artW || !source[y * part.w + x]) continue;
       buf[Y * artW + X] = DARKEST;
     }
   }
 }
 
-// Topmost part with a pixel under the point (screen art px)
+// Where a part was last drawn (its resting spot before the first frame)
+const shownX = (part) => part.drawX ?? part.x;
+const shownY = (part) => part.drawY ?? part.y;
+
+// Topmost part with a pixel under the point (screen art px). None while the
+// whole face is still showing.
 function pickPart(x, y) {
+  if (introAt !== null) return null;
   y -= faceOY;
   for (let k = parts.length - 1; k >= 0; k--) {
     const part = parts[k];
-    const lx = floor(x) - part.x;
-    const ly = floor(y) - part.y;
+    const lx = floor(x) - shownX(part);
+    const ly = floor(y) - shownY(part);
     if (lx >= 0 && lx < part.w && ly >= 0 && ly < part.h && part.mask[ly * part.w + lx]) return part;
   }
   return null;
@@ -317,13 +404,16 @@ function pickPart(x, y) {
 
 // The part nearest a fingertip, if its box is within reach
 function nearestPart(x, y, reach) {
+  if (introAt !== null) return null;
   y -= faceOY;
   let best = null;
   let bestDistance = reach;
   for (let k = parts.length - 1; k >= 0; k--) {
     const part = parts[k];
-    const dx = max(part.x - x, 0, x - (part.x + part.w));
-    const dy = max(part.y - y, 0, y - (part.y + part.h));
+    const px = shownX(part);
+    const py = shownY(part);
+    const dx = max(px - x, 0, x - (px + part.w));
+    const dy = max(py - y, 0, y - (py + part.h));
     const distance = Math.hypot(dx, dy);
     if (distance < bestDistance) {
       best = part;
@@ -340,8 +430,13 @@ function facePressed(x, y, pointerType) {
   const touch = pointerType !== 'mouse';
   const part = pickPart(x, y) || (touch ? nearestPart(x, y, TOUCH_SLOP / pix) : null);
   if (!part) return false;
+  // Pick it up where it shows, mid-drift or mid-bob
+  part.fly = null;
+  part.x = shownX(part);
+  part.y = shownY(part);
   const lift = touch ? TOUCH_LIFT / pix : 0;
   dragging = { part, dx: x - part.x, dy: y - faceOY - part.y + lift };
+  hoverPart = part;
   parts.splice(parts.indexOf(part), 1);
   parts.push(part);
   return true;
@@ -361,39 +456,46 @@ function faceReleased() {
     part.x = part.targetX;
     part.y = part.targetY;
   }
+  part.bobStart = millis();
   storeOffset(part);
   dragging = null;
 }
 
-// Scatter the parts around the lower right, off the head and clear of the text
-function scatterParts() {
+// Scatter the parts around the face, clear of the name, the text under the
+// face and the header. With fly, they drift there from where they are now.
+function scatterParts(fly) {
   if (!parts.length) return;
-  const head = parts.map((p) => ({ x: p.targetX, y: p.targetY, w: p.w, h: p.h })).reduce(union);
-  const avoid = [grow(head, 3), heroRect, ...['tagline', 'hero-actions', 'face-ui'].map(localRect), domRect('nav')];
-  const below = localRect('hero-actions');
-  const zone = artW < artH
-    ? { x: 2, y: ceil(below.y + below.h + 4) } // phones: the full width under the tagline and links
-    : { x: floor(artW * 0.42), y: max(floor(artH * 0.4), ceil(heroRect.y + heroRect.h + 2)) };
-  zone.w = artW - 2 - zone.x;
-  zone.h = artH - 2 - zone.y;
+  const { top, foot } = faceBand();
+  const bust = { x: face.x, y: face.y, w: face.w, h: face.h };
+  const avoid = [grow(bust, 4), grow(heroRect, 2), grow(foot, 2), domRect('nav')];
+  const side = round(margin / pix / 2);
+  const zone = { x: side, y: top, w: artW - side * 2, h: max(1, floor(foot.y) - 2 - top) };
+  const center = { x: face.x + face.w / 2, y: face.y + face.h / 2 };
+  const now = millis();
 
   const placed = [];
   for (const part of [...parts].sort((a, b) => b.w * b.h - a.w * a.h)) {
     let best = null;
-    for (let attempt = 0; attempt < 150; attempt++) {
+    for (let attempt = 0; attempt < 200; attempt++) {
       const spot = {
         x: floor(random(zone.x, max(zone.x, zone.x + zone.w - part.w))),
         y: floor(random(zone.y, max(zone.y, zone.y + zone.h - part.h))),
         w: part.w,
         h: part.h,
       };
+      // Stay off everything, then off each other, and prefer spots near the face
+      const reach = Math.hypot(spot.x + spot.w / 2 - center.x, spot.y + spot.h / 2 - center.y) / max(artW, artH);
       const score = avoid.reduce((sum, rect) => sum + overlap(spot, rect) * 4, 0)
-        + placed.reduce((sum, rect) => sum + overlap(spot, rect), 0);
+        + placed.reduce((sum, rect) => sum + overlap(grow(spot, 2), rect), 0)
+        + reach * part.w * part.h * 0.6;
       if (!best || score < best.score) best = { ...spot, score };
-      if (score === 0) break;
+    }
+    if (fly && !reducedMotion) {
+      part.fly = { fromX: shownX(part), fromY: shownY(part), start: now + random(0, 140), dur: FLY_MS, arc: random(4, 12) };
     }
     part.x = best.x;
     part.y = best.y;
+    part.bobStart = now + FLY_MS;
     storeOffset(part);
     placed.push(best);
   }

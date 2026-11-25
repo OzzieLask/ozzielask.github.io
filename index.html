@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=53">
+  <link rel="stylesheet" href="style.css?v=55">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
 </head>
 <body>
@@ -25,18 +25,21 @@
     <!-- ===== HOME ===== face.js runs the face game here -->
     <section class="screen screen-full home" id="home">
       <h1 class="sr-only" id="name"></h1>
-      <!-- The tagline box under the big name (its first line is TAGLINE in sketch.js), with the
-           first links under it. sketch.js places both; the face game keeps clear of them. -->
-      <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="caret"></span><span class="tagline-sub">AET student @ <span class="ut">UT</span> Austin</span></p>
-      <div class="hero-actions" id="hero-actions">
-        <a class="btn btn-glisten" href="#work">See my work</a>
-        <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin">LinkedIn</a>
-      </div>
-      <div class="face-ui" id="face-ui">
-        <span class="hint" id="face-hint">drag the parts onto the face</span>
-        <button class="btn btn-icon" id="face-download" type="button" data-icon="download" aria-label="Download your face" hidden></button>
-        <button class="btn btn-icon" id="face-mail" type="button" data-icon="mail" aria-label="Mail it to Oz" hidden></button>
-        <button class="btn btn-icon" id="face-submit" type="button" data-icon="check" aria-label="Done"></button>
+      <!-- Under the face, centered: the face game's hint and buttons, the tagline (its
+           first line is TAGLINE in sketch.js), then the first links. The face fills the
+           space between the name and this block. -->
+      <div class="hero-foot" id="hero-foot">
+        <div class="face-ui" id="face-ui">
+          <span class="hint" id="face-hint">drag the parts back onto my face</span>
+          <button class="btn btn-icon" id="face-download" type="button" data-icon="download" aria-label="Download your face" hidden></button>
+          <button class="btn btn-icon" id="face-mail" type="button" data-icon="mail" aria-label="Mail it to Oz" hidden></button>
+          <button class="btn btn-icon" id="face-submit" type="button" data-icon="check" aria-label="Done"></button>
+        </div>
+        <p class="tagline" id="tagline"><span id="tagline-text"></span><span class="tagline-sub">AET student @ <span class="ut">UT</span> Austin</span></p>
+        <div class="hero-actions" id="hero-actions">
+          <a class="btn btn-glisten" href="#work">See my work</a>
+          <a class="btn btn-icon" href="https://www.linkedin.com/in/ozzielask" target="_blank" rel="noopener" data-icon="linkedin">LinkedIn</a>
+        </div>
       </div>
       <a class="scroll-hint" href="#about" data-icon="down" aria-label="Scroll to About"></a>
     </section>
@@ -130,11 +133,11 @@
     </section>
   </main>
 
-  <script src="projects.js?v=49"></script>
-  <script src="sketch.js?v=49"></script>
-  <script src="face.js?v=49"></script>
-  <script src="playground.js?v=49"></script>
-  <script src="work.js?v=49"></script>
-  <script src="letter.js?v=49"></script>
+  <script src="projects.js?v=50"></script>
+  <script src="sketch.js?v=50"></script>
+  <script src="face.js?v=50"></script>
+  <script src="playground.js?v=50"></script>
+  <script src="work.js?v=50"></script>
+  <script src="letter.js?v=50"></script>
 </body>
 </html>
