@@ -6,17 +6,54 @@
   --c3: #8A6F58;
   --c4: #C2A88F;
   --c5: #F1E6DA;
+  /* The page behind everything: a soft, smooth dark brown */
+  --bg: #3A2B20;
+  --bg-deep: #2C2018;
   --margin: 48px;
   --px: 4px;
 }
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--c2);
+  background: var(--bg-deep);
   color: var(--c5);
   font-family: 'VT323', monospace;
 }
 html { overflow-x: hidden; }
+body {
+  background: radial-gradient(120% 90% at 50% 30%, var(--bg) 0%, var(--bg-deep) 100%) fixed;
+  min-height: 100vh;
+}
+/* A large, very soft warm light that follows the cursor (sketch.js moves it) */
+.glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 158, 84, 0.13) 0%, rgba(255, 158, 84, 0.05) 35%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+/* A click's warm bloom, gone in under a second */
+.glow-flash {
+  position: fixed;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 178, 102, 0.28) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+  animation: glow-flash 0.7s ease-out forwards;
+}
+@keyframes glow-flash {
+  from { transform: scale(0.4); opacity: 1; }
+  to { transform: scale(1.6); opacity: 0; }
+}
 /* The p5 art canvas behind every page (other canvases, like project previews, are left alone) */
 body > canvas {
   display: block;
@@ -859,11 +896,10 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .reply-email { flex: 1; width: auto; }
   .bio-title { font-size: 24px; }
   .window-body { padding: 16px; }
-  /* The header fits one row: OZ, the wall switch, and all three nav buttons */
+  /* The header fits one row: OZ and all three nav buttons */
   .bar { gap: 8px; }
   nav { gap: 6px; }
   .btn, .handle { font-size: 20px; padding: 2px 6px 4px; }
-  .bar .wall-switch { padding: 2px 4px; }
   .tagline { font-size: 18px; }
   .scroll-hint { left: 12px; } /* clear of the face game's buttons */
   .work-featured, .work-more { grid-template-columns: 1fr; gap: 24px; }
@@ -884,6 +920,3 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
   .btn { transition: none; }
 }
-
-/* The copper wall's day/night switch, beside OZ in the header */
-.bar .wall-switch { margin-right: auto; }

@@ -169,108 +169,18 @@ for (let r = 0; r < PHOTO_LEVELS; r++) {
     }
   }
 }
+// One see-through index after those: the art canvas is clear wherever nothing is
+// drawn, so the page's own background (and the soft glow) shows through
+const CLEAR = PHOTO_BASE + PHOTO_PALETTE.length;
 
 // Fonts (Google Fonts, see index.html). Silkscreen is crisp at multiples of 8px.
 const TITLE_FONT = 'Silkscreen';
-const BODY_FONT = 'VT323';
 
-// The background: a perforated copper wall, after the one outside a UT Austin
-// engineering building. Tall panels, small symbols cut through them, and warm
-// light shining through the cutouts from behind.
-const WALL_PANEL = 150;        // screen px, roughly, per panel
-const WALL_CELL = 6;           // art px between cutout centers
-const WALL_GLOW_RADIUS = 250;  // screen px the cursor's light reaches
-const WALL_FLARE_MS = 700;     // how long a click's flare of light lasts
-const WALL_EDGE = 0.75;        // light left on a hole's shadowed top-left edge
-// A Robinson-projection world map hidden in the cutouts, across the whole wall.
-// One character per cell: L land, g the 30° grid and the map's outline,
-// o ocean, ' ' outside the map. Baked from Natural Earth (public domain).
-const WALL_MAP = [
-  '                          oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo                          ',
-  '                       ogoooogooooogooooogLLLLLLLLLLLLLLLooggooooogooooogooooogLoooogooooogoooogo                       ',
-  '                     gooooogoooooogooooLLLLLLLLLLLLLLLLLoooggooLoogooooogoooooogooLoogoooooogooooog                     ',
-  '                   goooooogoooooLLLLoLLgLLoooogLLLLLLLLLoooggooooogoooooLgoooooLLLLLLLLgLooLLgoooooog                   ',
-  '                 gooooLLgooooooLLLLLoLgLLLLoogoLLLLLLLLooooggoooooLgooooLogoLLLLLLLLLLLLLLLLLLLLLLoooog                 ',
-  '               oLooLLLLLLLLLLLLLLLLLLLLLoLLLogoLLLLLLoooooooooooLLLLLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLo               ',
-  '              gLLoLLLLLLLLLLLLLLLLLLLLLooLLLgoLLLLoogoLLoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL              ',
-  '            ogoooLLLLLLLLLLLLLLLLLLLgoooLooogooLLooogooooooggLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLgo            ',
-  '           ogggggLLggggLLLLLLLLLLLLggggLLLLggggggggggggggggggLLLLgLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLggLggggo           ',
-  '          gooooooogooooLLLLLLLLLLLLLoooLLLLgooooooogooooooLLgoLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooogoLLoooog          ',
-  '         gooooooogoooooLLLLLLLLLLLLLLoLLLLLLooooooogoooooLLLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogoLooooog         ',
-  '        gooooooogooooooLLLLLLLLLLLLLLLLLLLLLooooooogoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogooooooog        ',
-  '       gooooooogoooooooLLLLLLLLLLLLLLLLLLogLLoooooogoooooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooogooooooog       ',
-  '      goooooooogoooooooLLLLLLLLLLLLLLLLLLLgoooooooogoooooooLLLLLLLLLLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoLogoooooooog      ',
-  '     goooooooogoooooooLLLLLLLLLLLLLLLLLoogoooooooogooooooLLLLooLLLLLLgLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLooLLogoooooooog     ',
-  '    ogooooooogooooooooLLLLLLLLLLLLLLLoooogoooooooogooooooLLLooLooLLoLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoooLoogooooooogo    ',
-  '    goooooooogooooooooLLLLLLLLLLLLLLLoooogoooooooogooooooLLLoLLoLooooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoLoooLoogoooooooog    ',
-  '   goooooooogoooooooooLLLLLLLLLLLLLLooooogoooooooogoooooooLLLLLLooooogoLLLLLLLLLLLLLLLLLLLLLLLLLLLoooLLLooogoooooooog   ',
-  '  ogoooooooogoooooooogoLLLLLLLLLLLoooooogooooooooogooooooLLLLLLLLoLLLgoLLLLLLLLLLLLLLLLLLLLLLLLLLLLooLooooogoooooooogo  ',
-  '  gggggggggggggggggggggLLLLLLLLggLgggggggggggggggggggggggLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLggggggggggggggggggg  ',
-  '  goooooooogooooooooogoLLLLLLogooLoooooogooooooooogooooLLLLLLLLLLLLLLLLoLLLLoLLLLLLLLLLLLLLLLLLLLLLooooooooogoooooooog  ',
-  ' gooooooooogoooooooogooooLLLoogooooooooogooooooooogooooLLLLLLLLLLLLLLLLLLLLLLLLgooLLLLLLLLLLLLLLLLoLoooooooogooooooooog ',
-  ' gooooooooogoooooooogooooLLLoogLooLooooogooooooooogoooLLLLLLLLLLLLLLLLLLoLLLLLLgoooLLLLLLgLLLLLLLoogoooooooogooooooooog ',
-  ' goooooooogooooooooogoooooLLLLLoooooLLoogooooooooogoooLLLLLLLLLLLLLLLLLLoLLLLLLgooooLLLLogoLLLLoooogooooooooogoooooooog ',
-  'ogoooooooogooooooooogoooooooLLLLoooooooogooooooooogoooLLLLLLLLLLLLLLLLLLLoLLLoogooooLLLoogoLLLLLoooLooooooooogoooooooogo',
-  'gooooooooogooooooooogoooooooooLLLooooooogooooooooogoooLLLLLLLLLLLLLLLLLLLLLLooogoooooLLoogooLLLLooogLoooooooogooooooooog',
-  'gooooooooogooooooooogooooooooogLoooLLLLogooooooooogooooLLLLLLLLLLLLLLLLLLLLLLoogoooooLLoogooLoLLooogLLooooooogooooooooog',
-  'gooooooooogooooooooogooooooooogoLLLLLLLLgooooooooogoooooLLLLLLLLLLLLLLLLLLLLLoogooooooLoogoooLooooogoLooooooogooooooooog',
-  'gooooooooogooooooooogooooooooogoooLLLLLLLLoooooooogooooooLLLgoLLLLLLLLLLLLLLooogooooooooogoooLooooLLooooooooogooooooooog',
-  'gooooooooogooooooooogooooooooogoooLLLLLLLLLooooooogooooooooggooLLLLLLLLLLLLoooogooooooooogoooLLooLLgooooooooogooooooooog',
-  'gggggggggggggggggggggggggggggggggLLLLLLLLLLLgggggggggggggggggggLLLLLLLLLLLgggggggggggggggggggLLgLLLgLgLggggggggggggggggg',
-  'gooooooooogooooooooogooooooooogooLLLLLLLLLLLLLLooogooooooooggooLLLLLLLLLLLooooogooooooooogooooLooLLLLoLoLLLoogooooooooog',
-  'gooooooooogooooooooogooooooooogooLLLLLLLLLLLLLLLoogooooooooggoooLLLLLLLLLoooooogooooooooogooooooooogooooooLLLgooooooooog',
-  'gooooooooogooooooooogooooooooogoooLLLLLLLLLLLLLLLogoooooooooooooLLLLLLLLLoooooogooooooooogooooooLLogLoooooLLLgooooooooog',
-  'gooooooooogooooooooogooooooooogoooLLLLLLLLLLLLLLoogooooooooggoooLLLLLLLLLoooooogooooooooogooooooooogooooooooogooooooooog',
-  'gooooooooogooooooooogooooooooogooooLLLLLLLLLLLLooogooooooooggoooLLLLLLLLLLooLoogooooooooogooooooooogoooLLooLogooooooooog',
-  'ogoooooooogooooooooogooooooooogooooLLLLLLLLLLLLooogoooooooooooooLLLLLLLLLooLLoogooooooooogooooooooogoLLLLoLLogoooooooogo',
-  ' goooooooogooooooooogooooooooogooooooLLLLLLLLLLooogooooooooggoooLLLLLLLLooLLooogooooooooogooooooooogLLLLLLLLogoooooooog ',
-  ' gooooooooogoooooooogooooooooogooooooLLLLLLLLLLooogooooooooggoooLLLLLLLLooLLooogooooooooogooooooooLLLLLLLLLLLooooooooog ',
-  ' gooooooooogoooooooogooooooooogooooooLLLLLLLLooooogoooooooooooooLLLLLLLLooLLooogooooooooogoooooooLLLLLLLLLLLLooooooooog ',
-  '  goooooooogooooooooogoooooooogooooooLLLLLLLLooooogooooooooggooooLLLLLLoooooooogooooooooogooooooLLLLLLLLLLLLLLooooooog  ',
-  '  gggggggggggggggggggggggggggggggggggLLLLLLLgggggggggggggggggggggLLLLLgggggggggggggggggggggggggggLLLLLLLLLLLLggggggggg  ',
-  '  ogoooooooogoooooooogooooooooogoooooLLLLLLLoooooogooooooooggoooooLLLgooooooooogoooooooogooooooooLLLLLLLLLLLLooooooogo  ',
-  '   goooooooogooooooooogoooooooogoooooLLLLLLooooooogooooooooggoooooLLogoooooooogooooooooogoooooooLLLooooLLLLLoooooooog   ',
-  '    goooooooogoooooooogoooooooogoooooLLLLLoooooooogoooooooooooooooooogoooooooogooooooooogoooooooogoooooLLLLoooooooLg    ',
-  '    ogooooooogooooooooogoooooooogooooLLLLgoooooooogoooooooooooooooooogoooooooogoooooooogoooooooogooooooooogooooooLLo    ',
-  '     goooooooogoooooooogoooooooogooooLLLLgoooooooogoooooooooooooooooogoooooooogoooooooogoooooooogoooooooLgooooooLog     ',
-  '      goooooooogoooooooogoooooooogooooLLoogoooooooogoooooooooooooooogoooooooogoooooooogoooooooogoooooooogoooooLoog      ',
-  '       gooooooogoooooooogoooooooogooooLLLogoooooooogoooooooooooooooogoooooooogoooooooogoooooooogoooooooogooooooog       ',
-  '        gooooooogoooooooogoooooooogoooLLoogoooooooogoooooooooooooooogoooooooogooooooogoooooooogoooooooogooooooog        ',
-  '         gooooooogoooooooogooooooogooooLLoogooooooogoooooooooooooooogooooooogoooooooogooooooogoooooooogooooooog         ',
-  '          gooooooogooooooogoooooooogooooooogooooooogoooooooggooooooogooooooogooooooogoooooooogooooooogooooooog          ',
-  '           oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo           ',
-  '            ogoooooogooooooogooooooogooooooogooooooogooooooggoooooogooooooogooooooogooooooogooooooogoooooogo            ',
-  '              goooooogooooooogooooooogoooooogooooooogoooooooooooooogooooooogoooooogooooooogooooooogoooooog              ',
-  '               ogoooooogoooooogoooooogoooooLogoooooogoooooooooooooogooLLLLLLLooLLLLLLLLLLLLLLLLLLoooooogo               ',
-  '                 goooooogoooooogoooooogooooLLgoooooogoooooLLLLLLLLLLLLLLLLLLoLLLLLLLLLLLLLLLLLLLLLLLoog                 ',
-  '                   goooooogoLLLLLLLLLLLLLLLLLLgoooooogooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLog                   ',
-  '                     goooooLLLLLLLLLLLLLLLLLooogooLooLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLooog                     ',
-  '                       ogoooogLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLoogo                       ',
-  '                          oggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggo                          ',
-];
-const MAP_RANK = { ' ': 0, o: 1, g: 2, L: 3 };
-const WALL_MAP_PITCH = 4; // art px between the map's holes
-// Its holes: blocks for land, single pixels for the grid; the ocean stays solid metal
-const MAP_SHAPES = {
-  L: [[true, true], [true, true]],
-  g: [[true]],
-};
-// Its ambient light at night: the land glows, the grid only faintly
-const MAP_GLOW = { L: 0.62, g: 0.55 };
-// The cutouts, smallest to largest; bigger ones go where the density is higher
-const CUTOUTS = [
-  [['X']],
-  [['.X.', 'XXX', '.X.']],
-  [
-    ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX', '.XXX.'],
-    ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
-  ],
-  [
-    ['X.X.X', '.XXX.', 'XXXXX', '.XXX.', 'X.X.X'],
-    ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'],
-    ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX', '.XXX.'],
-  ],
-].map((sizes) => sizes.map((rows) => rows.map((row) => [...row].map((ch) => ch === 'X'))));
+// The background: plain soft brown (style.css) with a large, soft warm light that
+// follows the cursor, drifts on its own on touch screens, and flashes where you click
+const GLOW_EASE = 0.12;     // how quickly the light catches up with the cursor
+const GLOW_TAP_MS = 2500;   // on touch, how long the light stays where you tapped
+
 const SPRITE_SIZE = 36;      // art px the photos are dithered and drawn at
 const CURSOR_SCALE = 2;      // screen px per cursor pixel
 
@@ -411,10 +321,7 @@ function setup() {
     if (!event.relatedTarget) pointer = null;
   });
   // Redraw the name once the pixel font has loaded
-  Promise.all([
-    document.fonts.load(`16px ${TITLE_FONT}`),
-    document.fonts.load(`16px ${BODY_FONT}`),
-  ]).then(() => {
+  document.fonts.load(`16px ${TITLE_FONT}`).then(() => {
     if (tinyWindow) return;
     buildHero();
     for (const game of games) game.build?.(); // the face game lays out around the tagline, which can move
@@ -422,7 +329,10 @@ function setup() {
 }
 
 function buildPage() {
-  buildWallSwitch();
+  glow.el = document.createElement('div');
+  glow.el.className = 'glow';
+  glow.el.setAttribute('aria-hidden', 'true');
+  document.body.prepend(glow.el); // under the art canvas
   const onePage = PAGE === 'home';
   const handle = document.getElementById('handle');
   handle.textContent = HANDLE;
@@ -549,19 +459,18 @@ function layout() {
   buf = new Uint8Array(artW * artH);
   frameImage = drawingContext.createImageData(artW, artH);
   frame32 = new Uint32Array(frameImage.data.buffer);
-  palette32 = [...PALETTE, ...PHOTO_PALETTE].map(toPixel);
+  palette32 = [...[...PALETTE, ...PHOTO_PALETTE].map(toPixel), 0];
 
   margin = round(min(windowWidth * 0.08, 96) / pix) * pix;
   document.documentElement.style.setProperty('--margin', `${margin}px`);
   document.documentElement.style.setProperty('--px', `${pix}px`);
   document.documentElement.style.setProperty('--screen-h', `${windowHeight}px`);
 
-  // Too small to lay anything out (a hidden or collapsed window): show only the
-  // wall until it grows, rather than let the games measure a zero-sized page
+  // Too small to lay anything out (a hidden or collapsed window): draw nothing
+  // until it grows, rather than let the games measure a zero-sized page
   tinyWindow = windowWidth < 64 || windowHeight < 64;
-  if (!tinyWindow) buildHero();
-  buildWall();
   if (tinyWindow) return;
+  buildHero();
   for (const game of games) game.build?.();
 }
 
@@ -608,7 +517,8 @@ function buildHero() {
 }
 
 function draw() {
-  drawWall();
+  buf.fill(CLEAR);
+  moveGlow();
   if (tinyWindow) {
     blit();
     return;
@@ -666,9 +576,9 @@ function onPointerDown(event) {
   }
   launchImageFirework(x, y);
   jitter = 8;
-  // The light behind the wall flares where you clicked, and a tap pulls the glow there
-  wall.flares.push({ x, y, since: millis() });
-  if (event.pointerType !== 'mouse') wall.tap = { x, y, since: millis() };
+  // A warm flash where you clicked, and a tap pulls the glow there
+  flashGlow(event.clientX, event.clientY);
+  if (event.pointerType !== 'mouse') glow.tap = { x, y, since: millis() };
 }
 
 function onPointerUp(event) {
@@ -706,277 +616,49 @@ function dither(shade, x, y) {
 
 
 
-// ---------- The copper wall ----------
-//
-// Everything that doesn't move (the metal, the seams, and each cutout lit by the
-// ambient glow alone) is drawn once into wall.base on resize. Each frame copies
-// that in, then relights only the cutouts near the cursor's light.
+// ---------- The soft glow ----------
 
-const wall = {
-  night: true,   // night: the whole wall glows; day: only near the cursor
-  base: null,    // palette index per art px, ambient light only
-  cut: null,     // per art px: 0 metal, 1 cutout, 2 cutout edge in the metal's shadow
-  ambient: null, // per art px: light behind that cutout before the cursor, 0 to 1
-  glow: null,    // where the cursor's light is, eased toward its target
-  flares: [],    // clicks: { x, y, since }
-  tap: null,     // last touch: { x, y, since }
+const glow = {
+  el: null,
+  x: null, // where the light is, art px, eased toward its target
+  y: null,
+  tap: null, // last touch: { x, y, since }
 };
 
-// Web-safe color index from red, green, blue levels 0 to 5
-const wallInk = ([r, g, b]) => PHOTO_BASE + (r * PHOTO_LEVELS + g) * PHOTO_LEVELS + b;
-// Matte copper, dithered from the site's own browns up into rust and copper
-const WALL_METAL = [DOT, BACKGROUND, wallInk([2, 1, 0]), wallInk([3, 2, 1])];
-// Light through a cutout, from unlit (darker than the metal) to white-hot amber
-const WALL_LIGHT = [DARKEST, wallInk([1, 0, 0]), wallInk([3, 1, 0]), wallInk([4, 2, 0]),
-  wallInk([5, 3, 0]), wallInk([5, 4, 1]), wallInk([5, 5, 3])];
-
-ICONS.sun = [
-  '.....X.....',
-  '.X...X...X.',
-  '..X.....X..',
-  '....XXX....',
-  '...XXXXX...',
-  'XX.XXXXX.XX',
-  '...XXXXX...',
-  '....XXX....',
-  '..X.....X..',
-  '.X...X...X.',
-  '.....X.....',
-];
-ICONS.moon = [
-  '...XXXX....',
-  '..XXX......',
-  '.XXX.......',
-  'XXX........',
-  'XXX........',
-  'XXX........',
-  'XXX........',
-  'XXXX.......',
-  '.XXXX....X.',
-  '..XXXXXXXX.',
-  '...XXXXXX..',
-];
-
-// A value from 0 to 1 dithered across a ramp of palette indices
-function rampIndex(ramp, v, x, y) {
-  const t = v * (ramp.length - 1) + BAYER[(y & 3) * 4 + (x & 3)];
-  return ramp[t < 0 ? 0 : t >= ramp.length ? ramp.length - 1 : floor(t)];
-}
-
-function buildWall() {
-  const n = artW * artH;
-  wall.base = new Uint8Array(n);
-  wall.cut = new Uint8Array(n);
-  wall.ambient = new Float32Array(n);
-  noiseSeed(7);
-
-  // Tall panels with a dark seam and a bright bevel, and one horizontal seam
-  const panels = max(1, round(artW * pix / WALL_PANEL));
-  const panelW = artW / panels;
-  const seamX = new Uint8Array(artW); // 1 on a seam, 2 on the bevel beside it
-  for (let k = 1; k < panels; k++) {
-    const x = round(k * panelW);
-    seamX[x] = 1;
-    if (x + 1 < artW) seamX[x + 1] = 2;
-  }
-  const seamY = round(artH * 0.58);
-  const metalLevel = wall.night ? 0.22 : 0.5;
-  for (let y = 0; y < artH; y++) {
-    for (let x = 0; x < artW; x++) {
-      const i = y * artW + x;
-      if (seamX[x] === 1 || y === seamY) {
-        wall.base[i] = DARKEST;
-      } else if (seamX[x] === 2 || y === seamY + 1) {
-        wall.base[i] = WALL_METAL[wall.night ? 2 : 3];
-      } else {
-        // Each panel weathered a little differently, with faint vertical streaks
-        const panel = floor(x / panelW);
-        const tone = (noise(panel * 3.7, 9) - 0.5) * 0.18 + (noise(x * 0.05, y * 0.006) - 0.5) * 0.22;
-        wall.base[i] = rampIndex(WALL_METAL, metalLevel + tone, x, y);
-      }
-    }
-  }
-
-  // Cut a shape into the metal; the seams stay solid, clipping any cutout that meets one
-  const cut = (shape, left, top, ambient) => {
-    const size = shape.length;
-    if (left < 1 || top < 1 || left + size >= artW - 1 || top + size >= artH - 1) return;
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        if (!shape[y][x] || seamX[left + x] || abs(top + y - seamY) <= 1) continue;
-        const i = (top + y) * artW + left + x;
-        wall.cut[i] = 1;
-        wall.ambient[i] = ambient;
-      }
-    }
-  };
-  const map = mapBox();
-
-  // The open wall: small symbols on the cell grid, bigger where the density is higher
-  const cols = floor(artW / WALL_CELL);
-  const rows = floor(artH / WALL_CELL);
-  const ox = floor((artW - cols * WALL_CELL) / 2 + WALL_CELL / 2);
-  const oy = floor((artH - rows * WALL_CELL) / 2 + WALL_CELL / 2);
-  for (let cy = 0; cy < rows; cy++) {
-    for (let cx = 0; cx < cols; cx++) {
-      const px = ox + cx * WALL_CELL;
-      const py = oy + cy * WALL_CELL;
-      if (mapAt(map, px, py, 4) !== ' ') continue; // the map has its own holes
-      const d = constrain((noise(cx * 0.09, cy * 0.09 + 50) - 0.28) * 1.6, 0, 0.75);
-      if (d < 0.2) continue;
-      const variants = CUTOUTS[d < 0.4 ? 0 : d < 0.58 ? 1 : 2];
-      const pick = variants[(((cx * 73856093) ^ (cy * 19349663)) >>> 0) % variants.length];
-      const ambient = wall.night ? 0.32 + 0.3 * noise(cx * 0.06 + 100, cy * 0.06) : 0.05;
-      cut(pick, px - floor(pick.length / 2), py - floor(pick.length / 2), ambient);
-    }
-  }
-
-  // The map on its own finer grid, so the coasts stay readable
-  if (map) {
-    const pitch = WALL_MAP_PITCH;
-    for (let py = map.top; py < map.top + map.h; py += pitch) {
-      for (let px = map.left; px < map.left + map.w; px += pitch) {
-        const mark = mapAt(map, px, py, pitch);
-        const shape = MAP_SHAPES[mark];
-        if (!shape) continue;
-        const ambient = wall.night ? MAP_GLOW[mark] : 0.05;
-        cut(shape, px, py, ambient);
-      }
-    }
-  }
-
-  // The metal has thickness: the top and left inner edges of each hole sit in shadow
-  for (let i = artW; i < n; i++) {
-    if (wall.cut[i] && (!wall.cut[i - artW] || !wall.cut[i - 1])) wall.cut[i] = 2;
-  }
-  for (let i = 0; i < n; i++) {
-    if (!wall.cut[i]) continue;
-    const x = i % artW;
-    const y = floor(i / artW);
-    // With reduced motion there's no moving light, so the wall stays softly lit
-    const v = reducedMotion && !wall.night ? 0.2 : wall.ambient[i];
-    wall.base[i] = rampIndex(WALL_LIGHT, v * (wall.cut[i] === 2 ? WALL_EDGE : 1), x, y);
-  }
-}
-
-// Where the map sits, in art px: as wide as the wall allows, centered (lower
-// on tall screens, where the face game fills the bottom). null when too small.
-function mapBox() {
-  const nh = WALL_MAP.length;
-  const nw = WALL_MAP[0].length;
-  const tall = artW < artH;
-  const w = floor(min(artW * 0.98, artH * 0.96 * nw / nh));
-  const h = round(w * nh / nw);
-  if (w < 120) return null; // too small to read
-  const top = constrain(round(artH * (tall ? 0.6 : 0.5) - h / 2), 0, artH - h);
-  return { left: round((artW - w) / 2), top, w, h };
-}
-
-// The strongest map mark in the patch of art px at (px, py), size x size:
-// L land, g grid, o ocean, ' ' outside the map
-function mapAt(box, px, py, size) {
-  if (!box || px + size <= box.left || py + size <= box.top || px >= box.left + box.w || py >= box.top + box.h) return ' ';
-  const nh = WALL_MAP.length;
-  const nw = WALL_MAP[0].length;
-  const sx0 = max(0, floor((px - box.left) * nw / box.w));
-  const sy0 = max(0, floor((py - box.top) * nh / box.h));
-  const sx1 = min(nw, max(sx0 + 1, ceil((px + size - box.left) * nw / box.w)));
-  const sy1 = min(nh, max(sy0 + 1, ceil((py + size - box.top) * nh / box.h)));
-  let best = ' ';
-  for (let sy = sy0; sy < sy1; sy++) {
-    for (let sx = sx0; sx < sx1; sx++) {
-      const ch = WALL_MAP[sy][sx];
-      if (MAP_RANK[ch] > MAP_RANK[best]) best = ch;
-    }
-  }
-  return best;
-}
-
-function drawWall() {
-  buf.set(wall.base);
-  if (reducedMotion) return;
+function moveGlow() {
+  if (!glow.el) return;
   const now = millis();
-
-  // The light follows the mouse; on touch it drifts, and jumps to a tap for a while
   let target;
-  if (pointer && pointerType === 'mouse') {
+  if (reducedMotion) {
+    target = { x: artW * 0.5, y: artH * 0.35 };
+  } else if (pointer && pointerType === 'mouse') {
     target = pointer;
-  } else if (wall.tap && now - wall.tap.since < 2500) {
-    target = wall.tap;
+  } else if (glow.tap && now - glow.tap.since < GLOW_TAP_MS) {
+    target = glow.tap;
   } else {
     const t = now * 0.001;
-    target = { x: artW * (0.5 + 0.34 * sin(t * 0.13)), y: artH * (0.5 + 0.3 * sin(t * 0.21 + 1)) };
+    target = { x: artW * (0.5 + 0.34 * sin(t * 0.13)), y: artH * (0.45 + 0.3 * sin(t * 0.21 + 1)) };
   }
-  if (!wall.glow) wall.glow = { x: target.x, y: target.y };
-  wall.glow.x += (target.x - wall.glow.x) * 0.14;
-  wall.glow.y += (target.y - wall.glow.y) * 0.14;
-
-  const sources = [{ x: wall.glow.x, y: wall.glow.y, r: WALL_GLOW_RADIUS / pix, power: wall.night ? 0.5 : 0.8 }];
-  wall.flares = wall.flares.filter((f) => now - f.since < WALL_FLARE_MS);
-  for (const f of wall.flares) {
-    const age = (now - f.since) / WALL_FLARE_MS;
-    sources.push({ x: f.x, y: f.y, r: (60 + 260 * age) / pix, power: 0.7 * (1 - age) });
+  if (glow.x === null || reducedMotion) {
+    glow.x = target.x;
+    glow.y = target.y;
+  } else {
+    glow.x += (target.x - glow.x) * GLOW_EASE;
+    glow.y += (target.y - glow.y) * GLOW_EASE;
   }
-
-  // Relight only the cutouts inside the lights' reach
-  let x0 = artW;
-  let y0 = artH;
-  let x1 = 0;
-  let y1 = 0;
-  for (const s of sources) {
-    x0 = min(x0, floor(s.x - s.r));
-    y0 = min(y0, floor(s.y - s.r));
-    x1 = max(x1, ceil(s.x + s.r));
-    y1 = max(y1, ceil(s.y + s.r));
-  }
-  x0 = max(0, x0);
-  y0 = max(0, y0);
-  x1 = min(artW - 1, x1);
-  y1 = min(artH - 1, y1);
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const i = y * artW + x;
-      const cut = wall.cut[i];
-      if (!cut) continue;
-      let v = wall.ambient[i];
-      for (const s of sources) {
-        const dx = (x + 0.5 - s.x) / s.r;
-        const dy = (y + 0.5 - s.y) / s.r;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 1) v += s.power * (1 - d2) * (1 - d2);
-      }
-      buf[i] = rampIndex(WALL_LIGHT, cut === 2 ? v * WALL_EDGE : v, x, y);
-    }
-  }
+  glow.el.style.transform = `translate(${(glow.x * pix).toFixed(1)}px, ${(glow.y * pix).toFixed(1)}px)`;
 }
 
-// The small sun/moon switch beside OZ: night lights up the whole wall
-function buildWallSwitch() {
-  try {
-    wall.night = localStorage.getItem('oz-wall') !== 'day';
-  } catch {
-    // Storage blocked: stay with night
-  }
-  const button = document.createElement('button');
-  button.className = 'btn btn-icon wall-switch';
-  button.type = 'button';
-  const sync = () => {
-    setIcon(button, wall.night ? 'moon' : 'sun', wall.night ? 'Night: the wall is lit. Switch to day' : 'Day: switch to night');
-    button.setAttribute('aria-pressed', String(wall.night));
-  };
-  button.addEventListener('click', () => {
-    wall.night = !wall.night;
-    try {
-      localStorage.setItem('oz-wall', wall.night ? 'night' : 'day');
-    } catch {
-      // Storage blocked: the choice lasts until the page closes
-    }
-    if (buf) buildWall();
-    sync();
-  });
-  sync();
-  // In the header, beside the OZ button
-  document.getElementById('handle').after(button);
+// A brief warm bloom at a click, in screen px
+function flashGlow(x, y) {
+  if (reducedMotion) return;
+  const flash = document.createElement('div');
+  flash.className = 'glow-flash';
+  flash.setAttribute('aria-hidden', 'true');
+  flash.style.left = `${x}px`;
+  flash.style.top = `${y}px`;
+  flash.addEventListener('animationend', () => flash.remove());
+  glow.el.after(flash);
 }
 
 function drawHero() {
