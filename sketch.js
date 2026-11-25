@@ -176,10 +176,14 @@ const CLEAR = PHOTO_BASE + PHOTO_PALETTE.length;
 // Fonts (Google Fonts, see index.html). Silkscreen is crisp at multiples of 8px.
 const TITLE_FONT = 'Silkscreen';
 
-// The background: plain soft brown (style.css) with a large, soft warm light that
-// follows the cursor, drifts on its own on touch screens, and flashes where you click
+// The background: plain soft brown (style.css) with a warm light, dithered in
+// pixels on the art canvas, that follows the cursor, drifts on its own on touch
+// screens, and flares where you click
+const GLOW_RADIUS = 260;    // screen px the cursor's light reaches
+const GLOW_POWER = 0.5;     // how bright it is at its center, 0 to 1
 const GLOW_EASE = 0.12;     // how quickly the light catches up with the cursor
 const GLOW_TAP_MS = 2500;   // on touch, how long the light stays where you tapped
+const GLOW_FLARE_MS = 700;  // how long a click's flare lasts
 
 const SPRITE_SIZE = 36;      // art px the photos are dithered and drawn at
 const CURSOR_SCALE = 2;      // screen px per cursor pixel
@@ -330,10 +334,6 @@ function setup() {
 }
 
 function buildPage() {
-  glow.el = document.createElement('div');
-  glow.el.className = 'glow';
-  glow.el.setAttribute('aria-hidden', 'true');
-  document.body.prepend(glow.el); // under the art canvas
   const onePage = PAGE === 'home';
   const handle = document.getElementById('handle');
   handle.textContent = HANDLE;
@@ -518,7 +518,7 @@ function buildHero() {
 
 function draw() {
   buf.fill(CLEAR);
-  moveGlow();
+  drawGlow();
   if (tinyWindow) {
     blit();
     return;
@@ -571,13 +571,17 @@ function onPointerDown(event) {
   for (const game of visibleGames()) {
     if (game.pressed?.(x, y, event.pointerType)) {
       pressedGame = game;
+      // Dragging shouldn't select the text it passes over
+      event.preventDefault();
+      getSelection()?.removeAllRanges();
+      document.documentElement.classList.add('is-dragging');
       return;
     }
   }
   launchImageFirework(x, y);
   jitter = 8;
-  // A warm flash where you clicked, and a tap pulls the glow there
-  flashGlow(event.clientX, event.clientY);
+  // The light flares where you clicked, and a tap pulls the glow there
+  glow.flares.push({ x, y, since: millis() });
   if (event.pointerType !== 'mouse') glow.tap = { x, y, since: millis() };
 }
 
@@ -585,6 +589,7 @@ function onPointerUp(event) {
   if (pressing) pressedGame?.released?.();
   pressing = false;
   pressedGame = null;
+  document.documentElement.classList.remove('is-dragging');
   // A finger leaves no hover behind
   if (event.pointerType !== 'mouse') pointer = null;
 }
@@ -616,17 +621,19 @@ function dither(shade, x, y) {
 
 
 
-// ---------- The soft glow ----------
+// ---------- The glow ----------
 
 const glow = {
-  el: null,
   x: null, // where the light is, art px, eased toward its target
   y: null,
   tap: null, // last touch: { x, y, since }
+  flares: [], // clicks: { x, y, since }
 };
+// Its ramp, from nothing up to a warm rust: dithered, so it reads as pixels
+const photoInk = ([r, g, b]) => PHOTO_BASE + (r * PHOTO_LEVELS + g) * PHOTO_LEVELS + b;
+const GLOW_RAMP = [CLEAR, DOT, photoInk([2, 1, 0]), photoInk([3, 1, 0]), photoInk([4, 2, 0])];
 
-function moveGlow() {
-  if (!glow.el) return;
+function drawGlow() {
   const now = millis();
   let target;
   if (reducedMotion) {
@@ -646,19 +653,45 @@ function moveGlow() {
     glow.x += (target.x - glow.x) * GLOW_EASE;
     glow.y += (target.y - glow.y) * GLOW_EASE;
   }
-  glow.el.style.transform = `translate(${(glow.x * pix).toFixed(1)}px, ${(glow.y * pix).toFixed(1)}px)`;
-}
 
-// A brief warm bloom at a click, in screen px
-function flashGlow(x, y) {
-  if (reducedMotion) return;
-  const flash = document.createElement('div');
-  flash.className = 'glow-flash';
-  flash.setAttribute('aria-hidden', 'true');
-  flash.style.left = `${x}px`;
-  flash.style.top = `${y}px`;
-  flash.addEventListener('animationend', () => flash.remove());
-  glow.el.after(flash);
+  const lights = [{ x: glow.x, y: glow.y, r: GLOW_RADIUS / pix, power: GLOW_POWER }];
+  glow.flares = glow.flares.filter((f) => now - f.since < GLOW_FLARE_MS);
+  for (const f of glow.flares) {
+    const age = (now - f.since) / GLOW_FLARE_MS;
+    lights.push({ x: f.x, y: f.y, r: (60 + 260 * age) / pix, power: 0.9 * (1 - age) });
+  }
+
+  // Only the pixels inside some light's reach
+  let x0 = artW;
+  let y0 = artH;
+  let x1 = 0;
+  let y1 = 0;
+  for (const l of lights) {
+    x0 = min(x0, floor(l.x - l.r));
+    y0 = min(y0, floor(l.y - l.r));
+    x1 = max(x1, ceil(l.x + l.r));
+    y1 = max(y1, ceil(l.y + l.r));
+  }
+  x0 = max(0, x0);
+  y0 = max(0, y0);
+  x1 = min(artW - 1, x1);
+  y1 = min(artH - 1, y1);
+  const top = GLOW_RAMP.length - 1;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      let v = 0;
+      for (const l of lights) {
+        const dx = (x + 0.5 - l.x) / l.r;
+        const dy = (y + 0.5 - l.y) / l.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 1) v += l.power * (1 - d2) * (1 - d2);
+      }
+      if (v <= 0) continue;
+      const t = v * top + BAYER[(y & 3) * 4 + (x & 3)] - 0.5;
+      const k = t < 0 ? 0 : t >= top ? top : floor(t);
+      if (k) buf[y * artW + x] = GLOW_RAMP[k];
+    }
+  }
 }
 
 function drawHero() {

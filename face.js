@@ -2,10 +2,11 @@
 // develop every piece into color.
 //
 // The face sits in the middle of the home screen. It loads whole and in color,
-// then after a beat the parts float loose and drift apart, and keep bobbing
-// gently where they land, so it's plain they can be picked up. A part under
-// the pointer lifts and wiggles (open-hand cursor); a held one casts a shadow
-// (closed hand). Drop a part near its spot and it snaps in and stops floating.
+// then after a beat the parts float loose and drift apart, and bob very slightly
+// where they land, so it's plain they can be picked up. A part under the
+// pointer lifts a pixel (hand cursor); a held one casts a deeper shadow. Once
+// you've moved a part it stays exactly where you drop it, and one dropped near
+// its spot snaps in.
 //
 // Every PNG in mes/faceproj is the same full frame with transparency, and each
 // part already sits where it belongs on the face. So a part's spot in its own
@@ -30,7 +31,7 @@ const TOUCH_LIFT = 44;      // screen px: a part held by a finger rides above it
 const REVEAL_MS = 900;      // Done: the parts develop into color
 const INTRO_HOLD_MS = 1200; // the whole face shows this long before it comes apart
 const FLY_MS = 1100;        // how long the parts take to drift to their spots
-const BOB_PX = 2.2;         // how far a loose part bobs, art px
+const BOB_PX = 1;           // how far an untouched part bobs, art px
 const BOB_RAMP_MS = 900;    // the bob eases in after a part lands
 
 let faceImages = null; // name -> HTMLImageElement, full-size originals
@@ -214,7 +215,7 @@ function buildFace() {
   const now = millis();
   for (const part of parts) {
     part.phase = random(TWO_PI);
-    part.speed = random(0.0016, 0.0024); // radians per ms
+    part.speed = random(0.0009, 0.0013); // radians per ms: a slow breath
     part.bobStart = now;
   }
 
@@ -230,6 +231,7 @@ function buildFace() {
     const old = previous.get(part.name);
     if (!old) continue;
     part.phase = old.phase;
+    part.moved = old.moved;
     part.offX = old.offX ?? 0;
     part.offY = old.offY ?? 0;
     part.x = part.targetX + round(part.offX * panelH);
@@ -280,8 +282,9 @@ function makePiece(data, w, h) {
 
 const isPlaced = (part) => !part.fly && part.x === part.targetX && part.y === part.targetY;
 
-// Where a part shows this frame: drifting to its spot, then bobbing there.
-// Placed and held parts stay still; the one under the pointer lifts and wiggles.
+// Where a part shows this frame: drifting to its spot, then bobbing there until
+// someone moves it. Placed, moved and held parts stay still; the one under the
+// pointer lifts a pixel.
 function partPosition(part, now) {
   let x = part.x;
   let y = part.y;
@@ -298,16 +301,13 @@ function partPosition(part, now) {
     }
   }
   if (reducedMotion || (dragging && dragging.part === part)) return { x, y };
-  if (!isPlaced(part)) {
+  if (!isPlaced(part) && !part.moved) {
     const ramp = constrain((now - part.bobStart) / BOB_RAMP_MS, 0, 1);
     const t = now * part.speed + part.phase;
     x += cos(t * 0.63) * BOB_PX * 0.6 * ramp;
     y += sin(t) * BOB_PX * ramp;
   }
-  if (part === hoverPart && !dragging) {
-    y -= 1;
-    x += sin(now * 0.035) * 0.9;
-  }
+  if (part === hoverPart && !dragging) y -= 1;
   return { x: round(x), y: round(y) };
 }
 
@@ -456,7 +456,7 @@ function faceReleased() {
     part.x = part.targetX;
     part.y = part.targetY;
   }
-  part.bobStart = millis();
+  part.moved = true; // it stays right where it was dropped
   storeOffset(part);
   dragging = null;
 }
@@ -495,6 +495,7 @@ function scatterParts(fly) {
     }
     part.x = best.x;
     part.y = best.y;
+    part.moved = false;
     part.bobStart = now + FLY_MS;
     storeOffset(part);
     placed.push(best);

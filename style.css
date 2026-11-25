@@ -24,36 +24,12 @@ body {
   background: radial-gradient(120% 90% at 50% 30%, var(--bg) 0%, var(--bg-deep) 100%) fixed;
   min-height: 100vh;
 }
-/* A large, very soft warm light that follows the cursor (sketch.js moves it) */
-.glow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 900px;
-  height: 900px;
-  margin: -450px 0 0 -450px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 158, 84, 0.13) 0%, rgba(255, 158, 84, 0.05) 35%, transparent 65%);
-  pointer-events: none;
-  z-index: 0;
-  will-change: transform;
+/* While a face part or sticker is held, dragging selects no text */
+.is-dragging, .is-dragging * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
 }
-/* A click's warm bloom, gone in under a second */
-.glow-flash {
-  position: fixed;
-  width: 320px;
-  height: 320px;
-  margin: -160px 0 0 -160px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 178, 102, 0.28) 0%, transparent 65%);
-  pointer-events: none;
-  z-index: 0;
-  animation: glow-flash 0.7s ease-out forwards;
-}
-@keyframes glow-flash {
-  from { transform: scale(0.4); opacity: 1; }
-  to { transform: scale(1.6); opacity: 0; }
-}
+.face-ui { -webkit-user-select: none; user-select: none; }
 /* The p5 art canvas behind every page (other canvases, like project previews, are left alone) */
 body > canvas {
   display: block;
