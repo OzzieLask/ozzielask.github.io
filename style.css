@@ -1,4 +1,7 @@
-/* Shared by every page. One brown, six shades: mirrors PALETTE in sketch.js */
+/* Shared by every page. One brown, six shades: mirrors PALETTE in sketch.js.
+   The page itself is clean (Inter, rounded cards, soft shadows); pixel art is
+   kept for the toys: the name, the face game, photo fireworks, the photo booth,
+   the quill letter and the project icons. */
 :root {
   --c0: #2A1E15;
   --c1: #4F3523;
@@ -9,6 +12,11 @@
   /* The page behind everything: a soft, smooth dark brown */
   --bg: #3A2B20;
   --bg-deep: #2C2018;
+  --card: #47352A;
+  --line: rgba(241, 230, 218, 0.1);
+  --soft: rgba(0, 0, 0, 0.18);
+  --orange: #E07A2E;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --margin: 48px;
   --px: 4px;
 }
@@ -17,7 +25,8 @@ html, body {
   padding: 0;
   background: var(--bg-deep);
   color: var(--c5);
-  font-family: 'VT323', monospace;
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
 }
 html { overflow-x: hidden; }
 body {
@@ -86,59 +95,55 @@ body > canvas {
   gap: 16px;
   z-index: 2; /* above page content, whose top padding sits under the header */
 }
-/* OZ home button: a dark .btn, so it lifts and presses like the nav */
+/* OZ home button */
 .btn.handle {
-  color: var(--c5);
-  background: var(--c0);
-  border-color: var(--c0);
-  box-shadow: 4px 4px 0 var(--c5);
-}
-.btn.handle:hover {
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--c0);
   background: var(--c5);
-  box-shadow: 8px 8px 0 var(--c0);
+  border-color: var(--c5);
 }
-.btn.handle:active { box-shadow: 0 0 0 var(--c0); }
+.btn.handle:hover { background: #fff; }
 nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 8px;
 }
 
-/* Square buttons, 3px dark border, hard 4px drop shadow. Movement steps, never glides */
+/* Pill buttons: a soft see-through fill that brightens on hover */
 .btn {
+  display: inline-flex;
+  align-items: center;
   font: inherit;
-  font-size: 24px;
-  line-height: 1;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
   text-decoration: none;
-  color: var(--c0);
-  background: var(--c4);
-  border: 3px solid var(--c0);
-  border-radius: 0;
-  box-shadow: 4px 4px 0 var(--c0);
-  padding: 4px 12px 6px;
-  transition: transform 120ms steps(2), box-shadow 120ms steps(2);
+  color: var(--c5);
+  background: rgba(241, 230, 218, 0.07);
+  border: 1px solid rgba(241, 230, 218, 0.16);
+  border-radius: 999px;
+  padding: 9px 16px;
+  backdrop-filter: blur(8px);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 .btn:hover {
-  background: var(--c5);
-  transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 var(--c0);
+  background: rgba(241, 230, 218, 0.15);
+  border-color: rgba(241, 230, 218, 0.3);
+  transform: translateY(-1px);
 }
-.btn:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--c0);
-}
-/* The page you're on, or the filter that's on, stays pressed in */
+.btn:active { transform: translateY(0); }
+/* The section you're on stays lit */
 .btn[aria-current="page"],
 .btn[aria-pressed="true"] {
+  color: var(--c0);
   background: var(--c5);
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--c0);
+  border-color: var(--c5);
 }
 .btn:focus-visible {
-  outline: 3px dashed var(--c5);
-  outline-offset: 6px;
+  outline: 2px solid var(--c5);
+  outline-offset: 3px;
 }
 
 .hero-actions {
@@ -160,13 +165,10 @@ nav {
   /* Kept narrow so the face game's parts have the right side to themselves */
   max-width: calc(42vw - var(--margin) - 36px); /* its right edge stays left of the parts' 42% line */
   margin: 0;
-  padding: 6px 12px 8px;
-  font-size: clamp(20px, 1.8vw, 28px);
-  line-height: 1.1;
-  color: var(--c4);
-  background: var(--c1);
-  border: 3px solid var(--c0);
-  box-shadow: 4px 4px 0 var(--c0);
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--c5);
 }
 .face-ui {
   position: absolute;
@@ -178,21 +180,23 @@ nav {
   gap: 12px;
 }
 .hint {
-  font-size: 20px;
-  line-height: 1;
-  padding: 2px 8px 4px;
-  background: var(--c0);
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
   color: var(--c4);
 }
 .hint[hidden] { display: none; }
 .hint { max-width: 38ch; }
-.tagline::before { content: '> '; }
 .tagline-sub {
   display: block;
-  margin-top: 6px;
-  font-size: 0.8em;
-  color: var(--c5);
+  margin-top: 4px;
+  font-size: 0.78em;
+  font-weight: 400;
+  color: var(--c4);
 }
+.tagline .caret { display: none; }
 .caret {
   display: inline-block;
   width: 0.5em;
@@ -248,11 +252,11 @@ html[data-page="home"] {
   width: 44px;
   height: 44px;
   color: var(--c5);
-  filter: drop-shadow(2px 2px 0 var(--c0));
-  animation: hint-bob 1.4s steps(2) infinite;
+  opacity: 0.7;
+  animation: hint-bob 1.6s ease-in-out infinite;
   transition: opacity 0.6s;
 }
-.scroll-hint:focus-visible { outline: 3px dashed var(--c5); outline-offset: 2px; }
+.scroll-hint:focus-visible { outline: 2px solid var(--c5); outline-offset: 2px; }
 @keyframes hint-bob { 50% { transform: translateY(6px); } }
 .has-scrolled .scroll-hint,
 .has-scrolled .home::after {
@@ -274,68 +278,78 @@ html:not([data-page="home"]) .bar { position: absolute; }
   padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
 }
 
-/* Old-computer window: dark title bar with stripes, hard shadow */
+/* Cards: rounded, softly raised. The toys (photo booth, letter) keep a slim
+   title bar, so they read as little programs sitting on the page */
 .window {
-  border: 3px solid var(--c0);
-  box-shadow: 6px 6px 0 var(--c0);
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
 }
 .window-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 6px;
-  background: var(--c0);
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.22);
   color: var(--c4);
-  font-size: 20px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
-}
-.window-bar::after {
-  content: '';
-  flex: 1;
-  height: 10px;
-  background: repeating-linear-gradient(to bottom, var(--c3) 0 2px, transparent 2px 4px);
+  letter-spacing: 0.02em;
 }
 .window-close {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--c4);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 16px 0 0 var(--c3), 32px 0 0 var(--c3);
+  margin-right: 34px;
 }
-.window-body {
-  background: var(--c1);
-  padding: 20px 24px 24px;
-}
+.window-body { padding: 28px 30px 30px; }
+/* The letter's paper is drawn on the art canvas behind the page, so its window
+   is see-through; only the bar and the tools get the card color */
+.window-screen:has(.letter-slot) { background: transparent; }
+.window-screen:has(.letter-slot) .window-bar,
+.window-screen:has(.letter-slot) .letter-tools,
+.window-screen:has(.letter-slot) .letter-status { background: var(--card); }
+.window-screen:has(.letter-slot) .window-bar { background: #3B2C22; }
 
 .bio {
   color: var(--c5);
-  font-size: clamp(22px, 1.7vw, 26px);
-  line-height: 1.15;
+  font-size: 17px;
+  line-height: 1.65;
 }
-.bio p { margin: 0 0 14px; }
+.bio p { margin: 0 0 14px; color: rgba(241, 230, 218, 0.88); }
 .bio-title {
-  margin: 0 0 18px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.1;
-  text-shadow: 3px 3px 0 var(--c0);
+  margin: 0 0 16px;
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c5);
 }
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
   margin: 22px 0 0;
 }
 .facts div {
-  padding: 6px 10px 8px;
-  background: var(--c2);
-  border: 3px solid var(--c0);
+  padding: 12px 14px;
+  background: var(--soft);
+  border-radius: 12px;
 }
 .facts dt {
-  font-size: 18px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--c4);
   text-transform: uppercase;
 }
-.facts dd { margin: 0; }
+.facts dd { margin: 0; font-size: 15px; line-height: 1.45; }
 
 /* UT in burnt orange, the one color outside the browns. Every few seconds a wide
    glint sweeps across in pixel steps while the letters glow */
@@ -349,19 +363,23 @@ html:not([data-page="home"]) .bar { position: absolute; }
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(2px 2px 0 var(--c0));
-  animation: ut-glint 2.6s steps(12) infinite;
+  animation: ut-glint 3.2s ease-in-out infinite;
 }
 /* The same burnt-orange shine on a button: the glint sweeps across its face */
 .btn-glisten,
-.btn-glisten:hover { /* keeps its shine on hover, where other buttons turn cream */
-  color: var(--c5);
-  text-shadow: 2px 2px 0 var(--c0);
+.btn-glisten:hover { /* keeps its shine on hover */
+  color: #fff;
+  font-weight: 600;
+  border-color: transparent;
   background: linear-gradient(100deg,
-    #BF5700 0 30%, #FF8A2A 40%, #FFE2C2 50%, #FF8A2A 60%, #BF5700 70% 100%);
+    #BF5700 0 30%, #F08A3C 42%, #FFC896 50%, #F08A3C 58%, #BF5700 70% 100%);
   background-size: 300% 100%;
   background-position: 100% 0;
-  animation: ut-glint 2.6s steps(12) infinite;
+  animation: btn-glint 3.2s ease-in-out infinite;
+}
+@keyframes btn-glint {
+  0% { background-position: 100% 0; }
+  50%, 100% { background-position: 0 0; }
 }
 /* Gold version of the same shine: identical sweep and glow, gold instead of orange */
 .btn-glisten-gold,
@@ -370,17 +388,11 @@ html:not([data-page="home"]) .bar { position: absolute; }
     #A8741F 0 30%, #E2B866 40%, #FFF3D0 50%, #E2B866 60%, #A8741F 70% 100%);
   background-size: 300% 100%;
   background-position: 100% 0;
-  animation: gold-glint 2.6s steps(12) infinite;
-}
-@keyframes gold-glint {
-  0% { background-position: 100% 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
-  25% { filter: drop-shadow(2px 2px 0 var(--c0)) drop-shadow(0 0 6px #E2B866); }
-  50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+  animation: btn-glint 3.2s ease-in-out infinite;
 }
 @keyframes ut-glint {
-  0% { background-position: 100% 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
-  25% { filter: drop-shadow(2px 2px 0 var(--c0)) drop-shadow(0 0 6px #FF8A2A); }
-  50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
+  0% { background-position: 100% 0; }
+  50%, 100% { background-position: 0 0; }
 }
 
 /* The photo booth: a square photo with the sticker sheet below it (the bottom
@@ -411,11 +423,10 @@ html:not([data-page="home"]) .bar { position: absolute; }
   align-items: center;
   justify-content: center;
   margin: 0;
-  font-size: 24px;
+  font-size: 15px;
   color: var(--c3);
   pointer-events: none;
 }
-.play-empty::before { content: '>'; margin-right: 0.5em; }
 .play-empty .caret { background: var(--c3); }
 
 /* ---------- Contact page ---------- */
@@ -428,7 +439,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 8px 10px;
 }
 .btn-icon:disabled { opacity: 0.6; }
 .icon {
@@ -440,23 +451,23 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .reply-email {
   min-width: 0;
-  width: 190px;
-  padding: 4px 8px 6px;
+  width: 200px;
+  padding: 9px 14px;
   font: inherit;
-  font-size: 20px;
-  color: var(--c0);
-  background: var(--c5);
-  border: 3px solid var(--c0);
-  border-radius: 0;
+  font-size: 14px;
+  color: var(--c5);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 .reply-email::placeholder { color: var(--c3); }
-.reply-email:focus-visible { outline: 3px dashed var(--c5); outline-offset: 3px; }
+.reply-email:focus-visible { outline: 2px solid var(--c5); outline-offset: 2px; }
 
 .contact { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 
 .btn-small {
-  font-size: 20px;
-  padding: 2px 8px 4px;
+  font-size: 14px;
+  padding: 7px 14px;
 }
 
 .contact-list {
@@ -471,9 +482,9 @@ html:not([data-page="home"]) .bar { position: absolute; }
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  padding: 8px 10px 10px;
-  background: var(--c2);
-  border: 3px solid var(--c0);
+  padding: 10px 12px;
+  background: var(--soft);
+  border-radius: 14px;
 }
 .contact-value {
   flex: 1;
@@ -493,34 +504,34 @@ html:not([data-page="home"]) .bar { position: absolute; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--c1);
-  border-top: 3px solid var(--c0);
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
 }
 .tools-spacer { flex: 1; }
 .ink-meter {
   width: 80px;
-  height: 10px;
+  height: 8px;
   padding: 2px;
-  border: 3px solid var(--c4);
-  background: var(--c2);
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
 }
 #ink-fill {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--c0);
+  border-radius: 999px;
+  background: var(--c4);
 }
 /* Out of ink: the dip button blinks for attention */
 #ink-dip.is-low { animation: low-ink 0.8s steps(1) infinite; }
-@keyframes low-ink { 50% { background: var(--c5); } }
+@keyframes low-ink { 50% { background: rgba(241, 230, 218, 0.35); } }
 .letter-status {
   margin: 0;
-  padding: 0 12px 10px;
-  background: var(--c1);
+  padding: 0 14px 14px;
   color: var(--c4);
-  font-size: 20px;
+  font-size: 14px;
 }
 
 /* ---------- Work ---------- */
@@ -530,15 +541,12 @@ html:not([data-page="home"]) .bar { position: absolute; }
   padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
 }
 .section-title {
-  justify-self: start;
-  width: fit-content;
-  margin: 0 0 20px;
-  padding: 4px 12px 6px;
-  font-family: 'Silkscreen', monospace;
-  font-size: clamp(22px, 2.4vw, 32px);
-  font-weight: normal;
+  margin: 0 0 24px;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   color: var(--c5);
-  background: var(--c0);
 }
 .work-featured {
   display: grid;
@@ -569,13 +577,12 @@ html:not([data-page="home"]) .bar { position: absolute; }
 /* Compact, so the honeycomb under the cards shows on a laptop screen */
 .work-featured .card-text { font-size: 15px; }
 .explore-title {
-  margin: 0 0 20px;
-  padding: 2px 10px 4px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 18px;
-  font-weight: normal;
-  color: var(--c5);
-  background: var(--c0);
+  margin: 0 0 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c4);
 }
 .honeycomb {
   display: grid;
@@ -592,7 +599,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
   padding: 4px;
   color: var(--c5);
   text-decoration: none;
-  transition: transform 0.12s steps(2);
+  transition: transform 0.2s ease;
 }
 .hex-art {
   display: block;
@@ -612,19 +619,22 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .hex-name {
   max-width: 132px;
-  padding: 0 6px 2px;
-  font-size: 18px;
-  line-height: 1.1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
   text-align: center;
-  background: var(--c0);
+  color: var(--c4);
 }
 .hex:hover,
 .hex:focus-visible { transform: translateY(-6px); }
 .hex:hover .hex-art,
 .hex:focus-visible .hex-art { background: var(--c5); }
+.hex:hover .hex-name,
+.hex:focus-visible .hex-name { color: var(--c5); }
 .hex:focus-visible {
-  outline: 3px dashed var(--c5);
+  outline: 2px solid var(--c5);
   outline-offset: 2px;
+  border-radius: 12px;
 }
 
 /* Wide screens: one zigzag row of six */
@@ -632,34 +642,38 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .honeycomb { display: flex; gap: 0 6px; }
   .honeycomb .hex:nth-child(even) { margin-top: 30px; }
   .honeycomb .hex-art { width: 84px; }
-  .honeycomb .hex-name { max-width: 112px; font-size: 17px; }
+  .honeycomb .hex-name { max-width: 112px; }
 }
 
-/* A project card: a small window that is one big link */
+/* A project card: one big link, softly raised */
 .card {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
   color: var(--c5);
   text-decoration: none;
-  background: var(--c1);
-  transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .card:hover,
 .card:focus-visible {
-  transform: translate(-4px, -4px);
-  box-shadow: 10px 10px 0 var(--c0);
+  transform: translateY(-4px);
+  border-color: rgba(241, 230, 218, 0.22);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.34);
 }
 .card:focus-visible {
-  outline: 3px dashed var(--c5);
-  outline-offset: 4px;
+  outline: 2px solid var(--c5);
+  outline-offset: 3px;
 }
 .card-image {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--c0);
-  border-bottom: 3px solid var(--c0);
 }
 .card-image img {
   display: block;
@@ -675,21 +689,22 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .card-title {
   margin: 0;
-  font-family: 'Silkscreen', monospace;
-  font-size: 20px;
-  font-weight: normal;
-  line-height: 1.2;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 .card-meta {
   color: var(--c4);
-  font-size: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .card-text {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--c5);
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(241, 230, 218, 0.85);
 }
 /* The smaller cards under "More projects" */
 .work-more .card-title { font-size: 16px; }
@@ -698,8 +713,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 
 /* ---------- Project page ---------- */
 /* One centered column: title, facts, summary, buttons, then picture -> label ->
-   caption blocks. The pixel fonts stay for headings and labels; the words people
-   read (summary, captions) are set in Inter. */
+   caption blocks */
 
 .project-page {
   position: relative;
@@ -717,9 +731,10 @@ html:not([data-page="home"]) .bar { position: absolute; }
   grid-template-columns: repeat(4, minmax(0, auto));
   justify-content: start;
   gap: 8px 28px;
-  margin: 0 0 18px;
-  padding: 10px 14px 12px;
-  background: var(--c0);
+  margin: 0 0 20px;
+  padding: 14px 18px;
+  background: var(--soft);
+  border-radius: 14px;
 }
 .project-facts div {
   display: grid;
@@ -728,20 +743,20 @@ html:not([data-page="home"]) .bar { position: absolute; }
   min-width: 0;
 }
 .project-facts dt {
-  font-family: 'Silkscreen', monospace;
   font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--c4);
   text-transform: uppercase;
 }
 .project-facts dd {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.15;
+  font-size: 14px;
+  line-height: 1.4;
   color: var(--c5);
 }
 .project-summary {
   margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.6;
   color: var(--c5);
@@ -767,7 +782,9 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .embed-frame {
   display: block;
   width: 100%;
-  border: 3px solid var(--c0);
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
   background: var(--c0);
 }
 .section-image img {
@@ -778,8 +795,8 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .section-image[data-lightbox] { cursor: zoom-in; }
 .section-image:focus-visible,
 .embed-load:focus-visible {
-  outline: 3px dashed var(--c5);
-  outline-offset: 4px;
+  outline: 2px solid var(--c5);
+  outline-offset: 3px;
 }
 .project-section video { height: auto; aspect-ratio: 16 / 9; }
 .embed-load,
@@ -806,17 +823,18 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .section-label {
   display: inline-block;
-  margin-bottom: 6px;
-  padding: 1px 8px 3px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 12px;
-  color: var(--c0);
-  background: var(--c4);
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--c4);
+  background: rgba(241, 230, 218, 0.08);
+  border-radius: 999px;
   text-transform: uppercase;
 }
 .project-section figcaption p {
   margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.6;
   color: var(--c5);
@@ -824,8 +842,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .project-note {
   margin: 40px 0 0;
   padding-top: 14px;
-  border-top: 2px dashed var(--c3);
-  font-family: 'Inter', system-ui, sans-serif;
+  border-top: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.6;
   color: var(--c4);
@@ -840,7 +857,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 .dice { transition: none; }
 .dice.is-rolling { pointer-events: none; }
 .dice-readout {
-  font-size: 20px;
+  font-size: 14px;
   color: var(--c4);
   white-space: nowrap;
   overflow: hidden;
@@ -853,9 +870,10 @@ html:not([data-page="home"]) .bar { position: absolute; }
   max-width: min(1400px, 94vw);
   max-height: 94vh;
   padding: 12px 12px 8px;
-  border: 3px solid var(--c0);
-  background: var(--c1);
-  box-shadow: 8px 8px 0 var(--c0);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 .lightbox::backdrop { background: rgba(42, 30, 21, 0.86); }
 .lightbox img {
@@ -868,7 +886,6 @@ html:not([data-page="home"]) .bar { position: absolute; }
   max-width: 720px;
   margin: 10px auto 0;
   padding-right: 48px;
-  font-family: 'Inter', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   color: var(--c5);
@@ -895,19 +912,19 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .tools-spacer { flex-basis: 100%; } /* the reply field and send drop to their own row */
   .reply-email { flex: 1; width: auto; }
   .bio-title { font-size: 24px; }
-  .window-body { padding: 16px; }
+  .window-body { padding: 22px 18px; }
   /* The header fits one row: OZ and all three nav buttons */
   .bar { gap: 8px; }
   nav { gap: 6px; }
-  .btn, .handle { font-size: 20px; padding: 2px 6px 4px; }
-  .tagline { font-size: 18px; }
+  .btn, .handle { font-size: 14px; padding: 7px 12px; }
+  .tagline { font-size: 17px; }
   .scroll-hint { left: 12px; } /* clear of the face game's buttons */
   .work-featured, .work-more { grid-template-columns: 1fr; gap: 24px; }
   .project-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
   .project-body { padding: 20px 16px; }
   .honeycomb { grid-template-columns: repeat(7, minmax(0, 46px)); }
   .hex-art { width: 84px; }
-  .hex-name { max-width: 100px; font-size: 16px; }
+  .hex-name { max-width: 100px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-page="home"] { scroll-behavior: auto; }
@@ -918,5 +935,5 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .ut { animation: none; -webkit-text-fill-color: currentColor; background: none; }
   .btn-glisten { animation: none; background: #BF5700; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
-  .btn { transition: none; }
+  .btn, .card { transition: none; }
 }

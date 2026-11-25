@@ -84,7 +84,6 @@ function setupDice(current) {
 
   document.title = `${project.title} · Oz'Folio`;
   title.textContent = project.title;
-  document.getElementById('project-file').textContent = `${project.slug}.exe`;
   document.getElementById('project-summary').textContent = project.summary;
 
   // The facts bar: Role · Tools · Timeline · Type
