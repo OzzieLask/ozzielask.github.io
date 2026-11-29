@@ -1,7 +1,7 @@
 // Placeholder content — swap these out
 const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
-const TAGLINE = 'Interaction designer who researches, designs, and builds playful interfaces.';
+const TAGLINE = 'Creative Interaction designer who prototypes with AI. Researches, designs, and builds.';
 // The nav, in scroll order. Each is a section of index.html.
 const LINKS = [
   { label: 'About', id: 'about' },
