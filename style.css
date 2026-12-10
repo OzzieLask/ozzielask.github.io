@@ -393,7 +393,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
   50%, 100% { background-position: 0 0; filter: drop-shadow(2px 2px 0 var(--c0)); }
 }
 
-/* The photo booth: a square photo with the sticker sheet below it (the bottom
+/* The photo booth: a square photo with the outfit rack below it (the bottom
    fifth). playground.js draws both into its own finer-pixel canvas. */
 .play-slot {
   position: relative;
@@ -408,12 +408,24 @@ html:not([data-page="home"]) .bar { position: absolute; }
   image-rendering: crisp-edges;
   image-rendering: pixelated;
 }
-.play-cycle {
+/* The outfit buttons: see-through, over the wardrobe strip the canvas draws */
+.play-outfits {
   position: absolute;
-  z-index: 1;
-  right: 10px;
-  bottom: calc(20% + 10px); /* the photo's corner, above the sticker sheet */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20%;
+  display: flex;
 }
+.play-outfit {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+.play-outfit:focus-visible { outline: 2px solid var(--c5); outline-offset: -4px; }
 .play-empty {
   position: absolute;
   inset: 0;
