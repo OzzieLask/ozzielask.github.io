@@ -281,7 +281,15 @@ html:not([data-page="home"]) .bar { position: absolute; }
   gap: 40px;
   align-items: start;
   max-width: 1240px;
+  margin: 0 auto; /* centered on wide screens, not stuck to the left */
   padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
+}
+/* On short screens the booth (taller than it is wide) would run off the bottom:
+   narrow it so it fits under the header, centered in its column */
+.about .window-screen {
+  width: 100%;
+  max-width: max(280px, calc((var(--screen-h, 100vh) - 220px) * 0.8));
+  justify-self: center;
 }
 
 /* Old-computer window: dark title bar with stripes, hard shadow */
@@ -558,6 +566,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 
 .work {
   max-width: 1240px;
+  margin: 0 auto;
   padding: calc(var(--margin) * 0.6 + 88px) var(--margin) var(--margin);
 }
 .section-title {
