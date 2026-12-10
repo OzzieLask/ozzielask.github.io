@@ -1,8 +1,7 @@
 // Playground: a pixel portrait of me that pays attention. A photo, dithered
 // at finer pixels than the rest of the site, faked into moving: the head is
 // warped a little toward the pointer (the face moves more than its outline, so
-// it reads as a turn), the irises slide inside the eyes, and the eyelids are
-// painted in from the skin above them. It blinks, falls asleep when nobody's
+// it reads as a turn) and the irises slide inside the eyes. It falls asleep when nobody's
 // around, gets dizzy if you circle it fast, flinches when you click it, and
 // glances at whatever link or button you're about to press anywhere on the page.
 // A row of outfit buttons along the bottom dresses it up, and the button in the
@@ -143,7 +142,6 @@ const TURN = 0.016;          // how far the head slides toward the pointer, as a
 const TURN_FEATURES = 0.012; // and how much further the face itself goes
 const TILT = 0.035;          // radians the head leans toward the pointer's side
 const LOOK_EASE = 0.12;      // how quickly it turns to a new spot
-const BLINK_MS = 140;        // one blink, closed and open again
 const SLEEP_AFTER_MS = 8000; // nobody moving for this long and it nods off
 const FALL_ASLEEP_MS = 1600; // the eyes take this long to close
 const DIZZY_TURNS = 2.2;     // circles around the face, fast, before it gets dizzy
@@ -157,8 +155,6 @@ const worn = new Set(); // outfit names
 const mood = {
   look: { x: 0, y: 0 },   // where it's looking, -1 to 1 each way, eased
   target: { x: 0, y: 0 },
-  blink: 0,               // 0 open to 1 shut
-  nextBlink: 0,
   lastMove: 0,            // when the pointer last moved
   lastPointer: null,
   asleep: 0,              // 0 awake to 1 fast asleep, eased
@@ -401,15 +397,6 @@ function feel(now) {
   mood.look.x += (mood.target.x - mood.look.x) * ease;
   mood.look.y += (mood.target.y - mood.look.y) * ease;
 
-  // Blinks every few seconds
-  if (!mood.nextBlink) mood.nextBlink = now + random(1500, 4500);
-  let blink = 0;
-  if (!reducedMotion && now > mood.nextBlink) {
-    const t = (now - mood.nextBlink) / BLINK_MS;
-    blink = t < 0.5 ? t * 2 : 2 - t * 2;
-    if (t >= 1) mood.nextBlink = now + random(2000, 5500) * (random() < 0.2 ? 0.15 : 1); // sometimes a double blink
-  }
-  mood.blink = max(blink, mood.asleep, flinching(now) ? 1 : 0);
 }
 
 function dizzy(now) {
@@ -512,11 +499,10 @@ function paintPhoto(now) {
     }
     return { x: constrain(p.eyeX * 1.6, -1, 1), y: constrain(p.eyeY * 1.6, -1, 1) };
   });
-  const blink = mood.blink;
   booth.pose = p;
 
   // Holding still: the same picture as last frame
-  const key = [p.sx, p.sy, p.fx, p.fy, p.tilt * 100, p.lift, gaze[0].x, gaze[0].y, gaze[1].x, gaze[1].y, blink * 10]
+  const key = [p.sx, p.sy, p.fx, p.fy, p.tilt * 100, p.lift, gaze[0].x, gaze[0].y, gaze[1].x, gaze[1].y]
     .map((v) => v.toFixed(1)).join();
   if (key === booth.warpKey) {
     buf.set(booth.warped);
@@ -551,9 +537,7 @@ function paintPhoto(now) {
         }
       }
 
-      // The irises slide inside the eyes; the lids come down over them
-      let lid = false;
-      let lash = false;
+      // The irises slide inside the eyes
       for (let k = 0; k < 2; k++) {
         const e = eyes[k];
         const eyeRx = FACE.eyes[k].rx * photo.w;
@@ -567,25 +551,8 @@ function paintPhoto(now) {
           qx -= gaze[k].x * eyeRx * 0.45 * give;
           qy -= gaze[k].y * eyeRy * 0.2 * give;
         }
-        if (blink > 0 && Math.abs(nx) < 1.05) {
-          const top = -1.7 + 3.1 * blink; // the lid's edge, in eye heights
-          const edge = ny - top;
-          const inside = nx * nx + (ny / 1.7) ** 2 < 1;
-          if (inside && edge < 0) lid = { e, k };
-          if (inside && edge >= 0 && edge < 0.9 && blink > 0.4) lash = true;
-          if (blink >= 1 && Math.abs(ny - (0.35 - 0.3 * nx * nx)) < 0.55) lash = true;
-        }
       }
-
-      if (lash) {
-        rgb[0] = 70; rgb[1] = 45; rgb[2] = 35;
-      } else if (lid) {
-        // Lid skin is borrowed from just above the eye
-        const e = FACE.eyes[lid.k];
-        sample(x - eyes[lid.k].x + e.x * photo.w, e.y * photo.h - e.ry * photo.h * 2.4 + (y - eyes[lid.k].y) * 0.3, rgb);
-      } else {
-        sample(qx, qy, rgb);
-      }
+      sample(qx, qy, rgb);
       buf[y * w + x] = rgbIndex(rgb[0], rgb[1], rgb[2], x, y);
     }
   }
