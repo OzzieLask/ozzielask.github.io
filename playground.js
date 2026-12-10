@@ -1,29 +1,63 @@
-// Playground: a pixel portraitImg of me that pays attention. One photo, dithered
+// Playground: a pixel portrait of me that pays attention. A photo, dithered
 // at finer pixels than the rest of the site, faked into moving: the head is
 // warped a little toward the pointer (the face moves more than its outline, so
 // it reads as a turn), the irises slide inside the eyes, and the eyelids are
 // painted in from the skin above them. It blinks, falls asleep when nobody's
 // around, gets dizzy if you circle it fast, flinches when you click it, and
 // glances at whatever link or button you're about to press anywhere on the page.
-// A row of outfit buttons along the bottom dresses it up.
+// A row of outfit buttons along the bottom dresses it up, and the button in the
+// corner swaps to the other photo.
 //
 // The booth draws into its own canvas inside #play-slot (the main art canvas
 // can't draw pixels this small), but it plugs into the shared engine like the
 // other games for drawing and input.
 
-// crop: the square of the source photo to show, [left, top, size] in source px
-const PORTRAIT = { src: 'mes/part3.webp', crop: [443, 537, 364] };
-
-// Where things are in that crop, as fractions of its width and height
-const FACE = {
-  head: { x: 0.5, y: 0.42, rx: 0.27, ry: 0.29 },     // hair to chin, ear to ear
-  features: { x: 0.5, y: 0.49, rx: 0.15, ry: 0.15 }, // eyes, nose, mouth: they turn further than the head
-  pivot: { x: 0.5, y: 0.8 },                         // the neck, where the head tilts from
-  eyes: [{ x: 0.421, y: 0.444 }, { x: 0.567, y: 0.432 }],
-  eye: { rx: 0.032, ry: 0.012 },
-  brows: [{ x: 0.42, y: 0.4 }, { x: 0.565, y: 0.39 }],
-  brow: { rx: 0.06, ry: 0.025 },
-};
+// crop: the square of the source photo to show, [left, top, size] in source px.
+// face: where things are in that crop, as fractions of its width and height.
+// spots: where each outfit sits (its center, or its bottom for hats).
+const PORTRAITS = [
+  {
+    src: 'mes/part3.webp', crop: [443, 537, 364],
+    face: {
+      head: { x: 0.5, y: 0.42, rx: 0.27, ry: 0.29 },     // hair to chin, ear to ear
+      features: { x: 0.5, y: 0.49, rx: 0.15, ry: 0.15 }, // eyes, nose, mouth: they turn further than the head
+      pivot: { x: 0.5, y: 0.8 },                         // the neck, where the head tilts from
+      eyes: [{ x: 0.421, y: 0.444, rx: 0.032, ry: 0.012 }, { x: 0.567, y: 0.432, rx: 0.032, ry: 0.012 }],
+      brows: [{ x: 0.42, y: 0.4 }, { x: 0.565, y: 0.39 }],
+      brow: { rx: 0.06, ry: 0.025 },
+    },
+    spots: {
+      shades: { x: 0.494, y: 0.442, width: 0.28 },
+      'party hat': { x: 0.45, y: 0.27, width: 0.16 },
+      crown: { x: 0.5, y: 0.28, width: 0.24 },
+      mustache: { x: 0.503, y: 0.55, width: 0.15 },
+      'bow tie': { x: 0.5, y: 0.88, width: 0.15 },
+    },
+  },
+  {
+    // Three-quarter view, flipped so it faces into the page
+    src: 'mes/part1.webp', mirror: true, crop: [0, 303, 888],
+    face: {
+      head: { x: 0.53, y: 0.41, rx: 0.23, ry: 0.26 },
+      features: { x: 0.42, y: 0.46, rx: 0.12, ry: 0.13 },
+      pivot: { x: 0.53, y: 0.78 },
+      eyes: [{ x: 0.377, y: 0.418, rx: 0.016, ry: 0.009 }, { x: 0.457, y: 0.419, rx: 0.03, ry: 0.01 }],
+      brows: [{ x: 0.38, y: 0.392 }, { x: 0.46, y: 0.387 }],
+      brow: { rx: 0.045, ry: 0.02 },
+    },
+    spots: {
+      shades: { x: 0.42, y: 0.42, width: 0.2 },
+      'party hat': { x: 0.52, y: 0.255, width: 0.14 },
+      crown: { x: 0.53, y: 0.26, width: 0.21 },
+      mustache: { x: 0.41, y: 0.505, width: 0.11 },
+      'bow tie': { x: 0.53, y: 0.76, width: 0.13 },
+    },
+  },
+];
+let portraitNow = 0;
+let PORTRAIT = PORTRAITS[0];
+let FACE = PORTRAIT.face;
+const portraitImgs = PORTRAITS.map(() => null);
 
 // Outfit art, one letter per pixel ('.' is clear). Each letter is a web-safe
 // color as red, green, blue levels from 0 to 5.
@@ -31,11 +65,10 @@ const OUTFIT_INKS = {
   K: [0, 0, 0], W: [5, 5, 5], R: [5, 0, 0], Y: [5, 5, 0],
   P: [5, 2, 4], G: [5, 4, 0], B: [0, 3, 5], D: [1, 1, 1],
 };
-// at: where it sits on the face (its center, or its bottom for hats); width: as
-// a share of the photo; group: only one of a group is worn at a time
+// group: only one of a group is worn at a time; sits: a hat, placed by its bottom
 const OUTFITS = [
   {
-    name: 'shades', at: { x: 0.494, y: 0.442 }, width: 0.28, group: 'eyes',
+    name: 'shades', group: 'eyes',
     art: [
       'KKKKKKKKKKKKKKKKKKKK',
       'KDDDDDDKKKKKKDDDDDDK',
@@ -45,7 +78,7 @@ const OUTFITS = [
     ],
   },
   {
-    name: 'party hat', at: { x: 0.45, y: 0.27 }, width: 0.16, group: 'head', sits: true,
+    name: 'party hat', group: 'head', sits: true,
     art: [
       '.....W.....',
       '....WWW....',
@@ -63,7 +96,7 @@ const OUTFITS = [
     ],
   },
   {
-    name: 'crown', at: { x: 0.5, y: 0.28 }, width: 0.24, group: 'head', sits: true,
+    name: 'crown', group: 'head', sits: true,
     art: [
       'K.....K.....K',
       'KK...KGK...KK',
@@ -76,7 +109,7 @@ const OUTFITS = [
     ],
   },
   {
-    name: 'mustache', at: { x: 0.503, y: 0.55 }, width: 0.15, group: 'mouth',
+    name: 'mustache', group: 'mouth',
     art: [
       '.KK..........KK.',
       'K...KKK..KKK...K',
@@ -86,7 +119,7 @@ const OUTFITS = [
     ],
   },
   {
-    name: 'bow tie', at: { x: 0.5, y: 0.88 }, width: 0.15, group: 'neck',
+    name: 'bow tie', group: 'neck',
     art: [
       'KK.........KK',
       'KRK.......KRK',
@@ -119,7 +152,7 @@ const FLINCH_MS = 420;
 const CHUNK_MAX = 9;         // the biggest pixel blocks while scrolling in or out
 
 let booth = null;   // the booth's own canvas, buffers and layout, sized to the slot
-let portraitImg = null; // the loaded photo
+let portraitImg = null; // the photo showing, once loaded
 const worn = new Set(); // outfit names
 const mood = {
   look: { x: 0, y: 0 },   // where it's looking, -1 to 1 each way, eased
@@ -142,12 +175,30 @@ registerGame('about', {
     for (const outfit of OUTFITS) outfit.sprite = buildArt(outfit.art);
     for (const [name, rows] of Object.entries(MARKS)) MARKS[name] = buildArt(rows);
 
-    const img = new Image();
-    img.onload = () => {
-      portraitImg = img;
-      if (booth) booth.sourceKey = null;
-    };
-    img.src = PORTRAIT.src;
+    PORTRAITS.forEach((p, i) => {
+      const img = new Image();
+      img.onload = () => {
+        portraitImgs[i] = img;
+        if (i === portraitNow) {
+          portraitImg = img;
+          if (booth) booth.sourceKey = null;
+        }
+      };
+      img.src = p.src;
+    });
+
+    // Swap to the other photo
+    const swap = document.getElementById('play-cycle');
+    swap?.addEventListener('click', () => {
+      portraitNow = (portraitNow + 1) % PORTRAITS.length;
+      PORTRAIT = PORTRAITS[portraitNow];
+      FACE = PORTRAIT.face;
+      portraitImg = portraitImgs[portraitNow];
+      booth.sourceKey = null;
+      mood.lastMove = millis();
+      swap.setAttribute('aria-label', `Next photo (showing ${portraitNow + 1} of ${PORTRAITS.length})`);
+      swap.title = swap.getAttribute('aria-label');
+    });
 
     const slot = document.getElementById('play-slot');
     const canvas = document.createElement('canvas');
@@ -265,6 +316,10 @@ function buildSource() {
     const [sx, sy, size] = PORTRAIT.crop;
     const ctx = canvas2d(photo.w, photo.h);
     ctx.imageSmoothingQuality = 'high';
+    if (PORTRAIT.mirror) {
+      ctx.translate(photo.w, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.drawImage(portraitImg, sx, sy, size, size, 0, 0, photo.w, photo.h);
     const data = ctx.getImageData(0, 0, photo.w, photo.h).data;
     for (let i = 0; i < n; i++) {
@@ -443,8 +498,6 @@ function paintPhoto(now) {
 
   const p = pose(now);
   const eyes = FACE.eyes.map((e) => placePoint(e.x, e.y, p));
-  const eyeRx = FACE.eye.rx * photo.w;
-  const eyeRy = FACE.eye.ry * photo.h;
   const brows = FACE.brows.map((b) => placePoint(b.x, b.y, p));
   const browRx = FACE.brow.rx * photo.w;
   const browRy = FACE.brow.ry * photo.h;
@@ -503,6 +556,8 @@ function paintPhoto(now) {
       let lash = false;
       for (let k = 0; k < 2; k++) {
         const e = eyes[k];
+        const eyeRx = FACE.eyes[k].rx * photo.w;
+        const eyeRy = FACE.eyes[k].ry * photo.h;
         const nx = (x - e.x) / eyeRx;
         const ny = (y - e.y) / eyeRy;
         const r = nx * nx + ny * ny;
@@ -527,7 +582,7 @@ function paintPhoto(now) {
       } else if (lid) {
         // Lid skin is borrowed from just above the eye
         const e = FACE.eyes[lid.k];
-        sample(x - eyes[lid.k].x + e.x * photo.w, e.y * photo.h - eyeRy * 2.4 + (y - eyes[lid.k].y) * 0.3, rgb);
+        sample(x - eyes[lid.k].x + e.x * photo.w, e.y * photo.h - e.ry * photo.h * 2.4 + (y - eyes[lid.k].y) * 0.3, rgb);
       } else {
         sample(qx, qy, rgb);
       }
@@ -564,8 +619,9 @@ function drawOutfits() {
   for (const outfit of OUTFITS) {
     if (!worn.has(outfit.name)) continue;
     const st = outfit.sprite;
-    const s = max(1, round(outfit.width * photo.w / st.w));
-    const at = placePoint(outfit.at.x, outfit.at.y, booth.pose);
+    const spot = PORTRAIT.spots[outfit.name];
+    const s = max(1, round(spot.width * photo.w / st.w));
+    const at = placePoint(spot.x, spot.y, booth.pose);
     const left = round(at.x - st.w * s / 2);
     const top = round(outfit.sits ? at.y - st.h * s : at.y - st.h * s / 2);
     stamp(st, left, top, s, photo.h);

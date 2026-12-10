@@ -408,6 +408,12 @@ html:not([data-page="home"]) .bar { position: absolute; }
   image-rendering: crisp-edges;
   image-rendering: pixelated;
 }
+.play-cycle {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: calc(20% + 10px); /* the photo's corner, above the outfit rack */
+}
 /* The outfit buttons: see-through, over the wardrobe strip the canvas draws */
 .play-outfits {
   position: absolute;
