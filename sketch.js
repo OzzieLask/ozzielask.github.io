@@ -336,6 +336,8 @@ function setup() {
   document.addEventListener('mouseout', (event) => {
     if (!event.relatedTarget) pointer = null;
   });
+  // The loading screen (index.html) waits for this
+  dispatchEvent(new Event('oz:ready'));
   // Redraw the name once the pixel font has loaded
   document.fonts.load(`16px ${TITLE_FONT}`).then(() => {
     if (tinyWindow) return;

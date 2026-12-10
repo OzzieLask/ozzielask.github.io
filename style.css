@@ -951,3 +951,83 @@ html:not([data-page="home"]) .bar { position: absolute; }
   .btn-glisten-gold { animation: none; background: #A8741F; }
   .btn { transition: none; }
 }
+
+/* ---------- The loading screen (index.html) ----------
+   A big OZ, the corner button at 4x, fills with pixel rows from the bottom
+   (the light side shows the button's hover look), then flies into the corner. */
+html.is-loading { overflow: hidden; }
+html.is-loading #handle { visibility: hidden; }
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--bg), var(--bg-deep));
+  transition: opacity 320ms steps(4);
+}
+.loader-box {
+  position: relative;
+  width: 208px;
+  height: 168px;
+  box-sizing: border-box;
+  border: 6px solid var(--c5);
+  background: var(--c0);
+  box-shadow: 16px 16px 0 var(--c0);
+  transition: transform 440ms steps(8);
+  transform-origin: center;
+}
+.loader-oz,
+.loader-fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 96px;
+  line-height: 1;
+  padding-bottom: 8px;
+  color: var(--c5);
+  user-select: none;
+}
+.loader-fill {
+  padding: 0;
+  background: var(--c5);
+  clip-path: inset(100% 0 0 0);
+}
+.loader-fill .loader-oz { color: var(--c0); }
+/* A dithered row just above the fill line, so it rises in pixels, not a hard edge */
+.loader-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background:
+    linear-gradient(45deg, var(--c5) 25%, transparent 25%, transparent 75%, var(--c5) 75%) 0 0 / 8px 8px,
+    linear-gradient(45deg, var(--c5) 25%, transparent 25%, transparent 75%, var(--c5) 75%) 4px 4px / 8px 8px;
+  image-rendering: pixelated;
+}
+.loader-edge[hidden] { display: none; }
+.loader-pct {
+  position: relative;
+  margin: 0;
+  font-size: 28px;
+  color: var(--c4);
+  min-width: 4ch;
+  text-align: center;
+  transition: opacity 160ms steps(2);
+}
+.loader.is-leaving::before,
+.loader.is-leaving .loader-pct { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .loader-box { transition: none; }
+  .loader.is-leaving { opacity: 0; transition: opacity 240ms steps(3); }
+}

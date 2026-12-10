@@ -319,6 +319,8 @@ function drawFace() {
   const now = millis();
   faceOY = Math.round(sectionTop('home'));
 
+  // Hold the whole face until the loading screen is gone, so it's seen
+  if (introAt !== null && document.documentElement.classList.contains('is-loading')) introAt = now + INTRO_HOLD_MS;
   if (introAt !== null && now >= introAt) {
     introAt = null;
     introFade = now;

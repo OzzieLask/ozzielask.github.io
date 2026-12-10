@@ -10,10 +10,104 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=61">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
+  <link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
+  <!-- The loading screen: a big OZ that fills up with pixels, then flies into the
+       OZ in the corner. It runs before anything else, so it's all inline here.
+       sketch.js fires 'oz:ready' when the art is set up. -->
+  <div class="loader" id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="loader-box" id="loader-box" aria-hidden="true">
+      <span class="loader-oz">OZ</span>
+      <span class="loader-edge" id="loader-edge"></span>
+      <span class="loader-fill" id="loader-fill"><span class="loader-oz">OZ</span></span>
+    </div>
+    <p class="loader-pct" id="loader-pct" aria-hidden="true">0%</p>
+  </div>
+  <noscript><style>.loader { display: none; } html.is-loading { overflow: auto; }</style></noscript>
+  <script>
+  (() => {
+    // Shown progress runs fast at first and slows as it nears the end, rising
+    // toward a ceiling that lifts as the real pieces arrive. Once everything is
+    // in (and at least MIN_MS has passed) it eases the rest of the way.
+    const MIN_MS = 1000;
+    const GIVE_UP_MS = 8000; // something failed to load: show the site anyway
+    const ROWS = 20;         // the fill rises in whole pixel rows
+    const root = document.documentElement;
+    root.classList.add('is-loading');
+    const loader = document.getElementById('loader');
+    const box = document.getElementById('loader-box');
+    const fill = document.getElementById('loader-fill');
+    const edge = document.getElementById('loader-edge');
+    const pct = document.getElementById('loader-pct');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = performance.now();
+    let real = 0;
+    let pageLoaded = false;
+    let artReady = false;
+    let shown = 0;
+    let finish = null; // { from, at } once it's running out the last stretch
+
+    const arrive = (share) => { real = Math.min(1, real + share); };
+    document.addEventListener('DOMContentLoaded', () => arrive(0.25), { once: true });
+    document.fonts?.ready.then(() => arrive(0.15));
+    addEventListener('load', () => { pageLoaded = true; arrive(0.3); }, { once: true });
+    addEventListener('oz:ready', () => { artReady = true; arrive(0.3); }, { once: true });
+
+    function paint(p) {
+      const rows = Math.floor(p * ROWS + 1e-6);
+      const top = 100 - rows / ROWS * 100;
+      fill.style.clipPath = `inset(${top}% 0 0 0)`;
+      edge.style.bottom = `${100 - top}%`;
+      edge.hidden = rows === 0 || rows === ROWS;
+      const n = Math.floor(p * 100 + 1e-6);
+      pct.textContent = `${n}%`;
+      loader.setAttribute('aria-valuenow', String(n));
+    }
+
+    function tick(now) {
+      const t = now - start;
+      const done = (pageLoaded && artReady) || t > GIVE_UP_MS;
+      if (done && t >= MIN_MS && !finish) finish = { from: shown, at: now };
+      if (finish) {
+        const k = Math.min(1, (now - finish.at) / 350);
+        shown = finish.from + (1 - finish.from) * (1 - (1 - k) ** 3);
+        paint(shown);
+        if (k >= 1) return leave();
+      } else {
+        const ceiling = 0.55 + 0.4 * real;
+        shown = Math.max(shown, ceiling * (1 - Math.exp(-t / 450)));
+        paint(shown);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // Full: the big OZ flies into the corner OZ while the screen behind it clears
+    function leave() {
+      const handle = document.getElementById('handle');
+      const to = handle?.getBoundingClientRect();
+      const from = box.getBoundingClientRect();
+      const end = () => {
+        root.classList.remove('is-loading');
+        loader.remove();
+      };
+      if (calm || !to || !to.width) {
+        loader.classList.add('is-leaving');
+        setTimeout(end, 250);
+        return;
+      }
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      box.style.transform = `translate(${dx}px, ${dy}px) scale(${to.width / from.width}, ${to.height / from.height})`;
+      loader.classList.add('is-leaving');
+      setTimeout(end, 480);
+    }
+
+    requestAnimationFrame(tick);
+    // Animation frames pause in background tabs; never leave the screen covered for long
+    setTimeout(() => { if (loader.isConnected && !finish) { finish = { from: shown, at: performance.now() }; paint(1); leave(); } }, GIVE_UP_MS + 2000);
+  })();
+  </script>
   <header class="bar">
     <a class="btn handle" id="handle" href="#home" aria-label="Home"></a>
     <nav id="nav"></nav>
@@ -140,11 +234,13 @@
     </section>
   </main>
 
-  <script src="projects.js?v=58"></script>
-  <script src="sketch.js?v=58"></script>
-  <script src="face.js?v=58"></script>
-  <script src="playground.js?v=58"></script>
-  <script src="work.js?v=58"></script>
-  <script src="letter.js?v=58"></script>
+  <!-- p5 loads here, not in the head, so the loading screen shows while it downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
+  <script src="projects.js?v=59"></script>
+  <script src="sketch.js?v=59"></script>
+  <script src="face.js?v=59"></script>
+  <script src="playground.js?v=59"></script>
+  <script src="work.js?v=59"></script>
+  <script src="letter.js?v=59"></script>
 </body>
 </html>
