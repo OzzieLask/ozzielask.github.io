@@ -508,6 +508,9 @@ html:not([data-page="home"]) .bar { position: absolute; }
   color: var(--c5);
   overflow-wrap: anywhere;
 }
+.contact-link { text-decoration: none; }
+.contact-link:hover,
+.contact-link:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 
 /* The paper is see-through: letter.js draws it on the canvas behind */
 .letter-slot {
