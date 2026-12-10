@@ -40,7 +40,11 @@ const PORTRAITS = [
       head: { x: 0.53, y: 0.41, rx: 0.23, ry: 0.26 },
       features: { x: 0.42, y: 0.46, rx: 0.12, ry: 0.13 },
       pivot: { x: 0.53, y: 0.78 },
-      eyes: [{ x: 0.377, y: 0.418, rx: 0.016, ry: 0.009 }, { x: 0.457, y: 0.419, rx: 0.03, ry: 0.01 }],
+      // lidSkin: the brows sit too close above these eyes, so the lids borrow cheek skin from here
+      eyes: [
+        { x: 0.379, y: 0.418, rx: 0.013, ry: 0.009, lidSkin: { x: 0.4, y: 0.445 } },
+        { x: 0.457, y: 0.419, rx: 0.03, ry: 0.01, lidSkin: { x: 0.47, y: 0.458 } },
+      ],
       brows: [{ x: 0.38, y: 0.392 }, { x: 0.46, y: 0.387 }],
       brow: { rx: 0.045, ry: 0.02 },
     },
@@ -502,8 +506,12 @@ function paintPhoto(now) {
   booth.pose = p;
 
   // Holding still: the same picture as last frame
-  const key = [p.sx, p.sy, p.fx, p.fy, p.tilt * 100, p.lift, gaze[0].x, gaze[0].y, gaze[1].x, gaze[1].y]
+  // Dozing off, the lids slowly come down (eased so they droop, then drop)
+  const shut = reducedMotion ? 0 : mood.asleep * mood.asleep * (3 - 2 * mood.asleep);
+  const key = [p.sx, p.sy, p.fx, p.fy, p.tilt * 100, p.lift, gaze[0].x, gaze[0].y, gaze[1].x, gaze[1].y, shut * 10]
     .map((v) => v.toFixed(1)).join();
+  const lidRgb = [0, 0, 0];
+  const under = [0, 0, 0];
   if (key === booth.warpKey) {
     buf.set(booth.warped);
     return;
@@ -553,11 +561,54 @@ function paintPhoto(now) {
         }
       }
       sample(qx, qy, rgb);
+      if (shut > 0) for (let k = 0; k < 2; k++) closeEye(k, x, y, eyes[k], shut, rgb, lidRgb, under);
       buf[y * w + x] = rgbIndex(rgb[0], rgb[1], rgb[2], x, y);
     }
   }
   booth.warpKey = key;
   booth.warped = buf.slice(0, area);
+}
+
+// Lids sit in a little shadow: darker, but warmer, than the skin they borrow
+const LID_SHADE = [0.97, 0.9, 0.88];
+
+// Paint a closing eyelid over one pixel of rgb. The lid is skin borrowed from
+// just above the eye (fading to the skin just below it), with a soft edge all
+// round, a thin lash line along its bottom edge, and, once fully shut, the
+// sleepy downward curve of a closed eye.
+function closeEye(k, x, y, e, shut, rgb, lid, under) {
+  const { photo } = booth;
+  const home = FACE.eyes[k];
+  const rx = home.rx * photo.w * 1.15;
+  const ry = home.ry * photo.h * 1.9;
+  const nx = (x - e.x) / rx;
+  const ny = (y - e.y) / ry;
+  const rr = nx * nx + ny * ny;
+  if (rr >= 1) return;
+  // The lid's edge sweeps from the top of the eye to just past its middle
+  const edge = -1 + 1.35 * shut + 0.12 * (1 - nx * nx) * shut;
+  if (ny > edge + 0.12) return;
+  const sx = home.x * photo.w + (x - e.x);
+  if (home.lidSkin) {
+    const spot = home.lidSkin;
+    sample(spot.x * photo.w + (x - e.x) * 0.3, spot.y * photo.h + (y - e.y) * 0.3, lid);
+  } else {
+    sample(sx, home.y * photo.h - ry * 1.25 + ny * ry * 0.2, lid);
+  }
+  sample(sx, home.y * photo.h + ry * 1.1 + ny * ry * 0.2, under);
+  const t = home.lidSkin ? 0 : constrain((ny + 1) / 2, 0, 1) * 0.5;
+  const soft = constrain((1 - rr) / 0.35, 0, 1); // fades into the face at the rim
+  const cover = constrain((edge + 0.12 - ny) / 0.12, 0, 1) * soft;
+  for (let c = 0; c < 3; c++) {
+    const skin = lid[c] + (under[c] - lid[c]) * t;
+    rgb[c] += (skin * LID_SHADE[c] - rgb[c]) * cover;
+  }
+  // Lashes: a thin dark line riding the lid's edge, darkest in the middle
+  const lineY = edge * ry;
+  const d = Math.abs(y - e.y - lineY);
+  const ink = constrain(1 - d / max(1, ry * 0.16), 0, 1) * constrain((1 - Math.abs(nx)) * 3, 0, 1) * min(1, shut * 1.5);
+  const lash = [58, 38, 30];
+  for (let c = 0; c < 3; c++) rgb[c] += (lash[c] - rgb[c]) * ink * 0.85;
 }
 
 // The source photo at a booth point, blended from the four nearest pixels
