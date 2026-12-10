@@ -12,6 +12,7 @@ const LINKS = [
 // Where letters and faces get sent, and the Contact page links
 const EMAIL = 'ozzielask@utexas.edu';
 const LINKEDIN = 'https://www.linkedin.com/in/ozzielask';
+const GITHUB = 'https://github.com/OzzieLask';
 const FORMSPREE = 'https://formspree.io/f/xppqqrbg'; // letters and faces post here
 const EXPORT_SCALE = 6; // screen px per art px in saved and mailed images
 
@@ -27,6 +28,20 @@ const ICONS = {
     'X....X....X',
     'X.........X',
     'XXXXXXXXXXX',
+  ],
+  // The octocat, cut out of a round badge
+  github: [
+    '...XXXXX...',
+    '.XXXXXXXXX.',
+    '.XX.XXX.XX.',
+    'XXX.....XXX',
+    'XX.......XX',
+    'XX.......XX',
+    'XXX.....XXX',
+    'XXXX...XXXX',
+    '.X.X...XXX.',
+    '..XX...XX..',
+    '...X...X...',
   ],
   linkedin: [
     '.XXXXXXXXX.',
