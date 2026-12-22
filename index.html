@@ -3,14 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oz'Folio</title>
+  <title>Ozzie Lask · Oz'Folio</title>
+  <meta name="description" content="Portfolio of Ozzie Lask, an interaction designer and Arts and Entertainment Technologies student at UT Austin. Projects include PoseCraft, macRO Maker and CatalogWizard.">
+  <link rel="canonical" href="https://ozzielask.github.io/OzPort/">
+  <!-- The picture and text shown when someone shares the link -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ozzie Lask: interaction design portfolio">
+  <meta property="og:description" content="Portfolio of Ozzie Lask, an interaction designer and Arts and Entertainment Technologies student at UT Austin. Projects include PoseCraft, macRO Maker and CatalogWizard.">
+  <meta property="og:url" content="https://ozzielask.github.io/OzPort/">
+  <meta property="og:image" content="https://ozzielask.github.io/OzPort/work/posecraft/card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- For search engines and AI agents: who this is, and a plain-text copy of the site -->
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text version of this site">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "Ozzie Lask",
+      "url": "https://ozzielask.github.io/OzPort/",
+      "jobTitle": "Interaction designer",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "The University of Texas at Austin" },
+      "knowsAbout": ["Interaction design", "Product design", "Prototyping", "UX research", "Accessibility"],
+      "sameAs": ["https://www.linkedin.com/in/ozzielask", "https://github.com/OzzieLask"]
+    }
+  }
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=63">
+  <link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
   <!-- The loading screen: a big OZ that fills up with pixels, then flies into the
@@ -119,6 +145,8 @@
     <!-- ===== HOME ===== face.js runs the face game here -->
     <section class="screen screen-full home" id="home">
       <h1 class="sr-only" id="name"></h1>
+      <!-- The face game is drawn on a canvas, so this says what it is to screen readers and AI agents -->
+      <p class="sr-only">The home screen is a small drag-and-drop game. Ozzie's portrait comes apart, and you drag the eyes, brows, nose, lips, ears and hair back onto the face. You can then download your version or mail it to Ozzie.</p>
       <!-- Under the face, centered: the face game's hint and buttons, the tagline (its
            first line is TAGLINE in sketch.js), then the first links. The face fills the
            space between the name and this block. -->
@@ -176,9 +204,27 @@
     <section class="screen work" id="work" aria-labelledby="work-title">
       <h2 class="section-title" id="work-title">Selected work</h2>
       <div class="work-featured" id="work-featured"></div>
+      <!-- Shown only without JavaScript. build-agents.mjs fills it from projects.js -->
+      <noscript>
+        <ul>
+          <!-- projects:start -->
+          <li><a href="project.html?p=posecraft">PoseCraft</a>: A Minecraft mod that turns your webcam into body language. Wave, lean or point, and your character does it too.</li>
+          <li><a href="project.html?p=macro-maker">macRO Maker</a>: A Roblox case study: a free Windows app that lets players move with any keys they choose, like IJKL for left-handed mouse users.</li>
+          <li><a href="project.html?p=maigic-8ball">MAIgic 8-Ball</a>: A Magic 8-Ball disguised as an all-knowing AI. Ask your phone a question out loud, shake it, and the ball on the big screen rolls until an answer floats up.</li>
+          <li><a href="project.html?p=catalog-wizard">CatalogWizard</a>: A case study reimagining the Austin Public Library catalog for kids: a storybook world with a magic search bar, built on real library results.</li>
+          <li><a href="project.html?p=chess-moron">Chess Moron</a>: A hands-on starter guide for total beginners: every lesson pairs a short, jargon-free explanation with a real board you can play with.</li>
+          <li><a href="project.html?p=singing-socks">Singing Socks</a>: A webcam puppet theatre where your hand is the puppet: pinch your thumb and index finger, and the sock puppets sing.</li>
+          <li><a href="project.html?p=habits-that-make-me">Habits That Make Me</a>: A data narrative that turns my real workout log into a glob of colored orbs, one per workout.</li>
+          <li><a href="project.html?p=da-gamas-journey">Da Gama's Journey</a>: An interactive history lesson: follow Vasco da Gama's voyage from Portugal around Africa to India, waypoint by waypoint.</li>
+          <li><a href="project.html?p=false-papers">False Papers</a>: A choose-your-own-adventure made in Twine: as a train station ticket clerk, check travelers' papers and decide who may pass.</li>
+          <li><a href="project.html?p=fall-deep">Fall Deep</a>: An exploratory group project: a Roblox empathy game that puts you in the place of a child waking up from anesthesia.</li>
+          <!-- projects:end -->
+        </ul>
+      </noscript>
       <!-- Every other project, as a small honeycomb of pixel icons right under the cards -->
       <section class="explore" aria-labelledby="explore-title">
         <h3 class="explore-title" id="explore-title">More projects</h3>
+        <div class="work-filters" id="work-filters" role="group" aria-label="Filter projects by what they're for"></div>
         <div class="honeycomb" id="honeycomb"></div>
       </section>
       <!-- The same projects as cards, for anyone who wants the pictures and blurbs -->
@@ -236,11 +282,11 @@
 
   <!-- p5 loads here, not in the head, so the loading screen shows while it downloads -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
-  <script src="projects.js?v=60"></script>
+  <script src="projects.js?v=70"></script>
   <script src="sketch.js?v=59"></script>
   <script src="face.js?v=59"></script>
   <script src="playground.js?v=60"></script>
-  <script src="work.js?v=59"></script>
+  <script src="work.js?v=70"></script>
   <script src="letter.js?v=59"></script>
 </body>
 </html>

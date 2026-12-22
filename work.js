@@ -10,13 +10,35 @@
 
   document.getElementById('work-featured').append(...featured.map((project) => workCard(project, 'h3')));
 
-  // Explore more: the same projects as a small honeycomb of their pixel icons
-  document.getElementById('honeycomb').append(...rest.map(honeycombCell));
-  document.querySelector('.explore').hidden = !rest.length;
-
+  // More projects: a small honeycomb of pixel icons, and the same projects as cards.
+  // "All" shows everything that isn't featured above, case studies first. A category
+  // shows every project in it, featured ones too, so it never looks half empty.
+  rest.sort((a, b) => Boolean(b.caseStudy) - Boolean(a.caseStudy));
+  const honeycomb = document.getElementById('honeycomb');
   const more = document.getElementById('work-more');
   const toggle = document.getElementById('work-more-toggle');
-  more.append(...rest.map((project) => workCard(project, 'h4')));
+  const filters = document.getElementById('work-filters');
+  function show(category) {
+    const list = category
+      ? [...rest, ...featured].filter((project) => project.for?.includes(category))
+      : rest;
+    honeycomb.replaceChildren(...list.map(honeycombCell));
+    more.replaceChildren(...list.map((project) => workCard(project, 'h4')));
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === category));
+    }
+  }
+  filters.append(...[['', 'All'], ...CATEGORIES].map(([id, text]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-small';
+    button.dataset.category = id;
+    button.textContent = text;
+    button.addEventListener('click', () => show(id));
+    return button;
+  }));
+  show('');
+  document.querySelector('.explore').hidden = !rest.length;
   toggle.hidden = !rest.length;
   const label = (open) => `${open ? 'Hide' : 'Show'} them as cards`;
   toggle.querySelector('.label').textContent = label(false);
@@ -47,6 +69,12 @@ function honeycombCell(project) {
   const name = document.createElement('span');
   name.className = 'hex-name';
   name.textContent = project.title;
+  if (project.caseStudy) {
+    const label = document.createElement('span');
+    label.className = 'hex-label';
+    label.textContent = 'case study';
+    name.append(label);
+  }
   cell.append(art, name);
   return cell;
 }

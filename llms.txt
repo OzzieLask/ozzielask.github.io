@@ -1,0 +1,203 @@
+# Ozzie Lask: portfolio
+
+> Interaction designer and Arts and Entertainment Technologies student at UT Austin. Researches, designs and prototypes interactive projects, with AI-assisted programming.
+
+- Site: https://ozzielask.github.io/OzPort/
+- LinkedIn: https://www.linkedin.com/in/ozzielask
+- GitHub: https://github.com/OzzieLask
+
+## How the site works
+
+- Home: a drag-and-drop game. Ozzie's portrait comes apart, and visitors drag the eyes, brows, nose, lips, ears and hair back onto the face. They can download the result or mail it to Ozzie.
+- About: a short bio beside a photo booth, where the portrait follows the cursor and can be dressed up.
+- Work: three featured projects, then the rest as hexagons that filter by category.
+- Contact: email and links, plus a sheet of paper visitors can write on with a quill that runs out of ink.
+
+## Projects
+
+### PoseCraft (2026), featured
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=posecraft
+Categories: Play & expression
+Role: Solo: concept, design, direction
+Tools: Java, Fabric, MediaPipe, ONNX Runtime
+Timeline: Dec 2026, v0.2 demo
+Type: Passion project
+
+Minecraft players can type, punch and crouch, but they can't shrug or lean in. PoseCraft reads your webcam and moves your character the way you move, so you can use body language without anyone seeing your face.
+
+- Demo: Stand back, hold a T-pose to calibrate, and your character follows you. If the camera loses you, the mod tells you on screen.
+- Feel over accuracy: One update measured as more accurate, but it felt twitchy and I liked it less. I had the arms rebuilt to move more calmly. The cost is delay: they trail a wave by about 140 ms instead of 70. Left to right: me, the version I rejected, the version that replaced it.
+- Decision: I compared three hands and chose the solid block. It still looks like Minecraft, and the arm already shows whether someone is waving, pointing or punching.
+- Iteration: My first way of showing a turned hand (top row) made the arm look wrung out. In v0.2 the whole forearm turns with your hand.
+- Next: So far it has only worked for me, between my laptop and desktop. The first friend who tried it crashed when tracking started, so getting it running for other people comes first. After that, a second webcam for better depth.
+- Link, download: https://github.com/OzzieLask/PoseCraft/releases/latest
+- Link, source: https://github.com/OzzieLask/PoseCraft
+- Note: AI-assisted programming. Body and hand tracking use Google's MediaPipe models. Camera images never leave your computer. My first hand-tracking project was Singing Socks, built in JavaScript.
+
+### macRO Maker (2026), featured
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=macro-maker
+Categories: Accessibility & tools
+Role: Solo: research, design, direction
+Tools: Tauri, Rust, React
+Timeline: 2026, v0.1.0 released
+Type: Roblox case study
+
+Roblox hard-wires movement to WASD, shutting out one-handed, left-handed and reach-limited players. I use my mouse left-handed, so I'm one of them. macRO Maker is a free Windows app that remaps any key from outside the game, with no modding.
+
+- Result: Set up a remap by pressing the keys, and save layouts as folders. A yellow light shows when it is on, F8 toggles it, and a play timer turns red after an hour. I use it when I play, and friends who tried it set up their keys without trouble.
+- Decision: Other remapping tools get in the way the moment you open chat. Here a key is swapped only while Roblox is focused and chat is closed, so typing in chat just works. A Rust core sends hardware scan codes, which is what Roblox actually reads.
+- Mockup: My first annotated mockup. The dark panel and rounded type stay close to Roblox so it feels familiar, and the yellow RO keeps people from mistaking it for an official app.
+- Case study: The full case study covers the problem, how it works, and accessibility. Click to read the PDF.
+- Link, download: https://github.com/OzzieLask/macRO-Maker/releases/latest
+- Link, read the Roblox case study: https://ozzielask.github.io/OzPort/work/macro-maker/case-study.pdf
+- Link, source: https://github.com/OzzieLask/macRO-Maker
+- Note: AI-assisted programming. AI also helped make the case study PDF easier to read.
+
+### MAIgic 8-Ball (2026), featured
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=maigic-8ball
+Categories: Play & expression
+Role: Solo build: research, design, code
+Tools: p5.js, PeerJS, Web Speech API, phone motion sensors
+Timeline: 2026
+Type: Individual research, AET @ UT
+
+People trust chatbots with real decisions, but a chatbot knows about as much about your life as a Magic 8-Ball. MAIgic 8-Ball makes the point by dressing a plain 8-Ball up as an AI: scan the QR code, ask out loud, shake your phone, and one of the twenty classic answers floats up on the big screen.
+
+- Play: Your phone is the ball in your hand. Scan the QR code, ask out loud, shake, and the ball on the big screen rolls until one of twenty answers rises.
+- My role: I researched, designed and coded the 8-Ball on my own; the group decks were class presentations around it. I set the look too: 1-bit pixel art that walks through the ages of tech it comments on, from the toy to the early Macintosh to "AI".
+- Research: A literature review grounded the idea: practitioners reviewing 137 LLM counseling sessions found chatbots validating unhealthy thoughts and missing context (Iftikhar et al., AIES 2025). A review of how AI products present themselves shaped the all-knowing disguise. The pitch planned a real LLM; the final keeps a plain 8-Ball behind it.
+- Skills & tech: In p5.js the ball is ray-cast pixel by pixel every frame, so tilting your phone really turns it, shaded with halftone and Bayer dithering. Phones join peer-to-peer over PeerJS through the QR code in the ball's window, streaming gyroscope tilt and shake strength, while the Web Speech API hears the question. With no motion sensors (a laptop), a shake button takes over.
+- Link, play it: https://ozzielask.github.io/Maigic-8ball/
+- Link, class deck 1: https://canva.link/k4ml2vjqeg3bwam
+- Link, research deck: https://canva.link/6x64z59wt3d72zi
+- Link, class deck 2: https://canva.link/d9lgklqirg8igtl
+- Note: AI is not a healthcare professional. If you or someone you know needs support now, call or text 988, or chat at 988lifeline.org.
+
+### CatalogWizard (2026)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=catalog-wizard
+Categories: Accessibility & tools, Learning
+Role: Solo: research, UX, art, code
+Tools: Figma, JavaScript, p5.js, node.js
+Timeline: 2026
+Type: UX case study
+
+The Austin Public Library's catalog works, but I found it dull and hard to find, and nothing about it invites a kid in. CatalogWizard is a storybook world with a magic search bar that returns real library results.
+
+- Result: Search the real Austin Public Library catalog from inside a storybook scene.
+- Research: A 2025 paper on children's reading spaces (Chen Gu et al., HCII) says kids expect a lively, cute interface with an energetic soundtrack. Austin County's kids' catalog looks friendlier than Austin's but does less. I designed for a persona: Dillion, 9, who loves soccer and Roblox but not reading.
+- Decision: My first concept didn't suit kids, so I dropped it and went back to research on what appeals to younger audiences. This flow came next. It planned for filters and suggested categories, which I cut from the finished version.
+- Build: I got the search working before drawing anything, so the art would sit on something useful. Then came the hand-drawn assets, the scene, the parchment UI, and sound and music. I've shown it in class. No kids or librarians have used it yet, and that is the test it needs.
+- Link, case study: https://utstudent.my.canva.site/austin-public-library
+- Note: Because it runs on node.js, it can't be a public website without losing its search; it is meant to be installed on library hardware.
+
+### Chess Moron (2026)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=chess-moron
+Categories: Learning
+Role: Design, UX/UI, art direction, prompting
+Tools: Figma, Miro, Claude Code, HTML/CSS/JS
+Timeline: Beta since Sept 2026, in development
+Type: Passion project
+
+Chess is one of the most iconic games in history, and it is still gatekept. Chess Moron is a hands-on starter guide for total beginners, and the start of my experimenting with AI in programming, specifically Claude Code.
+
+- Now: The current version: six piece lessons, five opening principles, a history timeline, and flip cards for the legends of the game.
+- Lessons: Every lesson pairs a short, jargon-free explanation with a real board. Here the knight, boxed in by its own pawns, still has 8 places to go.
+- Play: The About page's Game Boy toy box: grab a piece and throw it.
+- Process: Planned in Miro and designed in Figma, including the low-poly piece style, then built with Claude Code. I set the direction and rules, and practiced guiding the AI by prompting rather than writing the code.
+- Version 1: The September 2026 beta. Since then the toy box became a Game Boy with real buttons, and the home page was rebuilt from the original cover art.
+- Next: The rebuilt home page. Next: de-AI the writing and design (the "AI tells" I learned to spot), an accessibility test, and user tests on whether it actually helps people learn.
+- Link, play it: https://ozzielask.github.io/ChessMoron
+
+### Singing Socks (2026)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=singing-socks
+Categories: Play & expression
+Role: Solo: interaction, design, code
+Tools: ML5.js, p5.js, Figma
+Timeline: 2026
+Type: School project
+
+My first experiment with the ML5.js machine-learning library: a webcam puppet theatre where your hand is the puppet. Pinch your thumb and index finger and the sock puppets sing, with your hand movement changing the pitch. Hand tracking can be unreliable on some webcams.
+
+- Result: The finished theatre, with Opera, Improv and Karaoke modes.
+- Interaction: ML5.js tracks the distance between your thumb and index finger. It is exactly how you work a real sock puppet: open your hand and the mouth opens.
+- Affordance: When your hand is visible, open and closed hand icons appear. People try the motion right away and learn it with no instructions.
+- Process: From connecting each fingertip to the thumb, to finger distance swapping the puppet image, to working sound and the first stage.
+- Decision: A realistic, photobashed theatre was the plan, but I couldn't find photos that matched, so I pivoted to p5.js's own drawing tools. That made the curtain-closing effect possible.
+- Link, play it: https://ozzielask.github.io/SingingSocks/
+- Link, watch video: https://www.youtube.com/watch?v=QbEDMKsEuDA
+- Link, figma demo: https://www.figma.com/design/CX03OmpUotKiMxnwr6k1UB/SockPuppet?node-id=0-1&t=bJhKSAJxR9l3OHKZ-1
+- Note: The sock puppet images are not my own art; they were augmented with AI image generation. The interaction, theatre and code are mine.
+
+### Habits That Make Me (2026)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=habits-that-make-me
+Categories: Play & expression
+Role: Solo: data, design, code
+Tools: p5.js, Google Sheets
+Timeline: 2026, archived
+Type: School project
+
+Progress in training isn't always visible, especially for goals that aren't numerical. Inspired by Atomic Habits, I turned my real workout log into a glob of colored orbs, one per workout, so commitment itself shows as progress.
+
+- Result: Every workout is an orb colored by type (push, pull, legs, cardio), pulled to the center like atoms in a molecule.
+- Data: Every data point was logged by me in a Google Sheet. Published as CSV and converted to JSON, the sheet works as a simple API.
+- Design: Atoms and molecules shaped the form; the clean red, blue, green and yellow of Google's UI fit data that lives in a Google Sheet.
+- Iteration: From a first demo to brighter orbs that fade with age, an expandable pie chart, a legend, drag-to-inspect and an all-time view. The log no longer updates, so it shows a finished stretch of training.
+
+### Da Gama's Journey (2025)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=da-gamas-journey
+Categories: Learning
+Role: Solo: research, design, code
+Tools: Figma, p5.js, JavaScript
+Timeline: Spring 2025
+Type: Class project, Exploring User Interaction
+
+My first try at taking AET outside entertainment and art, into history. Follow Vasco da Gama's voyage from Portugal around Africa to India, waypoint by waypoint, then test what you learned in a quiz.
+
+- Result: The start screen, and numbered points of interest that pulse and light up when hovered.
+- Prototype: A Figma demo came first: trace the route around Africa with your cursor to trigger informative text.
+- Decision: Animation does the guiding: a pulse shows where to start, a drawing trail shows the story progressing, and fades avoid jarring cuts.
+- Look: An old, faded map in dry sage, faded copper, sandy clay and camel, kept minimal and legible with Inter.
+- Feedback: Early hover experiments. Classmates asked for step-by-step progression and a knowledge test, which became waypoint-by-waypoint travel and the quiz. If I came back, I would rework both the graphics and the interaction.
+- Link, play it: https://ozzielask.github.io/CircumNavAfrica/
+- Note: Sources: The Mariners' Museum and Park, Encyclopaedia Britannica Kids, Sutori, and The Coding Train. AI-assisted programming.
+
+### False Papers (2026)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=false-papers
+Categories: Learning
+Role: Solo: writing, narrative design
+Tools: Twine
+Timeline: 2026
+Type: School project
+
+An educational story about the persecution of Jews in Nazi Germany, written for preteen and teen students. You play a train station ticket clerk checking travelers' papers, until you discover what your job really is.
+
+- Choices: Every choice uncovers context, not just plot. Conform and learn nothing, or dig for the truth: help people and be caught, or keep following orders and be promoted.
+- Link, play it: https://ozsea.itch.io/false-papers
+
+### Fall Deep (2025)
+
+Page: https://ozzielask.github.io/OzPort/project.html?p=fall-deep
+Categories: Learning, Play & expression
+Role: Programming, research, team lead
+Tools: Roblox Studio
+Timeline: 2025
+Type: Exploratory group project (team of four)
+
+A Roblox empathy game where you play a child waking up from anesthesia, made for guardians, nurses and medical students. Our team struggled and the demo reaches only part of the plan, but I stepped up to lead, and it showed me Roblox as a serious medium.
+
+- Demo: Gameplay from the Roblox demo: you wake up in a hospital that no longer feels real.
+- Plan: Players go straight to the operation or explore the hospital first, choosing comforting or scary objects that lead to a positive or negative recovery.
+- Teach: Each scene teaches a fact, like this in-game fact card. The idea started from a nurse on the See You Now podcast using a game to ease children's fear of surgery.
+- Takeaway: The hospital we built, and the stylized look we hoped to reach. What I took away: how to hold a team together when it isn't working, and how much a clear plan and early prototypes matter.
+- Team: Character concept art. Credits: Ozzie (programming, research), Josiah (art, programming), Alana (art) and Ana (writing, research).
+- Link, watch gameplay: https://www.youtube.com/watch?v=UGXI-W_Cfq0
+- Note: AI-assisted programming. Sources include KidsHealth, Medical Hub News, NeuroLaunch, Pediatric Surgery International, Education Alliance Finland, and Catharina Bøhler's TEDx talk.

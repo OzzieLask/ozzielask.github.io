@@ -358,7 +358,7 @@ html:not([data-page="home"]) .bar { position: absolute; }
 /* UT in burnt orange, the one color outside the browns. Every few seconds a wide
    glint sweeps across in pixel steps while the letters glow */
 .ut {
-  --ut-orange: #BF5700;
+  --ut-orange: #FFB066; /* burnt orange, lightened to stay readable (4.5:1) on every brown */
   color: var(--ut-orange);
   background: linear-gradient(100deg,
     var(--ut-orange) 0 30%, #FF8A2A 38%, #FFF1E0 50%, #FF8A2A 62%, var(--ut-orange) 70% 100%);
@@ -616,6 +616,20 @@ html:not([data-page="home"]) .bar { position: absolute; }
   font-weight: normal;
   color: var(--c5);
   background: var(--c0);
+}
+/* Category buttons over the honeycomb */
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-bottom: 22px;
+}
+/* The "case study" line under a hexagon's name */
+.hex-label {
+  display: block;
+  color: var(--c4);
+  font-size: 0.85em;
 }
 .honeycomb {
   display: grid;

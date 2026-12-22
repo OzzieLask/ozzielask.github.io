@@ -8,9 +8,19 @@ const TAGS = ['web', 'school', 'game', 'art', 'physical'];
 // The three main projects, shown as big cards at the top of Work, in this order.
 // Every other project is under "More projects" and in the honeycomb, in the
 // order of the list below.
-const FEATURED = ['catalog-wizard', 'macro-maker', 'maigic-8ball'];
+const FEATURED = ['posecraft', 'macro-maker', 'maigic-8ball'];
+
+// The category buttons over "More projects": [id, button label]. A project can be
+// in more than one; list its ids in its `for` field.
+const CATEGORIES = [
+  ['tools', 'Accessibility & tools'],
+  ['learning', 'Learning'],
+  ['play', 'Play & expression'],
+];
 
 // Fields a project can have:
+//   for       the categories it shows up under (ids from CATEGORIES)
+//   caseStudy true adds a small "case study" label under its hexagon
 //   card      its picture on the Work cards: { src, alt } (a real screenshot, shown as-is)
 //   blurb     one or two sentences under its title on the Work cards
 //   image     square pixel-art icon for the Explore more honeycomb
@@ -28,10 +38,116 @@ const FEATURED = ['catalog-wizard', 'macro-maker', 'maigic-8ball'];
 //   note      small print at the end of its page (credits, AI use, sources)
 const PROJECTS = [
   {
+    slug: 'posecraft',
+    title: 'PoseCraft',
+    year: 2026,
+    tags: ['game', 'physical'],
+    for: ['play'],
+    image: 'work/posecraft/icon.png',
+    card: { src: 'work/posecraft/card.jpg', alt: 'Me holding a T-pose on my webcam with a tracked skeleton drawn over me, beside my Minecraft character holding the same pose.' },
+    blurb: 'A Minecraft mod that turns your webcam into body language. Wave, lean or point, and your character does it too.',
+    summary: 'Minecraft players can type, punch and crouch, but they can\'t shrug or lean in. PoseCraft reads your webcam and moves your character the way you move, so you can use body language without anyone seeing your face.',
+    facts: [
+      ['Role', 'Solo: concept, design, direction'],
+      ['Tools', 'Java, Fabric, MediaPipe, ONNX Runtime'],
+      ['Timeline', 'Dec 2026, v0.2 demo'],
+      ['Type', 'Passion project'],
+    ],
+    links: [
+      { label: 'download', href: 'https://github.com/OzzieLask/PoseCraft/releases/latest', glisten: true },
+      { label: 'source', href: 'https://github.com/OzzieLask/PoseCraft' },
+    ],
+    sections: [
+      {
+        label: 'Demo',
+        video: 'work/posecraft/demo.mp4',
+        poster: 'work/posecraft/poster-demo.jpg',
+        alt: 'A screen recording: I hold a T-pose to calibrate, then wave, kick, lean and turn while my Minecraft character copies me.',
+        text: 'Stand back, hold a T-pose to calibrate, and your character follows you. If the camera loses you, the mod tells you on screen.',
+      },
+      {
+        label: 'Feel over accuracy',
+        video: 'work/posecraft/arms.mp4',
+        poster: 'work/posecraft/poster-arms.jpg',
+        alt: 'Three views side by side: me waving, the previous arm motion, and the new arm motion.',
+        text: 'One update measured as more accurate, but it felt twitchy and I liked it less. I had the arms rebuilt to move more calmly. The cost is delay: they trail a wave by about 140 ms instead of 70. Left to right: me, the version I rejected, the version that replaced it.',
+      },
+      {
+        label: 'Decision',
+        src: 'work/posecraft/hands.jpg',
+        alt: 'Three hand designs in five gestures: a solid block, a blocky hand with a thumb and pointer, and a full five-finger hand.',
+        text: 'I compared three hands and chose the solid block. It still looks like Minecraft, and the arm already shows whether someone is waving, pointing or punching.',
+      },
+      {
+        label: 'Iteration',
+        src: 'work/posecraft/forearm.jpg',
+        alt: 'Three ways to show a turned hand on a Minecraft arm: a twist spread along the arm, no twist, and the whole arm turning.',
+        text: 'My first way of showing a turned hand (top row) made the arm look wrung out. In v0.2 the whole forearm turns with your hand.',
+      },
+      {
+        label: 'Next',
+        src: 'work/posecraft/waving.jpg',
+        alt: 'Eight frames of me waving, each above my character in the matching pose.',
+        text: 'So far it has only worked for me, between my laptop and desktop. The first friend who tried it crashed when tracking started, so getting it running for other people comes first. After that, a second webcam for better depth.',
+      },
+    ],
+    note: 'AI-assisted programming. Body and hand tracking use Google\'s MediaPipe models. Camera images never leave your computer. My first hand-tracking project was Singing Socks, built in JavaScript.',
+  },
+  {
+    slug: 'catalog-wizard',
+    title: 'CatalogWizard',
+    year: 2026,
+    tags: ['web', 'school'],
+    for: ['tools', 'learning'],
+    caseStudy: true,
+    image: 'work/catalog-wizard/icon.png',
+    card: { src: 'work/catalog-wizard/finished.jpg', alt: 'CatalogWizard: a storybook scene with mountains, a river and a wizard\'s tower, and a parchment search bar showing Austin Public Library results for The Poisonwood Bible.' },
+    blurb: 'A case study reimagining the Austin Public Library catalog for kids: a storybook world with a magic search bar, built on real library results.',
+    summary: 'The Austin Public Library\'s catalog works, but I found it dull and hard to find, and nothing about it invites a kid in. CatalogWizard is a storybook world with a magic search bar that returns real library results.',
+    facts: [
+      ['Role', 'Solo: research, UX, art, code'],
+      ['Tools', 'Figma, JavaScript, p5.js, node.js'],
+      ['Timeline', '2026'],
+      ['Type', 'UX case study'],
+    ],
+    links: [
+      { label: 'case study', href: 'https://utstudent.my.canva.site/austin-public-library', glisten: true },
+    ],
+    sections: [
+      {
+        label: 'Result',
+        video: 'work/catalog-wizard/demo.mp4',
+        poster: 'work/catalog-wizard/finished.jpg',
+        alt: 'A screen recording of CatalogWizard: typing a search, the page-flip loading, and browsing results.',
+        text: 'Search the real Austin Public Library catalog from inside a storybook scene.',
+      },
+      {
+        label: 'Research',
+        src: 'work/catalog-wizard/results.jpg',
+        alt: 'A search for Mary Shelley: parchment result cards with author, format, availability, call number and place-hold links, beside the wizard\'s tower.',
+        text: 'A 2025 paper on children\'s reading spaces (Chen Gu et al., HCII) says kids expect a lively, cute interface with an energetic soundtrack. Austin County\'s kids\' catalog looks friendlier than Austin\'s but does less. I designed for a persona: Dillion, 9, who loves soccer and Roblox but not reading.',
+      },
+      {
+        label: 'Decision',
+        src: 'work/catalog-wizard/flow.jpg',
+        alt: 'The experience flow from opening the program to a book\'s details, beside the palette inspiration.',
+        text: 'My first concept didn\'t suit kids, so I dropped it and went back to research on what appeals to younger audiences. This flow came next. It planned for filters and suggested categories, which I cut from the finished version.',
+      },
+      {
+        label: 'Build',
+        src: 'work/catalog-wizard/process.jpg',
+        alt: 'Four stages: the working search, the hand-drawn assets, the combined scene, and the parchment UI.',
+        text: 'I got the search working before drawing anything, so the art would sit on something useful. Then came the hand-drawn assets, the scene, the parchment UI, and sound and music. I\'ve shown it in class. No kids or librarians have used it yet, and that is the test it needs.',
+      },
+    ],
+    note: 'Because it runs on node.js, it can\'t be a public website without losing its search; it is meant to be installed on library hardware.',
+  },
+  {
     slug: 'maigic-8ball',
     title: 'MAIgic 8-Ball',
     year: 2026,
     tags: ['web', 'school', 'game'],
+    for: ['play'],
     image: 'work/maigic-8ball/icon.png',
     card: { src: 'work/maigic-8ball/card.jpg', alt: 'The MAIgic 8-Ball on the big screen answering "Outlook not so good", with me holding my phone in the webcam corner.' },
     blurb: 'A Magic 8-Ball disguised as an all-knowing AI. Ask your phone a question out loud, shake it, and the ball on the big screen rolls until an answer floats up.',
@@ -44,10 +160,9 @@ const PROJECTS = [
     ],
     links: [
       { label: 'play it', href: 'https://ozzielask.github.io/Maigic-8ball/', glisten: true },
-      { label: 'source', href: 'https://github.com/OzzieLask/Maigic-8ball' },
-      { label: 'group 1', href: 'https://canva.link/k4ml2vjqeg3bwam' },
-      { label: 'individual research', href: 'https://canva.link/6x64z59wt3d72zi' },
-      { label: 'group 2', href: 'https://canva.link/d9lgklqirg8igtl' },
+      { label: 'class deck 1', href: 'https://canva.link/k4ml2vjqeg3bwam' },
+      { label: 'research deck', href: 'https://canva.link/6x64z59wt3d72zi' },
+      { label: 'class deck 2', href: 'https://canva.link/d9lgklqirg8igtl' },
     ],
     sections: [
       {
@@ -84,6 +199,7 @@ const PROJECTS = [
     title: 'Chess Moron',
     year: 2026,
     tags: ['web', 'game'],
+    for: ['learning'],
     image: 'work/chess-moron/icon.png',
     card: { src: 'work/chess-moron/site-home.png', alt: 'The Chess Moron home page.' },
     blurb: 'A hands-on starter guide for total beginners: every lesson pairs a short, jargon-free explanation with a real board you can play with.',
@@ -96,7 +212,6 @@ const PROJECTS = [
     ],
     links: [
       { label: 'play it', href: 'https://ozzielask.github.io/ChessMoron', glisten: true },
-      { label: 'source', href: 'https://github.com/OzzieLask/ChessMoron' },
     ],
     sections: [
       {
@@ -144,57 +259,11 @@ const PROJECTS = [
     ],
   },
   {
-    slug: 'catalog-wizard',
-    title: 'CatalogWizard',
-    year: 2026,
-    tags: ['web', 'school'],
-    image: 'work/catalog-wizard/icon.png',
-    card: { src: 'work/catalog-wizard/finished.jpg', alt: 'CatalogWizard: a storybook scene with mountains, a river and a wizard\'s tower, and a parchment search bar showing Austin Public Library results for The Poisonwood Bible.' },
-    blurb: 'A case study reimagining the Austin Public Library catalog for kids: a storybook world with a magic search bar, built on real library results.',
-    summary: 'Kids find the Austin Public Library catalog boring and hard to use. I designed and built CatalogWizard, a storybook world with a magic search bar that returns real library results.',
-    facts: [
-      ['Role', 'Solo: research, UX, art, code'],
-      ['Tools', 'Figma, JavaScript, p5.js, node.js'],
-      ['Timeline', '2026'],
-      ['Type', 'UX case study'],
-    ],
-    links: [
-      { label: 'case study', href: 'https://utstudent.my.canva.site/austin-public-library', glisten: true },
-    ],
-    sections: [
-      {
-        label: 'Result',
-        video: 'work/catalog-wizard/demo.mp4',
-        poster: 'work/catalog-wizard/finished.jpg',
-        alt: 'A screen recording of CatalogWizard: typing a search, the page-flip loading, and browsing results.',
-        text: 'Finished Product: search the real Austin Public Library catalog from inside a storybook scene.',
-      },
-      {
-        label: 'Research',
-        src: 'work/catalog-wizard/results.jpg',
-        alt: 'A search for Mary Shelley: parchment result cards with author, format, availability, call number and place-hold links, beside the wizard\'s tower.',
-        text: 'Research (Chen Gu et al., HCII 2025) found kids expect a lively, cute interface with an energetic soundtrack. I designed for Dillion, 9, who loves soccer and Roblox but not reading.',
-      },
-      {
-        label: 'Design',
-        src: 'work/catalog-wizard/flow.jpg',
-        alt: 'The experience flow from opening the program to a book\'s details, beside the palette inspiration.',
-        text: 'The experience flow runs from a typing animation and page-flip loading to filtered results and book details. Soft greens and teals with the Garamond typeface.',
-      },
-      {
-        label: 'Build',
-        src: 'work/catalog-wizard/process.jpg',
-        alt: 'Four stages: the working search, the hand-drawn assets, the combined scene, and the parchment UI.',
-        text: 'The working search came first: node.js pulls results from the library\'s own index. Then hand-drawn assets, the combined scene, the parchment UI, and finally sound and music.',
-      },
-    ],
-    note: 'Because it runs on node.js, it can\'t be a public website without losing its search; it is meant to be installed on library hardware.',
-  },
-  {
     slug: 'singing-socks',
     title: 'Singing Socks',
     year: 2026,
     tags: ['web', 'school', 'game', 'physical'],
+    for: ['play'],
     image: 'work/singing-socks/icon.png',
     card: { src: 'work/singing-socks/card.jpg', alt: 'The Singing Socks theatre: two sock puppets on a stage with red curtains, and Opera, Improv and Karaoke buttons.' },
     blurb: 'A webcam puppet theatre where your hand is the puppet: pinch your thumb and index finger, and the sock puppets sing.',
@@ -250,6 +319,7 @@ const PROJECTS = [
     title: 'Habits That Make Me',
     year: 2026,
     tags: ['web', 'school', 'art'],
+    for: ['play'],
     image: 'work/habits/icon.png',
     card: { src: 'work/habits/card.jpg', alt: 'Habits That Make Me: a glob of colored orbs, one per workout.' },
     blurb: 'A data narrative that turns my real workout log into a glob of colored orbs, one per workout.',
@@ -293,6 +363,7 @@ const PROJECTS = [
     title: 'Da Gama\'s Journey',
     year: 2025,
     tags: ['web', 'school'],
+    for: ['learning'],
     image: 'work/da-gama/icon.png',
     card: { src: 'work/da-gama/card.jpg', alt: 'Da Gama\'s Journey: a map of Africa with numbered points of interest along the route.' },
     blurb: 'An interactive history lesson: follow Vasco da Gama\'s voyage from Portugal around Africa to India, waypoint by waypoint.',
@@ -338,13 +409,14 @@ const PROJECTS = [
         text: 'Early hover experiments. Classmates asked for step-by-step progression and a knowledge test, which became waypoint-by-waypoint travel and the quiz. If I came back, I would rework both the graphics and the interaction.',
       },
     ],
-    note: 'Sources: The Mariners\' Museum and Park, Encyclopaedia Britannica Kids, Sutori, and The Coding Train. AI was used in the coding process.',
+    note: 'Sources: The Mariners\' Museum and Park, Encyclopaedia Britannica Kids, Sutori, and The Coding Train. AI-assisted programming.',
   },
   {
     slug: 'false-papers',
     title: 'False Papers',
     year: 2026,
     tags: ['web', 'school', 'game'],
+    for: ['learning'],
     image: 'work/false-papers/icon.png?v=2',
     card: { src: 'work/false-papers/story-map.jpg', alt: 'The False Papers story map, showing every branch, choice and ending.' },
     blurb: 'A choose-your-own-adventure made in Twine: as a train station ticket clerk, check travelers\' papers and decide who may pass.',
@@ -372,6 +444,7 @@ const PROJECTS = [
     title: 'Fall Deep',
     year: 2025,
     tags: ['school', 'game'],
+    for: ['learning', 'play'],
     image: 'work/fall-deep/icon.png',
     card: { src: 'work/fall-deep/card.jpg', alt: 'Fall Deep in Roblox: a dark hospital room with the line "No... What\'s going on? Hello? Is anyone there?"' },
     blurb: 'An exploratory group project: a Roblox empathy game that puts you in the place of a child waking up from anesthesia.',
@@ -418,19 +491,20 @@ const PROJECTS = [
         text: 'Character concept art. Credits: Ozzie (programming, research), Josiah (art, programming), Alana (art) and Ana (writing, research).',
       },
     ],
-    note: 'AI was used in the programming process. Sources include KidsHealth, Medical Hub News, NeuroLaunch, Pediatric Surgery International, Education Alliance Finland, and Catharina Bøhler\'s TEDx talk.',
+    note: 'AI-assisted programming. Sources include KidsHealth, Medical Hub News, NeuroLaunch, Pediatric Surgery International, Education Alliance Finland, and Catharina Bøhler\'s TEDx talk.',
   },
   {
     slug: 'macro-maker',
     title: 'macRO Maker',
     year: 2026,
     tags: ['game'],
+    for: ['tools'],
     image: 'work/macro-maker/icon.png',
-    card: { src: 'assets/macRO.png', alt: 'macRO Maker\'s home screen of layout tiles and a layout\'s I to W remap pills, with design notes.' },
+    card: { src: 'work/macro-maker/card.jpg', alt: 'macRO Maker open on an IJKL layout, with keys I, J, K and L set to act as W, A, S and D.' },
     blurb: 'A Roblox case study: a free Windows app that lets players move with any keys they choose, like IJKL for left-handed mouse users.',
-    summary: 'Roblox hard-wires movement to WASD, shutting out one-handed, left-handed and reach-limited players. macRO Maker is a free Windows app that remaps any key from outside the game, with no modding and no setup inside Roblox.',
+    summary: 'Roblox hard-wires movement to WASD, shutting out one-handed, left-handed and reach-limited players. I use my mouse left-handed, so I\'m one of them. macRO Maker is a free Windows app that remaps any key from outside the game, with no modding.',
     facts: [
-      ['Role', 'Solo: design, research, code'],
+      ['Role', 'Solo: research, design, direction'],
       ['Tools', 'Tauri, Rust, React'],
       ['Timeline', '2026, v0.1.0 released'],
       ['Type', 'Roblox case study'],
@@ -442,16 +516,22 @@ const PROJECTS = [
     ],
     sections: [
       {
-        label: 'Design',
-        src: 'assets/macRO.png',
-        alt: 'The app\'s dark home screen of layout tiles with the yellow RO logo, and a layout with I to W remap pills, a play timer and an on/off light, annotated.',
-        text: 'Set up any remap just by pressing the keys, and save layouts as folders. A yellow light shows when it is on, F8 toggles it, and a play timer turns red after an hour.',
+        label: 'Result',
+        src: 'work/macro-maker/app.jpg',
+        alt: 'Two macRO Maker screens: the home screen of layout tiles, and an IJKL layout with four remapped keys, a play timer and a yellow on light.',
+        text: 'Set up a remap by pressing the keys, and save layouts as folders. A yellow light shows when it is on, F8 toggles it, and a play timer turns red after an hour. I use it when I play, and friends who tried it set up their keys without trouble.',
       },
       {
         label: 'Decision',
         src: 'work/macro-maker/flow.jpg',
         alt: 'A flowchart: you press I; if Roblox is focused and chat is closed, I is blocked and W is sent; otherwise the key passes through unchanged.',
-        text: 'A key is swapped only while Roblox is focused and chat is closed, so typing in chat just works. A Rust core sends hardware scan codes, which is what Roblox actually reads.',
+        text: 'Other remapping tools get in the way the moment you open chat. Here a key is swapped only while Roblox is focused and chat is closed, so typing in chat just works. A Rust core sends hardware scan codes, which is what Roblox actually reads.',
+      },
+      {
+        label: 'Mockup',
+        src: 'assets/macRO.png',
+        alt: 'My annotated mockup: a home screen of layout tiles with the yellow RO logo, and a layout with I to W remap pills, a play timer and an on/off light.',
+        text: 'My first annotated mockup. The dark panel and rounded type stay close to Roblox so it feels familiar, and the yellow RO keeps people from mistaking it for an official app.',
       },
       {
         label: 'Case study',
@@ -461,7 +541,7 @@ const PROJECTS = [
         text: 'The full case study covers the problem, how it works, and accessibility. Click to read the PDF.',
       },
     ],
-    note: 'AI tools were used behind the scenes, most notably for programming and for the legibility of the case study.',
+    note: 'AI-assisted programming. AI also helped make the case study PDF easier to read.',
   },
   // ----- To add a project, copy this block above this line and fill it in -----
   // {
