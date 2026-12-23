@@ -1,7 +1,7 @@
 // Placeholder content — swap these out
 const NAME = 'Ozzie Lask';
 const HANDLE = 'OZ';
-const TAGLINE = 'Creative Interaction designer who prototypes with AI. Researches, designs, and builds.';
+const TAGLINE = 'Creative Interaction designer who prototypes with AI. Expression without words.';
 // The nav, in scroll order. Each is a section of index.html.
 const LINKS = [
   { label: 'About', id: 'about' },
@@ -13,6 +13,14 @@ const LINKS = [
 const EMAIL = 'ozzielask@utexas.edu';
 const LINKEDIN = 'https://www.linkedin.com/in/ozzielask';
 const GITHUB = 'https://github.com/OzzieLask';
+
+// About me stats. Duolingo has no feed a website can read, so the streak counts
+// up a day at a time from the last number set here; if the streak ever breaks,
+// set days back and on to that day. The Chess.com rapid rating is fetched live;
+// CHESS_RAPID is shown until it arrives, or if Chess.com doesn't answer.
+const STREAK = { days: 46, on: '2026-12-23' }; // Duolingo Chinese
+const CHESS_USER = 'OzzieMoron';
+const CHESS_RAPID = 1105;
 const FORMSPREE = 'https://formspree.io/f/xppqqrbg'; // letters and faces post here
 const EXPORT_SCALE = 6; // screen px per art px in saved and mailed images
 
@@ -346,7 +354,31 @@ function setup() {
   });
 }
 
+// Fill in the About me stats: the streak from its start date, the rating from Chess.com
+function fillStats() {
+  const streak = document.getElementById('duo-streak');
+  if (streak) {
+    const [y, m, d] = STREAK.on.split('-').map(Number);
+    const since = new Date(y, m - 1, d);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    streak.textContent = STREAK.days + Math.max(0, Math.round((today - since) / 86400000));
+  }
+  const rapid = document.getElementById('chess-rapid');
+  if (rapid) {
+    rapid.textContent = CHESS_RAPID;
+    fetch(`https://api.chess.com/pub/player/${CHESS_USER.toLowerCase()}/stats`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((stats) => {
+        const rating = stats?.chess_rapid?.last?.rating;
+        if (rating) rapid.textContent = rating;
+      })
+      .catch(() => {}); // offline or blocked: keep the saved number
+  }
+}
+
 function buildPage() {
+  fillStats();
   glow.el = document.createElement('div');
   glow.el.className = 'glow';
   glow.el.setAttribute('aria-hidden', 'true');
