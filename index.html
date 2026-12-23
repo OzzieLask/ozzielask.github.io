@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Silkscreen&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=71">
+  <link rel="stylesheet" href="style.css?v=73">
 </head>
 <body>
   <!-- The loading screen: a big OZ that fills up with pixels, then flies into the
@@ -186,8 +186,15 @@
               <div><dt>Tools</dt><dd>Figma, .js, AI, & Adobe Suite</dd></div>
               <div><dt>Currently Reading</dt><dd>Dungeon Crawler Carl *5</dd></div>
               <!-- The streak counts up by itself (STREAK in sketch.js); the rating is fetched live from Chess.com -->
-              <div><dt>Duolingo Chinese</dt><dd><span id="duo-streak">46</span>-day streak</dd></div>
-              <div><dt>Chess.com Rapid</dt><dd><a class="fact-link" href="https://www.chess.com/member/OzzieMoron" target="_blank" rel="noopener"><span id="chess-rapid">1105</span> rating</a></dd></div>
+              <!-- Duolingo and Chess.com, each dressed like its app (pixel art from PIXEL_ART in sketch.js) -->
+              <div class="fact-duo">
+                <dt><span class="pix" data-pixel="flag"></span><span lang="zh" aria-hidden="true">中文</span><span class="sr-only">Duolingo Chinese</span></dt>
+                <dd><span class="pix" data-pixel="flame"></span><span><span aria-hidden="true">#</span><span id="duo-streak">46</span></span><span class="sr-only">-day streak</span></dd>
+              </div>
+              <div class="fact-chess">
+                <dt><span class="pix" data-pixel="clock"></span>Rapid<span class="sr-only"> rating on Chess.com</span><span class="pix fact-chess-pawn" data-pixel="pawn"></span></dt>
+                <dd><a class="fact-link" href="https://www.chess.com/member/OzzieMoron" target="_blank" rel="noopener"><span id="chess-rapid">1105</span></a><span class="chess-trend" id="chess-trend"></span></dd>
+              </div>
             </dl>
             <!-- ===== END OF BIO ===== -->
           </div>
@@ -286,7 +293,7 @@
   <!-- p5 loads here, not in the head, so the loading screen shows while it downloads -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.2/p5.min.js"></script>
   <script src="projects.js?v=70"></script>
-  <script src="sketch.js?v=61"></script>
+  <script src="sketch.js?v=62"></script>
   <script src="face.js?v=61"></script>
   <script src="playground.js?v=61"></script>
   <script src="work.js?v=70"></script>

@@ -21,6 +21,7 @@ const GITHUB = 'https://github.com/OzzieLask';
 const STREAK = { days: 46, on: '2026-12-23' }; // Duolingo Chinese
 const CHESS_USER = 'OzzieMoron';
 const CHESS_RAPID = 1105;
+const CHESS_BEST = 1203; // best rapid rating, also fetched live
 const FORMSPREE = 'https://formspree.io/f/xppqqrbg'; // letters and faces post here
 const EXPORT_SCALE = 6; // screen px per art px in saved and mailed images
 
@@ -367,14 +368,82 @@ function fillStats() {
   const rapid = document.getElementById('chess-rapid');
   if (rapid) {
     rapid.textContent = CHESS_RAPID;
+    showTrend(CHESS_RAPID, CHESS_BEST);
     fetch(`https://api.chess.com/pub/player/${CHESS_USER.toLowerCase()}/stats`)
       .then((r) => (r.ok ? r.json() : null))
       .then((stats) => {
         const rating = stats?.chess_rapid?.last?.rating;
-        if (rating) rapid.textContent = rating;
+        if (!rating) return;
+        rapid.textContent = rating;
+        showTrend(rating, stats.chess_rapid.best?.rating ?? Math.max(rating, CHESS_BEST));
       })
-      .catch(() => {}); // offline or blocked: keep the saved number
+      .catch(() => {}); // offline or blocked: keep the saved numbers
   }
+  for (const el of document.querySelectorAll('[data-pixel]')) {
+    el.innerHTML = pixelSvg(PIXEL_ART[el.dataset.pixel]);
+    el.setAttribute('aria-hidden', 'true');
+  }
+}
+
+// Under the best rating: a red down arrow and how far under. At the best: a green up arrow.
+function showTrend(rating, best) {
+  const trend = document.getElementById('chess-trend');
+  if (!trend) return;
+  const atBest = rating >= best;
+  trend.className = `chess-trend ${atBest ? 'is-up' : 'is-down'}`;
+  trend.innerHTML = `${pixelSvg(PIXEL_ART[atBest ? 'up' : 'down'])}<span>${atBest ? 'best' : best - rating}</span>`;
+  trend.title = atBest ? 'At my best rapid rating' : `${best - rating} under my best (${best})`;
+  trend.setAttribute('aria-label', trend.title);
+}
+
+// Little pixel pictures for the stat tiles: one letter per pixel ('.' is clear)
+const PIXEL_ART = {
+  flag: { // China's flag
+    colors: { R: '#EE1C25', Y: '#FFDE00' },
+    rows: [
+      'RRRRRRRRRRRRRRR',
+      'RRRYRRRYRRRRRRR',
+      'RYYYYYRRRYRRRRR',
+      'RRYYYRRRRRRRRRR',
+      'RRYRYRRRRYRRRRR',
+      'RRRRRRRYRRRRRRR',
+      'RRRRRRRRRRRRRRR',
+      'RRRRRRRRRRRRRRR',
+      'RRRRRRRRRRRRRRR',
+      'RRRRRRRRRRRRRRR',
+    ],
+  },
+  flame: { // a streak flame
+    colors: { O: '#FF9600', Y: '#FFC800' },
+    rows: ['...O...', '..OO...', '..OOO.O', '.OOOOOO', '.OOYOOO', 'OOYYYOO', 'OOYYYOO', '.OOYOO.', '..OOO..'],
+  },
+  pawn: {
+    colors: { G: '#81B64C' },
+    rows: ['...GGG...', '..GGGGG..', '..GGGGG..', '...GGG...', '..GGGGG..', '...GGG...', '...GGG...', '..GGGGG..', '.GGGGGGG.', 'GGGGGGGGG'],
+  },
+  clock: { // a stopwatch, for rapid
+    colors: { G: '#81B64C' },
+    rows: ['..GGG..', '...G...', '.GGGGG.', 'G..G..G', 'G..GG.G', 'G.....G', '.GGGGG.'],
+  },
+  up: { colors: { G: '#81B64C' }, rows: ['..G..', '.GGG.', 'GGGGG', '..G..', '..G..'] },
+  down: { colors: { R: '#FA412D' }, rows: ['..R..', '..R..', 'RRRRR', '.RRR.', '..R..'] },
+};
+
+// Pixel rows to a crisp inline SVG, one unit per pixel (sized in CSS)
+function pixelSvg({ rows, colors }) {
+  const w = rows[0].length;
+  let rects = '';
+  rows.forEach((row, y) => {
+    for (let x = 0; x < w; x++) {
+      const c = colors[row[x]];
+      if (!c) continue;
+      let run = 1;
+      while (row[x + run] === row[x]) run++;
+      rects += `<rect x="${x}" y="${y}" width="${run}" height="1" fill="${c}"/>`;
+      x += run - 1;
+    }
+  });
+  return `<svg viewBox="0 0 ${w} ${rows.length}" width="${w}" height="${rows.length}" shape-rendering="crispEdges">${rects}</svg>`;
 }
 
 function buildPage() {

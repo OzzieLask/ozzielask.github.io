@@ -355,6 +355,76 @@ html:not([data-page="home"]) .bar { position: absolute; }
 }
 .facts dd { margin: 0; }
 
+/* The stat tiles, each dressed like its app: Duolingo green with a chunky
+   bottom edge, Chess.com charcoal with its green. Pixel icons from sketch.js */
+.pix { display: inline-flex; }
+.pix svg { width: auto; height: 100%; }
+.facts .fact-duo,
+.facts .fact-chess {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.facts .fact-duo {
+  background: #58CC02;
+  border-color: #3D8C02;
+  box-shadow: inset 0 -5px 0 #46A302;
+  color: #FFFFFF;
+}
+.fact-duo dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #FFFFFF;
+  font: 700 20px/1 system-ui, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  text-transform: none;
+}
+.fact-duo dt .pix { height: 18px; outline: 2px solid #3D8C02; }
+.fact-duo dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 34px;
+  line-height: 1;
+  text-shadow: 2px 2px 0 #46A302;
+}
+.fact-duo dd .pix { height: 28px; filter: drop-shadow(2px 2px 0 #46A302); }
+
+.facts .fact-chess {
+  background: #312E2B;
+  border-color: #1F1D1B;
+  color: #FFFFFF;
+}
+.fact-chess dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #C3C2C1;
+}
+.fact-chess dt .pix { height: 16px; }
+.fact-chess dt .fact-chess-pawn { height: 22px; margin-left: auto; }
+.fact-chess dd {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.fact-chess .fact-link {
+  font-size: 34px;
+  line-height: 1;
+  color: #FFFFFF;
+}
+.chess-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 20px;
+}
+.chess-trend .pix,
+.chess-trend svg { height: 15px; width: auto; }
+.chess-trend.is-up { color: #81B64C; }
+.chess-trend.is-down { color: #FA412D; }
+
 /* UT in burnt orange, the one color outside the browns. Every few seconds a wide
    glint sweeps across in pixel steps while the letters glow */
 .ut {
