@@ -3,17 +3,25 @@
 // projects.js; each card is one link to its project page.
 
 (() => {
-  const featured = FEATURED
+  const view = VIEWS[currentView()] || { featured: FEATURED };
+  const featured = view.featured
     .map((slug) => PROJECTS.find((project) => project.slug === slug))
     .filter(Boolean);
   const rest = PROJECTS.filter((project) => !featured.includes(project));
 
+  if (view.intro) {
+    const intro = document.createElement('p');
+    intro.className = 'work-intro';
+    intro.textContent = view.intro;
+    document.getElementById('work-title').after(intro);
+  }
   document.getElementById('work-featured').append(...featured.map((project) => workCard(project, 'h3')));
 
   // More projects: a small honeycomb of pixel icons, and the same projects as cards.
   // "All" shows everything that isn't featured above, case studies first. A category
   // shows every project in it, featured ones too, so it never looks half empty.
-  rest.sort((a, b) => Boolean(b.caseStudy) - Boolean(a.caseStudy));
+  const next = (project) => Boolean(view.next?.includes(project.slug));
+  rest.sort((a, b) => next(b) - next(a) || Boolean(b.caseStudy) - Boolean(a.caseStudy));
   const honeycomb = document.getElementById('honeycomb');
   const more = document.getElementById('work-more');
   const toggle = document.getElementById('work-more-toggle');

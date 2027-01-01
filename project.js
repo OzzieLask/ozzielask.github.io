@@ -69,6 +69,13 @@ function setupDice(current) {
 }
 
 (() => {
+  // Links back to the main page keep the lineup the visitor came from
+  const view = currentView();
+  if (view) {
+    for (const link of document.querySelectorAll('a[href^="index.html"]')) {
+      link.setAttribute('href', link.getAttribute('href').replace('index.html', `index.html?view=${view}`));
+    }
+  }
   const slug = new URLSearchParams(location.search).get('p');
   const index = PROJECTS.findIndex((project) => project.slug === slug);
   const project = PROJECTS[index];

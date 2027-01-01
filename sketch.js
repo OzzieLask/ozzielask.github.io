@@ -494,7 +494,7 @@ function setupScroll() {
       if (link.dataset.section === id) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    history.replaceState(null, '', id === 'home' ? location.pathname : `#${id}`);
+    history.replaceState(null, '', id === 'home' ? location.pathname + location.search : `#${id}`);
   };
   addEventListener('scroll', () => {
     if (!queued) requestAnimationFrame(update);
@@ -704,7 +704,8 @@ function onPointerDown(event) {
 }
 
 function onPointerUp(event) {
-  if (pressing) pressedGame?.released?.();
+  // cancelled: the browser took the touch for a scroll, so it wasn't a real let-go
+  if (pressing) pressedGame?.released?.(event.type === 'pointercancel');
   pressing = false;
   pressedGame = null;
   document.documentElement.classList.remove('is-dragging');

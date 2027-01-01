@@ -10,6 +10,26 @@ const TAGS = ['web', 'school', 'game', 'art', 'physical'];
 // order of the list below.
 const FEATURED = ['posecraft', 'macro-maker', 'maigic-8ball'];
 
+// Other lineups for Work, each with its own link to send with an application:
+// index.html?view=input#work. The plain link always shows FEATURED.
+//   featured  the three big cards, in order
+//   next      the projects that lead "More projects"
+//   intro     one line under the "Selected work" title
+const VIEWS = {
+  visual: { featured: ['chess-moron', 'maigic-8ball', 'catalog-wizard'] },
+  input: {
+    featured: ['posecraft', 'singing-socks', 'macro-maker'],
+    next: ['maigic-8ball'],
+    intro: 'Three projects about input: your whole body, your hand, and keys you can move.',
+  },
+};
+
+// The ?view= in this page's address, or '' if there isn't one we know
+function currentView() {
+  const view = new URLSearchParams(location.search).get('view');
+  return Object.hasOwn(VIEWS, view) ? view : '';
+}
+
 // The category buttons over "More projects": [id, button label]. A project can be
 // in more than one; list its ids in its `for` field.
 const CATEGORIES = [
@@ -570,5 +590,6 @@ const PROJECTS = [
 // ===== END OF YOUR WORK =====
 
 function projectHref(project) {
-  return `project.html?p=${encodeURIComponent(project.slug)}`;
+  const view = currentView();
+  return `project.html?p=${encodeURIComponent(project.slug)}${view ? `&view=${view}` : ''}`;
 }
