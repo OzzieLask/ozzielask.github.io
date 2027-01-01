@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SITE = 'https://ozzielask.github.io/OzPort/';
+const SITE = 'https://ozzielask.com/';
 const context = vm.createContext({});
 vm.runInContext(`${readFileSync('projects.js', 'utf8')}\nthis.data = { PROJECTS, FEATURED, CATEGORIES };`, context);
 const { PROJECTS, FEATURED, CATEGORIES } = context.data;

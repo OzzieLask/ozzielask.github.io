@@ -2,7 +2,7 @@
 
 > Interaction designer and Arts and Entertainment Technologies student at UT Austin. Researches, designs and prototypes interactive projects, with AI-assisted programming.
 
-- Site: https://ozzielask.github.io/OzPort/
+- Site: https://ozzielask.com/
 - LinkedIn: https://www.linkedin.com/in/ozzielask
 - GitHub: https://github.com/OzzieLask
 
@@ -17,7 +17,7 @@
 
 ### PoseCraft (2026), featured
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=posecraft
+Page: https://ozzielask.com/project.html?p=posecraft
 Categories: Play & expression
 Role: Solo: concept, design, direction
 Tools: Java, Fabric, MediaPipe, ONNX Runtime
@@ -37,7 +37,7 @@ Minecraft players can type, punch and crouch, but they can't shrug or lean in. P
 
 ### macRO Maker (2026), featured
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=macro-maker
+Page: https://ozzielask.com/project.html?p=macro-maker
 Categories: Accessibility & tools
 Role: Solo: research, design, direction
 Tools: Tauri, Rust, React
@@ -51,13 +51,13 @@ Roblox hard-wires movement to WASD, shutting out one-handed, left-handed and rea
 - Mockup: My first annotated mockup. The dark panel and rounded type stay close to Roblox so it feels familiar, and the yellow RO keeps people from mistaking it for an official app.
 - Case study: The full case study covers the problem, how it works, and accessibility. Click to read the PDF.
 - Link, download: https://github.com/OzzieLask/macRO-Maker/releases/latest
-- Link, read the Roblox case study: https://ozzielask.github.io/OzPort/work/macro-maker/case-study.pdf
+- Link, read the Roblox case study: https://ozzielask.com/work/macro-maker/case-study.pdf
 - Link, source: https://github.com/OzzieLask/macRO-Maker
 - Note: AI-assisted programming. AI also helped make the case study PDF easier to read.
 
 ### MAIgic 8-Ball (2026), featured
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=maigic-8ball
+Page: https://ozzielask.com/project.html?p=maigic-8ball
 Categories: Play & expression
 Role: Solo build: research, design, code
 Tools: p5.js, PeerJS, Web Speech API, phone motion sensors
@@ -70,7 +70,7 @@ People trust chatbots with real decisions, but a chatbot knows about as much abo
 - My role: I researched, designed and coded the 8-Ball on my own; the group decks were class presentations around it. I set the look too: 1-bit pixel art that walks through the ages of tech it comments on, from the toy to the early Macintosh to "AI".
 - Research: A literature review grounded the idea: practitioners reviewing 137 LLM counseling sessions found chatbots validating unhealthy thoughts and missing context (Iftikhar et al., AIES 2025). A review of how AI products present themselves shaped the all-knowing disguise. The pitch planned a real LLM; the final keeps a plain 8-Ball behind it.
 - Skills & tech: In p5.js the ball is ray-cast pixel by pixel every frame, so tilting your phone really turns it, shaded with halftone and Bayer dithering. Phones join peer-to-peer over PeerJS through the QR code in the ball's window, streaming gyroscope tilt and shake strength, while the Web Speech API hears the question. With no motion sensors (a laptop), a shake button takes over.
-- Link, play it: https://ozzielask.github.io/Maigic-8ball/
+- Link, play it: https://ozzielask.com/Maigic-8ball/
 - Link, class deck 1: https://canva.link/k4ml2vjqeg3bwam
 - Link, research deck: https://canva.link/6x64z59wt3d72zi
 - Link, class deck 2: https://canva.link/d9lgklqirg8igtl
@@ -78,7 +78,7 @@ People trust chatbots with real decisions, but a chatbot knows about as much abo
 
 ### CatalogWizard (2026)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=catalog-wizard
+Page: https://ozzielask.com/project.html?p=catalog-wizard
 Categories: Accessibility & tools, Learning
 Role: Solo: research, UX, art, code
 Tools: Figma, JavaScript, p5.js, node.js
@@ -96,7 +96,7 @@ The Austin Public Library's catalog works, but I found it dull and hard to find,
 
 ### Chess Moron (2026)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=chess-moron
+Page: https://ozzielask.com/project.html?p=chess-moron
 Categories: Learning
 Role: Design, UX/UI, art direction, prompting
 Tools: Figma, Miro, Claude Code, HTML/CSS/JS
@@ -111,11 +111,11 @@ Chess is one of the most iconic games in history, and it is still gatekept. Ches
 - Process: Planned in Miro and designed in Figma, including the low-poly piece style, then built with Claude Code. I set the direction and rules, and practiced guiding the AI by prompting rather than writing the code.
 - Version 1: The September 2026 beta. Since then the toy box became a Game Boy with real buttons, and the home page was rebuilt from the original cover art.
 - Next: The rebuilt home page. Next: de-AI the writing and design (the "AI tells" I learned to spot), an accessibility test, and user tests on whether it actually helps people learn.
-- Link, play it: https://ozzielask.github.io/ChessMoron
+- Link, play it: https://ozzielask.com/ChessMoron
 
 ### Singing Socks (2026)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=singing-socks
+Page: https://ozzielask.com/project.html?p=singing-socks
 Categories: Play & expression
 Role: Solo: interaction, design, code
 Tools: ML5.js, p5.js, Figma
@@ -129,14 +129,14 @@ My first experiment with the ML5.js machine-learning library: a webcam puppet th
 - Affordance: When your hand is visible, open and closed hand icons appear. People try the motion right away and learn it with no instructions.
 - Process: From connecting each fingertip to the thumb, to finger distance swapping the puppet image, to working sound and the first stage.
 - Decision: A realistic, photobashed theatre was the plan, but I couldn't find photos that matched, so I pivoted to p5.js's own drawing tools. That made the curtain-closing effect possible.
-- Link, play it: https://ozzielask.github.io/SingingSocks/
+- Link, play it: https://ozzielask.com/SingingSocks/
 - Link, watch video: https://www.youtube.com/watch?v=QbEDMKsEuDA
 - Link, figma demo: https://www.figma.com/design/CX03OmpUotKiMxnwr6k1UB/SockPuppet?node-id=0-1&t=bJhKSAJxR9l3OHKZ-1
 - Note: The sock puppet images are not my own art; they were augmented with AI image generation. The interaction, theatre and code are mine.
 
 ### Habits That Make Me (2026)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=habits-that-make-me
+Page: https://ozzielask.com/project.html?p=habits-that-make-me
 Categories: Play & expression
 Role: Solo: data, design, code
 Tools: p5.js, Google Sheets
@@ -152,7 +152,7 @@ Progress in training isn't always visible, especially for goals that aren't nume
 
 ### Da Gama's Journey (2025)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=da-gamas-journey
+Page: https://ozzielask.com/project.html?p=da-gamas-journey
 Categories: Learning
 Role: Solo: research, design, code
 Tools: Figma, p5.js, JavaScript
@@ -166,12 +166,12 @@ My first try at taking AET outside entertainment and art, into history. Follow V
 - Decision: Animation does the guiding: a pulse shows where to start, a drawing trail shows the story progressing, and fades avoid jarring cuts.
 - Look: An old, faded map in dry sage, faded copper, sandy clay and camel, kept minimal and legible with Inter.
 - Feedback: Early hover experiments. Classmates asked for step-by-step progression and a knowledge test, which became waypoint-by-waypoint travel and the quiz. If I came back, I would rework both the graphics and the interaction.
-- Link, play it: https://ozzielask.github.io/CircumNavAfrica/
+- Link, play it: https://ozzielask.com/CircumNavAfrica/
 - Note: Sources: The Mariners' Museum and Park, Encyclopaedia Britannica Kids, Sutori, and The Coding Train. AI-assisted programming.
 
 ### False Papers (2026)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=false-papers
+Page: https://ozzielask.com/project.html?p=false-papers
 Categories: Learning
 Role: Solo: writing, narrative design
 Tools: Twine
@@ -185,7 +185,7 @@ An educational story about the persecution of Jews in Nazi Germany, written for 
 
 ### Fall Deep (2025)
 
-Page: https://ozzielask.github.io/OzPort/project.html?p=fall-deep
+Page: https://ozzielask.com/project.html?p=fall-deep
 Categories: Learning, Play & expression
 Role: Programming, research, team lead
 Tools: Roblox Studio

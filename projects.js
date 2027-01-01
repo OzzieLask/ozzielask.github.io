@@ -179,7 +179,7 @@ const PROJECTS = [
       ['Type', 'Individual research, AET @ UT'],
     ],
     links: [
-      { label: 'play it', href: 'https://ozzielask.github.io/Maigic-8ball/', glisten: true },
+      { label: 'play it', href: 'https://ozzielask.com/Maigic-8ball/', glisten: true },
       { label: 'class deck 1', href: 'https://canva.link/k4ml2vjqeg3bwam' },
       { label: 'research deck', href: 'https://canva.link/6x64z59wt3d72zi' },
       { label: 'class deck 2', href: 'https://canva.link/d9lgklqirg8igtl' },
@@ -231,7 +231,7 @@ const PROJECTS = [
       ['Type', 'Passion project'],
     ],
     links: [
-      { label: 'play it', href: 'https://ozzielask.github.io/ChessMoron', glisten: true },
+      { label: 'play it', href: 'https://ozzielask.com/ChessMoron', glisten: true },
     ],
     sections: [
       {
@@ -295,7 +295,7 @@ const PROJECTS = [
       ['Type', 'School project'],
     ],
     links: [
-      { label: 'play it', href: 'https://ozzielask.github.io/SingingSocks/', glisten: true },
+      { label: 'play it', href: 'https://ozzielask.com/SingingSocks/', glisten: true },
       { label: 'watch video', href: 'https://www.youtube.com/watch?v=QbEDMKsEuDA' },
       { label: 'figma demo', href: 'https://www.figma.com/design/CX03OmpUotKiMxnwr6k1UB/SockPuppet?node-id=0-1&t=bJhKSAJxR9l3OHKZ-1' },
     ],
@@ -395,7 +395,7 @@ const PROJECTS = [
       ['Type', 'Class project, Exploring User Interaction'],
     ],
     links: [
-      { label: 'play it', href: 'https://ozzielask.github.io/CircumNavAfrica/', glisten: true },
+      { label: 'play it', href: 'https://ozzielask.com/CircumNavAfrica/', glisten: true },
     ],
     sections: [
       {
